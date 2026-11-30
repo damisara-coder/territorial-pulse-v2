@@ -1,7 +1,7 @@
 # Registre des sources de données — Territorial Pulse
 
 **Périmètre :** Personne 1 (Data Engineering)
-**Statut :** étape 1 terminée — sources explorées et triées
+**Statut :** étape 2 en cours — 2 indicateurs sur 5 intégrés avec des données réelles
 **Date de vérification :** 2026-11-30
 **Méthode :** chaque URL ci-dessous a été ouverte ou interrogée le 2026-11-30. Les codes
 HTTP et les chiffres cités sont ceux effectivement observés ce jour-là.
@@ -17,17 +17,19 @@ l'existence et l'accessibilité des sources, elle ne collecte pas.
 
 ## 1. Tableau de synthèse
 
-| Indicateur | Source retenue | Statut | Niveau géo. confirmé | Millésime |
+| Indicateur | Source retenue | Statut | Couverture | Millésime |
 |---|---|---|---|---|
-| `population` | `HCP-RGPH-2024-POP` | ✅ `vérifiée` | **Province** (et commune) | 2024 |
-| `unemployment_rate` | `HCP-RGPH-2024-ACT` | ✅ `vérifiée` | **Province** (et commune) | 2024 |
-| `establishment_count` | `HCP-CEE-2024` | ✅ `vérifiée` | **Province** | 2024 |
-| `tourism_activity` | `OBS-TOUR-TBN` | ⚠️ `vérifiée, partielle` | Destination, pas province | mensuel, cumulable |
-| `night_lights` | `VIIRS-EOG-V22` | ⛔ `bloquée` | — | — |
+| `population` | `HCP-RGPH-2024-POP` | ✅ `intégrée` | **8/8 territoires** | 2024 |
+| `establishment_count` | `HCP-CEE-2024` | ✅ `intégrée` | **8/8 territoires** | 2024 |
+| `unemployment_rate` | `HCP-RGPH-2024-ACT` | ⚠️ `bloquée techniquement` | 0/8 | 2024 |
+| `tourism_activity` | `OBS-TOUR-TBN` | ⚠️ `vérifiée, non intégrée` | 0/8 | mensuel |
+| `night_lights` | `VIIRS-EOG-V22` | ⛔ `accès en cours` | 0/8 | — |
 
-**Trois indicateurs sur cinq sont sécurisés au niveau provincial, et en millésime 2024.**
-C'est nettement mieux que ce que le contrat v0.1.0 anticipait. Les deux autres posent
-chacun un problème distinct, détaillé en sections 4 et 5.
+**Taux de remplissage réel : 16 cellules sur 40, soit 40 %.**
+
+Les deux indicateurs intégrés passent un contrôle d'additivité au chiffre près : la
+somme des 8 provinces égale exactement le total régional publié par la même source
+(4 008 655 habitants, 124 653 établissements).
 
 ---
 
@@ -89,13 +91,54 @@ M'diq-Fnideq.
 > perdrait silencieusement des lignes — exactement le genre de perte que la règle 5
 > interdit.
 
-> ⚠️ **Limite technique majeure : l'export est tronqué à 10 000 lignes.** Un export sans
-> filtre renvoie 10 000 lignes exactement, dont seulement 19 au niveau provincial : les
-> communes saturent le quota et les provinces de TTA tombent hors de la troncature.
-> **Le pipeline doit donc filtrer par zone avant d'exporter**, en utilisant le filtre
-> géographique du site. Une tentative de relever `row_limit` par paramètre d'URL a été
-> volontairement abandonnée : c'est une manipulation de paramètres, et la règle 3
-> l'interdit.
+### 3.1.1 La troncature à 10 000 lignes, et ce qu'on a pu en faire
+
+C'est la principale difficulté technique du projet. Elle mérite un compte rendu complet,
+y compris des tentatives écartées.
+
+**Le constat.** Les tableaux du portail sont configurés avec `row_limit = 10000`. Un
+export sans filtre renvoie donc exactement 10 000 lignes, très majoritairement
+communales.
+
+| Tableau | Lignes renvoyées | Provinces de TTA présentes |
+|---|---|---|
+| `676` établissements | 4 878 — **complet** | 8/8 ✅ |
+| `807` population | 10 000 — tronqué | 8/8 ✅ (elles survivent à la troncature) |
+| `666` activité / chômage | 10 000 — tronqué | **0/8** ❌ |
+
+**Trois approches, deux écartées.**
+
+1. **Relever `row_limit` par paramètre d'URL.** ⛔ Écartée. Dépasser une limite
+   configurée par le site est une manipulation de paramètres (règle 3).
+2. **Passer le filtre natif du tableau de bord dans `form_data` en GET.** ⛔ Tentée,
+   sans effet. Les trois exports sont revenus **octet pour octet identiques** à la
+   version non filtrée : l'endpoint d'export en GET ignore `extra_form_data`. Le
+   pipeline détecte ce cas et affiche une alerte plutôt que d'exploiter un export
+   silencieusement non filtré.
+3. **POST `/api/v1/chart/data` avec un `query_context` complet.** ⛔ Écartée. C'est
+   le mécanisme qu'utilise le tableau de bord lui-même, et le jeton CSRF s'obtient
+   sans compte, mais la requête suppose d'envoyer des **expressions SQL** dans le
+   corps du message. Cette forme est trop proche d'une injection pour être employée
+   sans autorisation explicite. Non tentée au-delà d'un essai bloqué.
+
+**Ce qui a sauvé deux indicateurs sur trois.** Un test de reproductibilité a montré que
+les exports tronqués renvoient **toujours exactement les mêmes 10 000 lignes**, seulement
+dans un ordre différent. Vérifié en comparant deux téléchargements espacés d'environ
+vingt minutes : ensembles de lignes strictement identiques, valeurs provinciales
+inchangées. La troncature est donc **stable**, et les provinces présentes dans l'export
+de population y resteront.
+
+> ⚠️ **Conséquence pratique : l'empreinte SHA-256 du fichier change à chaque
+> téléchargement** alors que les données sont identiques. Le pipeline calcule donc
+> aussi une **empreinte canonique**, sur les lignes triées, et c'est elle qui permet de
+> vérifier qu'une source n'a pas bougé. Les deux figurent dans chaque fiche de
+> provenance.
+
+**Ce qui reste bloqué.** Le tableau `666` ne contient aucune ligne provinciale de la
+région, et aucune des approches autorisées ne permet de les obtenir. `unemployment_rate`
+reste donc vide. La donnée **existe** chez le HCP — elle est visible à l'écran quand on
+applique le filtre sur le site — mais aucun chemin d'extraction automatique et
+déontologiquement propre n'a été trouvé. Voir section 10 pour les options.
 
 #### `HCP-RGPH-2024-POP` — Population
 
@@ -368,11 +411,19 @@ récent au niveau provincial. À reconsulter si un indicateur manque.
 
 ## 8. Journal des téléchargements
 
-Une ligne par fichier réellement déposé dans `data/raw/`.
+Une ligne par fichier réellement déposé dans `data/raw/`. L'empreinte donnée ici est
+l'empreinte **canonique** (lignes triées), seule stable d'un téléchargement à l'autre.
+La fiche complète de chaque fichier est dans `data/raw/<nom>.provenance.json`.
 
-| Date | source_id | Fichier déposé | SHA-256 | Méthode | Opérateur |
-|---|---|---|---|---|---|
-| — | — | *aucun téléchargement à ce stade* | — | — | — |
+| Date | source_id | Fichier déposé | SHA-256 canonique | Taille |
+|---|---|---|---|---|
+| 2026-11-30 | `HCP-CEE-2024` | `HCP-CEE-2024__etablissements-economiques__2026-11-30.csv` | `0b0f5ccfaf23dc3a…` | 447 097 o |
+| 2026-11-30 | `HCP-RGPH-2024-ACT` | `HCP-RGPH-2024-ACT__activite-economique__2026-11-30.csv` | `6802e7cb05aaab17…` | 978 442 o |
+| 2026-11-30 | `HCP-RGPH-2024-POP` | `HCP-RGPH-2024-POP__population-municipale__2026-11-30.csv` | `2d1652d8d7b7b0d6…` | 864 869 o |
+
+Méthode pour les trois : export CSV natif du portail, via `PoliteFetcher` (délai minimum
+de 2 s entre requêtes, cache local dans `data_pipeline/.cache/`). Opérateur : pipeline
+automatisé, étape `extract_rgph`.
 
 ---
 
@@ -389,13 +440,34 @@ Une ligne par fichier réellement déposé dans `data/raw/`.
 
 ---
 
-## 10. Prochaine étape
+## 10. Prochaines étapes
 
-Étape 2 — extraction. Elle ne peut pas commencer avant **trois décisions** :
+Les trois décisions de l'étape 1 sont tranchées : population **municipale**,
+établissements **à but lucratif**, et **VIIRS conservé** avec un compte EOG créé par la
+propriétaire du projet.
 
-1. Population **municipale** ou **légale** ?
-2. `establishment_count` : quel type d'établissement ?
-3. Source alternative : option A, B ou C de la section 5.2 ?
+### 10.1 Débloquer `unemployment_rate`
 
-Une fois tranché, le pipeline télécharge les exports CSV du portail RGPH filtrés sur
-TTA, les dépose dans `data/raw/` avec leur empreinte SHA-256, et renseigne la section 8.
+La donnée existe au niveau provincial, mais l'export automatique ne la livre pas
+(section 3.1.1). Deux voies restent ouvertes :
+
+| Option | Nature | Ce que ça implique |
+|---|---|---|
+| **A. Export manuel** | Conforme à la règle 3 sans discussion | Appliquer le filtre géographique sur le portail, utiliser le menu « ⋮ → Download as CSV » du tableau Activité économique, et déposer le fichier dans `data/raw/` sous le nom `HCP-RGPH-2024-ACT__activite-economique-filtre__<AAAA-MM-JJ>.csv`. Le pipeline le lira sans modification de code. |
+| **B. Appel POST filtré** | Nécessite une autorisation explicite | Reproduit la requête que fait le site lui-même, en demandant **moins** de données. Bloqué par défaut parce que la requête contient des expressions SQL. |
+
+L'option A est la plus sûre et ne demande aucune permission. Elle a l'inconvénient
+d'être un geste humain à refaire si les données sont mises à jour — mais le fichier
+déposé est horodaté et tracé comme n'importe quelle autre source.
+
+### 10.2 Intégrer `night_lights`
+
+Une fois le compte EOG actif, placer les identifiants dans `.env` (jamais dans Git,
+règle 6). L'agrégation zonale exigera en plus des limites administratives provinciales
+et les dépendances géospatiales listées en commentaire dans
+`data_pipeline/requirements.txt`.
+
+### 10.3 Intégrer `tourism_activity`
+
+Extraction de tableaux depuis les PDF mensuels de l'Observatoire. À faire en dernier :
+c'est le travail le plus fragile, et il ne couvrira jamais les 8 territoires.

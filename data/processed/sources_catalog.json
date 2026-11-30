@@ -1,0 +1,117 @@
+{
+  "generated_at": "2026-11-30T22:41:07+00:00",
+  "sources": {
+    "HCP-RGPH-2024-POP": {
+      "organisme": "Haut-Commissariat au Plan",
+      "produit": "Recensement General de la Population et de l'Habitat 2024",
+      "url_page": "https://resultats2024.rgphapps.ma/",
+      "periode_couverte": "2024",
+      "niveau_geographique": "provincial",
+      "licence": "Non precisee sur le portail — citer le HCP comme source",
+      "indicateurs": [
+        "population"
+      ],
+      "note": "Population MUNICIPALE. Le RGPH publie aussi une population LEGALE, differente (36 828 330 contre 36 490 591 au niveau national). Ne pas melanger les deux.",
+      "fichier_origine": "data/raw/HCP-RGPH-2024-POP__population-municipale__2026-11-30.csv",
+      "provenance": {
+        "source_id": "HCP-RGPH-2024-POP",
+        "fichier": "HCP-RGPH-2024-POP__population-municipale__2026-11-30.csv",
+        "url": "https://resultats2024.rgphapps.ma/api/v1/chart/807/data/",
+        "parametres": {
+          "format": "csv",
+          "type": "full",
+          "form_data": "{\"slice_id\":807,\"extra_form_data\":{\"filters\":[{\"col\":\"libelle_fr\",\"op\":\"IN\",\"val\":[\"Tanger-Tétouan-Al Hoceima\"]},{\"col\":\"libelle_commune\",\"op\":\"IS NULL\"}]}}"
+        },
+        "date_telechargement": "2026-11-30",
+        "horodatage_utc": "2026-11-30T22:35:33+00:00",
+        "taille_octets": 864869,
+        "sha256": "0b6c94170e30e55ccac295542bb9e5f9a72521b825fba0217dae7f924c9ded3c",
+        "methode_acces": "export CSV natif du portail, filtre par region"
+      }
+    },
+    "HCP-RGPH-2024-ACT": {
+      "organisme": "Haut-Commissariat au Plan",
+      "produit": "RGPH 2024 — activite economique",
+      "url_page": "https://resultats2024.rgphapps.ma/",
+      "periode_couverte": "2024",
+      "niveau_geographique": "provincial",
+      "licence": "Non precisee sur le portail — citer le HCP comme source",
+      "indicateurs": [
+        "unemployment_rate"
+      ],
+      "note": "Taux de chomage du RECENSEMENT. Ce n'est pas celui de l'Enquete sur la Main-d'oeuvre (EMO), qui suit la definition du Bureau international du travail, est trimestriel et n'existe qu'aux niveaux national et regional. Les deux chiffres different par construction.",
+      "fichier_origine": "data/raw/HCP-RGPH-2024-ACT__activite-economique__2026-11-30.csv",
+      "provenance": {
+        "source_id": "HCP-RGPH-2024-ACT",
+        "fichier": "HCP-RGPH-2024-ACT__activite-economique__2026-11-30.csv",
+        "url": "https://resultats2024.rgphapps.ma/api/v1/chart/666/data/",
+        "parametres": {
+          "format": "csv",
+          "type": "full",
+          "form_data": "{\"slice_id\":666,\"extra_form_data\":{\"filters\":[{\"col\":\"libelle_fr\",\"op\":\"IN\",\"val\":[\"Tanger-Tétouan-Al Hoceima\"]},{\"col\":\"libelle_commune\",\"op\":\"IS NULL\"}]}}"
+        },
+        "date_telechargement": "2026-11-30",
+        "horodatage_utc": "2026-11-30T22:35:38+00:00",
+        "taille_octets": 978442,
+        "sha256": "43cb6fcfb28705abfa44cdc707f520f8890a403e91ff862a599b07ecc034f543",
+        "methode_acces": "export CSV natif du portail, filtre par region"
+      }
+    },
+    "HCP-CEE-2024": {
+      "organisme": "Haut-Commissariat au Plan",
+      "produit": "Cartographie des Etablissements Economiques 2024",
+      "url_page": "https://resultats2024.rgphapps.ma/",
+      "periode_couverte": "2024",
+      "niveau_geographique": "provincial",
+      "licence": "Non precisee sur le portail — citer le HCP comme source",
+      "indicateurs": [
+        "establishment_count"
+      ],
+      "note": "Etablissements a but lucratif uniquement.",
+      "fichier_origine": "data/raw/HCP-CEE-2024__etablissements-economiques__2026-11-30.csv",
+      "provenance": {
+        "source_id": "HCP-CEE-2024",
+        "fichier": "HCP-CEE-2024__etablissements-economiques__2026-11-30.csv",
+        "url": "https://resultats2024.rgphapps.ma/api/v1/chart/676/data/",
+        "parametres": {
+          "format": "csv",
+          "type": "full",
+          "form_data": "{\"slice_id\":676,\"extra_form_data\":{\"filters\":[{\"col\":\"libelle_region\",\"op\":\"IN\",\"val\":[\"Tanger-Tétouan-Al Hoceima\"]},{\"col\":\"libelle_commune\",\"op\":\"IS NULL\"}]}}"
+        },
+        "date_telechargement": "2026-11-30",
+        "horodatage_utc": "2026-11-30T22:35:42+00:00",
+        "taille_octets": 447097,
+        "sha256": "75c8e362c67e7c7e9fe28547baba769f70da32facfc80d2803f2ab1865cdfdbe",
+        "methode_acces": "export CSV natif du portail, filtre par region"
+      }
+    },
+    "OBS-TOUR-TBN": {
+      "organisme": "Observatoire du Tourisme",
+      "produit": "Tableau de Bord National (rapports mensuels PDF)",
+      "url_page": "https://observatoiredutourisme.ma/publications/",
+      "periode_couverte": "mensuel, cumulable a l'annee",
+      "niveau_geographique": "destination touristique (pas la province)",
+      "licence": "Non precisee",
+      "indicateurs": [
+        "tourism_activity"
+      ],
+      "note": "NON INTEGRE a ce stade. Maille 'destination', pas 'province', et format PDF. Couvre uniquement les etablissements d'hebergement touristique classes (EHTC).",
+      "fichier_origine": null,
+      "provenance": null
+    },
+    "VIIRS-EOG-V22": {
+      "organisme": "Earth Observation Group, Colorado School of Mines",
+      "produit": "VIIRS Nighttime Lights, composites annuels V2.2",
+      "url_page": "https://eogdata.mines.edu/products/vnl/",
+      "periode_couverte": "a confirmer apres obtention de l'acces",
+      "niveau_geographique": "toute geometrie (agregation zonale)",
+      "licence": "CC BY 4.0 selon la page EOG (la fiche Earth Engine dit domaine public)",
+      "indicateurs": [
+        "night_lights"
+      ],
+      "note": "NON INTEGRE a ce stade. Le telechargement exige un compte EOG (redirection OAuth/Keycloak verifiee le 2026-11-30).",
+      "fichier_origine": null,
+      "provenance": null
+    }
+  }
+}

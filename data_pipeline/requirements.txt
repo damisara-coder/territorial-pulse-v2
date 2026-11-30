@@ -1,0 +1,13 @@
+# Dependances du pipeline de donnees (perimetre Personne 1)
+#
+# Volontairement minimal : le pipeline s'appuie surtout sur la bibliotheque
+# standard (csv, json, hashlib, unicodedata). Moins de dependances, moins de
+# risques de version qui casse le jour de la soutenance.
+
+requests>=2.31,<3
+
+# --- Necessaires seulement pour l'integration de VIIRS (etape 5) ---
+# A decommenter une fois l'acces EOG obtenu.
+# rasterio>=1.3
+# geopandas>=0.14
+# rasterstats>=0.19

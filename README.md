@@ -149,9 +149,38 @@ python -m venv .venv
 source .venv/bin/activate
 
 cp .env.example .env   # puis remplir les valeurs localement
+pip install -r data_pipeline/requirements.txt
 ```
 
-Le pipeline lui-même est construit à l'étape suivante.
+### Lancer le pipeline
+
+```bash
+# Tout : téléchargement, transformation, contrôle qualité
+python -m data_pipeline.scripts.run_pipeline
+
+# Rejouer sans toucher au réseau, à partir de data/raw/
+python -m data_pipeline.scripts.run_pipeline --sans-reseau
+
+# Régénérer les données fictives de data/mock/
+python -m data_pipeline.scripts.make_mock
+```
+
+Le code de sortie vaut `0` si les huit contrôles qualité passent, `1` sinon — utilisable
+tel quel dans une intégration continue.
+
+Les étapes peuvent aussi se lancer séparément : `extract_rgph`, `transform`,
+`quality_report`.
+
+### Ce que fait le pipeline
+
+| Module | Rôle |
+|---|---|
+| `config.py` | Toutes les constantes : territoires, indicateurs, catalogue de sources. Aucune chaîne « magique » ailleurs. |
+| `fetcher.py` | Client HTTP poli : délai entre requêtes, cache local, empreintes SHA-256, arrêt net si un site demande une authentification. |
+| `scripts/extract_rgph.py` | Télécharge les exports du portail RGPH et les dépose dans `data/raw/` avec leur fiche de provenance. |
+| `scripts/transform.py` | Construit le CSV et le JSON conformes au contrat. Rapproche les noms par clé normalisée. |
+| `scripts/quality_report.py` | Couverture, manquants, doublons, aberrantes, 8 contrôles, additivité provinces/région. |
+| `scripts/make_mock.py` | Génère les données fictives de `data/mock/`. |
 
 ---
 
@@ -160,7 +189,15 @@ Le pipeline lui-même est construit à l'étape suivante.
 - [x] **Étape 0bis** — dépôt initialisé, structure, contrat de données, registre de sources
 - [x] **Étape 1** — sources vérifiées le 2026-11-30 — 3 indicateurs sur 5 sécurisés au
       niveau provincial. 3 décisions en attente, voir `docs/api_contract.md` section 8
-- [ ] **Étape 2** — scripts d'extraction et cache local
-- [ ] **Étape 3** — transformation vers le contrat de données
-- [ ] **Étape 4** — contrôle qualité et `data_quality_report.json`
-- [ ] **Étape 5** — intégration de la source alternative (VIIRS)
+- [x] **Étape 2** — extraction, cache local, dépôt tracé dans `data/raw/`
+- [x] **Étape 3** — transformation vers le contrat de données
+- [x] **Étape 4** — contrôle qualité et `data_quality_report.json`
+- [ ] **Étape 5** — débloquer `unemployment_rate` (export manuel filtré)
+- [ ] **Étape 6** — intégration de la source alternative (VIIRS)
+- [ ] **Étape 7** — intégration du tourisme (extraction PDF)
+
+**État des données réelles au 2026-11-30 : 16 cellules sur 40 (40 %).**
+`population` et `establishment_count` sont renseignés pour les 8 territoires et
+passent le contrôle d'additivité au chiffre près. Les trois autres colonnes existent
+dans les livrables mais sont vides, chaque lacune étant documentée dans
+`data_quality_report.json`.

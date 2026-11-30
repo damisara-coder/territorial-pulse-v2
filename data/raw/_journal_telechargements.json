@@ -1,0 +1,56 @@
+{
+  "telechargements": [
+    {
+      "source_id": "HCP-RGPH-2024-POP",
+      "fichier": "HCP-RGPH-2024-POP__population-municipale__2026-11-30.csv",
+      "url": "https://resultats2024.rgphapps.ma/api/v1/chart/807/data/",
+      "parametres": {
+        "format": "csv",
+        "type": "full",
+        "form_data": "{\"slice_id\":807,\"extra_form_data\":{\"filters\":[{\"col\":\"libelle_fr\",\"op\":\"IN\",\"val\":[\"Tanger-Tétouan-Al Hoceima\"]},{\"col\":\"libelle_commune\",\"op\":\"IS NULL\"}]}}"
+      },
+      "date_telechargement": "2026-11-30",
+      "horodatage_utc": "2026-11-30T22:42:18+00:00",
+      "taille_octets": 864869,
+      "sha256": "0b6c94170e30e55ccac295542bb9e5f9a72521b825fba0217dae7f924c9ded3c",
+      "sha256_canonique": "2d1652d8d7b7b0d65c391c7e65a43e3bf2ba2677bd4a5445314c9eec1df330b5",
+      "methode_acces": "export CSV natif du portail",
+      "lignes": 10001
+    },
+    {
+      "source_id": "HCP-RGPH-2024-ACT",
+      "fichier": "HCP-RGPH-2024-ACT__activite-economique__2026-11-30.csv",
+      "url": "https://resultats2024.rgphapps.ma/api/v1/chart/666/data/",
+      "parametres": {
+        "format": "csv",
+        "type": "full",
+        "form_data": "{\"slice_id\":666,\"extra_form_data\":{\"filters\":[{\"col\":\"libelle_fr\",\"op\":\"IN\",\"val\":[\"Tanger-Tétouan-Al Hoceima\"]},{\"col\":\"libelle_commune\",\"op\":\"IS NULL\"}]}}"
+      },
+      "date_telechargement": "2026-11-30",
+      "horodatage_utc": "2026-11-30T22:42:18+00:00",
+      "taille_octets": 978442,
+      "sha256": "43cb6fcfb28705abfa44cdc707f520f8890a403e91ff862a599b07ecc034f543",
+      "sha256_canonique": "6802e7cb05aaab179f86e84e488d7c3cef6e445e9ccfc12de41daa3f6ba86bf7",
+      "methode_acces": "export CSV natif du portail",
+      "lignes": 10001
+    },
+    {
+      "source_id": "HCP-CEE-2024",
+      "fichier": "HCP-CEE-2024__etablissements-economiques__2026-11-30.csv",
+      "url": "https://resultats2024.rgphapps.ma/api/v1/chart/676/data/",
+      "parametres": {
+        "format": "csv",
+        "type": "full",
+        "form_data": "{\"slice_id\":676,\"extra_form_data\":{\"filters\":[{\"col\":\"libelle_region\",\"op\":\"IN\",\"val\":[\"Tanger-Tétouan-Al Hoceima\"]},{\"col\":\"libelle_commune\",\"op\":\"IS NULL\"}]}}"
+      },
+      "date_telechargement": "2026-11-30",
+      "horodatage_utc": "2026-11-30T22:42:18+00:00",
+      "taille_octets": 447097,
+      "sha256": "75c8e362c67e7c7e9fe28547baba769f70da32facfc80d2803f2ab1865cdfdbe",
+      "sha256_canonique": "0b0f5ccfaf23dc3a08b4535b48a5315b3670b97b5360483e4d48f9e7f9edfdba",
+      "methode_acces": "export CSV natif du portail",
+      "lignes": 4879
+    }
+  ],
+  "echecs": []
+}

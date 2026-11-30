@@ -1,6 +1,6 @@
 # Contrat de données — Territorial Pulse
 
-**Statut :** v0.2.0 — gelé pour l'intégration (sources vérifiées, aucun champ modifié)
+**Statut :** v0.3.0 — en production, alimenté par des données réelles
 **Responsable :** Personne 1 (Data Engineering)
 **Dernière mise à jour :** 2026-11-30
 
@@ -61,9 +61,9 @@ officiel. Vérifié le 2026-11-30. Il n'est **pas** inventé (règle 1).
 
 | Clé | Libellé | Unité | Type | Domaine valide | Niveau géo. réellement disponible |
 |---|---|---|---|---|---|
-| `unemployment_rate` | Taux de chômage (recensement) | % | `float` | `0 – 100` | ✅ Provincial et communal |
-| `population` | Population (définition à trancher) | habitants | `int` | `> 0` | ✅ Provincial et communal |
-| `establishment_count` | Nombre d'établissements économiques | unités | `int` | `>= 0` | ✅ Provincial |
+| `unemployment_rate` | Taux de chômage (recensement) | % | `float` | `0 – 100` | ⚠️ Existe, export bloqué |
+| `population` | **Population municipale** | habitants | `int` | `> 0` | ✅ **Renseigné, 8/8** |
+| `establishment_count` | Établissements **à but lucratif** | unités | `int` | `>= 0` | ✅ **Renseigné, 8/8** |
 | `tourism_activity` | Nuitées dans les hébergements classés | nuitées | `int` | `>= 0` | ⚠️ Destination, pas province |
 | `night_lights` | Radiance nocturne moyenne (VIIRS) | nW·cm⁻²·sr⁻¹ | `float` | `>= 0` | ⛔ Accès bloqué, voir `data_sources.md` |
 
@@ -103,7 +103,7 @@ Niveaux vérifiés le 2026-11-30 source par source. Le détail est dans
 {
   "metadata": {
     "dataset_version": "0.1.0",
-    "contract_version": "0.2.0",
+    "contract_version": "0.3.0",
     "generated_at": "2026-11-30T00:00:00Z",
     "region_scope": ["Tanger-Tétouan-Al Hoceïma"],
     "reference_year": 2024,
@@ -313,6 +313,7 @@ Règle 7 : les données de test sont **séparées** et **clairement marquées**.
 |---|---|---|
 | 0.1.0 | 2026-11-30 | Création du contrat. 8 territoires TTA, 5 indicateurs. |
 | 0.2.0 | 2026-11-30 | Sources vérifiées (étape 1). **Aucun nom de champ ni structure modifié.** Corrections factuelles : niveaux géographiques réels, identifiants de sources, millésimes, note sur l'orthographe HCP, justification de `admin_code`. |
+| 0.3.0 | 2026-11-30 | Premières données réelles (étape 2). **Aucun nom de champ ni structure modifié.** Q1 tranchée : population **municipale**. Q2 tranchée : établissements **à but lucratif**. `population` et `establishment_count` renseignés pour les 8 territoires. |
 
 ### Décisions à valider par l'équipe
 
@@ -334,19 +335,41 @@ Trois points où le contrat initial était ambigu. Ils sont **proposés**, pas i
 
 ---
 
-## 8. Questions ouvertes — bloquantes pour l'étape 2
+## 8. Décisions tranchées et état réel du dataset
 
-L'étape 1 a vérifié les sources. Trois questions de **définition** restent ouvertes.
-Elles ne changent aucun nom de champ, mais elles changent ce que les chiffres veulent
-dire. Tant qu'elles ne sont pas tranchées, aucune extraction ne commence.
+### 8.1 Décisions prises le 2026-11-30
 
-| # | Question | Pourquoi ça compte |
+| # | Question | Décision | Conséquence |
+|---|---|---|---|
+| Q1 | `population` : municipale ou légale ? | **Municipale** | Les 8 valeurs viennent du même tableau que les autres indicateurs, ce qui garantit leur cohérence. Le chiffre national correspondant est 36 490 591, pas 36 828 330. |
+| Q2 | `establishment_count` : quel type ? | **À but lucratif seuls** | Mesure l'activité marchande. Exclut les 147 062 établissements de services publics, dont le nombre reflète l'implantation administrative. |
+| Q3 | Source alternative | **VIIRS conservé**, compte EOG créé par la propriétaire du projet | Le contrat reste intact. L'intégration suit à l'étape 5. |
+
+### 8.2 Taux de remplissage réel
+
+Mesuré par `data_quality_report.json` le 2026-11-30 : **16 cellules sur 40, soit 40 %**.
+
+| Indicateur | État | Couverture |
 |---|---|---|
-| Q1 | `population` : municipale ou légale ? | Deux chiffres officiels du même recensement. Au niveau national : 36 490 591 contre 36 828 330. Mélanger les deux rendrait le dataset incohérent. |
-| Q2 | `establishment_count` : quel type d'établissement ? | La CEE 2024 distingue les établissements à but lucratif des services publics. Recommandation : à but lucratif seuls, car c'est l'activité marchande. |
-| Q3 | Source alternative : garder VIIRS ou changer ? | Le téléchargement VIIRS exige un compte. Les options et leur arbitrage sont en section 5.2 de [`data_sources.md`](data_sources.md). |
+| `population` | ✅ réel | 8/8 |
+| `establishment_count` | ✅ réel | 8/8 |
+| `unemployment_rate` | ⬜ vide | 0/8 — export du portail plafonné, voir `data_sources.md` §3.1 |
+| `tourism_activity` | ⬜ vide | 0/8 — maille « destination », format PDF |
+| `night_lights` | ⬜ vide | 0/8 — accès EOG en cours d'obtention |
 
-Une fois Q1 et Q2 tranchées, leur réponse est écrite dans le dictionnaire des
-indicateurs (section 2) et le contrat passe en v0.3.0. Q3 peut, selon la réponse,
-entraîner un vrai changement de champ — il sera alors annoncé avant d'être appliqué,
-conformément à la règle de gouvernance en tête de ce document.
+Les colonnes vides sont **présentes** dans le CSV et le JSON, avec la valeur `null` ou
+une cellule vide. Le frontend peut donc coder les cinq indicateurs dès maintenant : le
+schéma est complet même quand les données ne le sont pas encore.
+
+### 8.3 Deux contrôles automatiques qui valident l'extraction
+
+Le rapport qualité compare la somme des 8 provinces au total régional publié par la
+même source. Les deux tombent juste **au chiffre près** :
+
+| Indicateur | Somme des 8 provinces | Total régional publié | Écart |
+|---|---|---|---|
+| `population` | 4 008 655 | 4 008 655 | 0 |
+| `establishment_count` | 124 653 | 124 653 | 0 |
+
+C'est la meilleure preuve disponible que le rapprochement des noms et le filtrage par
+niveau géographique sont corrects.
