@@ -405,6 +405,48 @@ VIIRS_PAS_ATTENDU = 1 / 240  # 15 secondes d'arc
 VIIRS_BBOX_MARGIN_DEG = 0.1
 
 # ---------------------------------------------------------------------------
+# Tourisme — nuitees dans les etablissements classes
+# ---------------------------------------------------------------------------
+#
+# Source retenue : data.gov.ma, jeu ouvert sous licence ODbL.
+#
+# Pourquoi pas l'Observatoire du Tourisme, qui est pourtant LA source de
+# reference : toutes ses publications affichent "Prix de l'unite : GRATUITE"
+# puis "Veuillez vous connecter gratuitement pour telecharger". Gratuit, mais
+# derriere un compte. Le pipeline ne cree pas de compte a la place de
+# quelqu'un (meme logique que pour VIIRS).
+#
+# La base de donnees statistiques regionale du HCP (bds-tanger.hcp.ma) aurait
+# donne la bonne maille, mais le serveur ne repond pas (verifie 2026-11-30,
+# delai depasse sur les ports 80 et 443).
+
+TOURISM_URL = (
+    "https://data.gov.ma/data/fr/dataset/d9ed90a8-96d3-44fe-b2e0-b78fe92344b5/"
+    "resource/82b24c1a-df0c-49b2-9ce9-34e03833e3f9/download/"
+    "evolution-nuitees-realisees-etablissements-hebergement-touristique-par-destination.xlsx"
+)
+TOURISM_SOURCE_ID = "DATAGOV-NUITEES-DEST"
+
+# Annee retenue : 2019, DERNIERE ANNEE REPRESENTATIVE.
+#
+# Le fichier couvre 2012-2020. 2020 est la derniere annee disponible, mais
+# c'est l'annee de la pandemie : les nuitees de Tanger-Assilah y chutent de
+# 1 451 707 a 414 361, soit -71 %. Publier ce chiffre comme "activite
+# touristique" a cote d'indicateurs 2024 serait trompeur.
+#
+# 2019 est donc retenu, au prix d'un decalage de cinq ans avec les autres
+# indicateurs. Ce decalage est visible dans indicator_years, pas masque.
+# Mettre 2020 ici suffit a changer d'avis.
+TOURISM_YEAR = 2019
+
+# Les destinations du fichier ne sont PAS des provinces. Sur les 12 listees,
+# une seule appartient au perimetre MVP. Les sept autres territoires n'y
+# figurent pas du tout : ce ne sont pas des destinations suivies.
+TOURISM_DESTINATIONS = {
+    "tanger-assilah": "TNG-01",
+}
+
+# ---------------------------------------------------------------------------
 # Sources locales : alimentees par un fichier depose dans data/raw/,
 # pas par une requete au portail RGPH.
 # ---------------------------------------------------------------------------
@@ -420,6 +462,27 @@ LOCAL_EXTRACTIONS: list[dict] = [
         # un taux, la valeur regionale doit etre encadree par les provinces.
         "additive": False,
         "description": "radiance-zonale",
+        # Une ligne regionale est produite (union des 8 polygones) : le
+        # controle de coherence peut donc s'appuyer dessus.
+        "region_row": True,
+        "columns": {
+            "region": "libelle_region",
+            "province": "libelle_province",
+            "indicator": "indicateur",
+            "value": VALUE_LABEL,
+        },
+    },
+    {
+        "source_id": "DATAGOV-NUITEES-DEST",
+        "indicator_key": "tourism_activity",
+        "year": TOURISM_YEAR,
+        # Des nuitees s'additionnent, mais la source ne couvre qu'UN des huit
+        # territoires et ne publie aucun total regional : il n'y a donc rien
+        # a quoi comparer. Le controle de coherence est explicitement saute
+        # plutot que de produire un avertissement a chaque execution.
+        "additive": True,
+        "region_row": False,
+        "description": "nuitees-zonales",
         "columns": {
             "region": "libelle_region",
             "province": "libelle_province",

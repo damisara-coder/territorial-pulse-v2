@@ -1,0 +1,35 @@
+{
+  "source_id": "DATAGOV-NUITEES-DEST",
+  "fichier": "DATAGOV-NUITEES-DEST__nuitees-zonales__2026-11-30.csv",
+  "url": "https://data.gov.ma/data/fr/dataset/d9ed90a8-96d3-44fe-b2e0-b78fe92344b5/resource/82b24c1a-df0c-49b2-9ce9-34e03833e3f9/download/evolution-nuitees-realisees-etablissements-hebergement-touristique-par-destination.xlsx",
+  "licence": "Open Data Commons Open Database License (ODbL)",
+  "date_extraction": "2026-11-30",
+  "annee_retenue": 2019,
+  "annees_disponibles": [
+    "2012",
+    "2013",
+    "2014",
+    "2015",
+    "2016",
+    "2017",
+    "2018",
+    "2019",
+    "2020"
+  ],
+  "destinations_source": 12,
+  "territoires_couverts": 1,
+  "territoires_absents": [
+    "TNG-02",
+    "TNG-03",
+    "TNG-04",
+    "TNG-05",
+    "TNG-06",
+    "TNG-07",
+    "TNG-08"
+  ],
+  "limites": [
+    "Maille 'destination touristique', pas 'province'.",
+    "Etablissements classes uniquement : exclut locations entre particuliers, maisons d'hotes non classees et hebergement informel.",
+    "Annee 2019, soit un decalage avec les indicateurs 2024. 2020 existe mais est l'annee de la pandemie (-71 %)."
+  ]
+}

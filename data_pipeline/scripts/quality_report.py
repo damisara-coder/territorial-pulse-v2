@@ -29,9 +29,10 @@ RAISONS_MANQUANTES: dict[str, str] = {
         "n'est produite en remplacement."
     ),
     "tourism_activity": (
-        "L'Observatoire du Tourisme publie a la maille 'destination touristique', "
-        "pas 'province', et uniquement en PDF. Plusieurs provinces de la region "
-        "n'y figurent pas du tout."
+        "Territoire absent de la source : les nuitees sont publiees par "
+        "'destination touristique' et non par province. Sur les 12 destinations "
+        "du Maroc listees, une seule appartient a la region. Les publications de "
+        "l'Observatoire du Tourisme, qui seraient plus completes, exigent un compte."
     ),
     "night_lights": (
         "Chaine d'agregation zonale ecrite et testee, limites administratives "
@@ -227,6 +228,18 @@ def controle_coherence(territoires: list[dict]) -> list[dict]:
         ]
         if not valeurs:
             continue
+        if not extraction.get("region_row", True):
+            # La source ne publie aucun chiffre regional : il n'y a rien a
+            # confronter. On le dit, plutot que d'emettre un avertissement
+            # trompeur a chaque execution.
+            controles.append({
+                "indicator": cle,
+                "type": "aucun",
+                "status": "skipped",
+                "comment": "La source ne publie pas de total regional : "
+                           "aucune confrontation possible.",
+            })
+            continue
         reference = valeur_regionale(extraction)
 
         if extraction.get("additive", False):
@@ -394,7 +407,7 @@ def main() -> int:
                 f"{cle} : aucune valeur. Colonne entierement vide dans les livrables."
             )
     for ctrl in coherence:
-        if ctrl["status"] != "pass":
+        if ctrl["status"] not in ("pass", "skipped"):
             avertissements.append(f"{ctrl['indicator']} : {ctrl['comment']}")
 
     rapport = {
@@ -448,7 +461,9 @@ def main() -> int:
         print(f"    [{c['status'].upper():4s}] {c['id']} {c['description']}")
     print("  Coherence avec le chiffre regional :")
     for a in coherence:
-        if a["type"] == "somme":
+        if a["type"] == "aucun":
+            detail = "pas de chiffre regional dans la source"
+        elif a["type"] == "somme":
             detail = f"somme={a['sum_of_provinces']} region={a['region_value_published']}"
         else:
             detail = (f"provinces {a['province_min']}–{a['province_max']} "

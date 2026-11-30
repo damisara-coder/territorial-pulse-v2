@@ -351,11 +351,20 @@ Mesuré par `data_quality_report.json` le 2026-11-30 : **24 cellules sur 40, soi
 
 | Indicateur | État | Couverture |
 |---|---|---|
-| `unemployment_rate` | ✅ réel | 8/8 |
-| `population` | ✅ réel | 8/8 |
-| `establishment_count` | ✅ réel | 8/8 |
-| `tourism_activity` | ⬜ vide | 0/8 — maille « destination », format PDF |
+| `unemployment_rate` | ✅ réel | 8/8 — année 2024 |
+| `population` | ✅ réel | 8/8 — année 2024 |
+| `establishment_count` | ✅ réel | 8/8 — année 2024 |
+| `tourism_activity` | ⚠️ partiel | **1/8 — année 2019**, voir avertissement ci-dessous |
 | `night_lights` | ⬜ vide | 0/8 — accès EOG en cours d'obtention |
+
+> ⚠️ **`tourism_activity` demande une précaution d'affichage.** Une seule valeur existe,
+> pour Tanger-Assilah, et elle date de **2019** alors que tout le reste est en 2024.
+> Deux raisons : la source publie par « destination touristique » et non par province,
+> et son dernier millésime, 2020, est l'année de la pandémie (−71 %), inutilisable.
+> Le champ `yr_tourism_activity` porte `2019` : **l'interface doit afficher cette
+> année**, sans quoi le lecteur croira comparer des chiffres contemporains. Une carte
+> où sept territoires sur huit sont vides doit aussi le dire explicitement plutôt que
+> de laisser croire à une activité nulle.
 
 Les colonnes vides sont **présentes** dans le CSV et le JSON, avec la valeur `null` ou
 une cellule vide. Le frontend peut donc coder les cinq indicateurs dès maintenant : le

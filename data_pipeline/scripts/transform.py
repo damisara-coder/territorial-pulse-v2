@@ -31,10 +31,11 @@ from pathlib import Path
 
 from .. import config
 
-# Indicateurs dont la source n'est pas encore integree, avec la raison.
-NON_INTEGRES: dict[str, str] = {
-    "tourism_activity": "OBS-TOUR-TBN",
-}
+# Indicateurs dont aucune source n'est encore branchee.
+# Vide depuis que le tourisme est alimente par data.gov.ma : les cinq
+# indicateurs ont desormais une source declaree, meme quand sa couverture
+# est partielle.
+NON_INTEGRES: dict[str, str] = {}
 
 
 def toutes_les_extractions() -> list[dict]:

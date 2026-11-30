@@ -186,6 +186,7 @@ Les étapes peuvent aussi se lancer séparément : `extract_rgph`, `transform`,
 | `fetcher.py` | Client HTTP poli : délai entre requêtes, cache local, empreintes SHA-256, arrêt net si un site demande une authentification. |
 | `scripts/extract_rgph.py` | Télécharge les données du portail RGPH et les dépose dans `data/raw/` avec leur fiche de provenance. |
 | `scripts/extract_boundaries.py` | Récupère les limites administratives des 8 provinces (geoBoundaries, ODbL). |
+| `scripts/extract_tourism.py` | Nuitées par destination depuis data.gov.ma (ODbL). |
 | `scripts/extract_viirs.py` | Agrège la radiance nocturne par territoire. Affiche la marche à suivre si le raster manque. |
 | `geo.py` | Lecture de GeoTIFF par fenêtre et agrégation zonale, sans `rasterio` ni GDAL. |
 | `tests/test_geo.py` | Tests de l'agrégation zonale sur rasters synthétiques. |
@@ -208,13 +209,19 @@ Les étapes peuvent aussi se lancer séparément : `extract_rgph`, `transform`,
 - [~] **Étape 6** — VIIRS : chaîne complète écrite et testée, limites administratives
       en place. Il manque le composite satellite, qui exige un compte EOG.
       Lancer `python -m data_pipeline.scripts.extract_viirs` affiche la marche à suivre
-- [ ] **Étape 7** — intégration du tourisme (extraction PDF)
+- [~] **Étape 7** — tourisme : source ouverte intégrée, mais 1 territoire sur 8
+      seulement, et en millésime 2019
 
-**État des données réelles au 2026-11-30 : 24 cellules sur 40 (60 %).**
+**État des données réelles au 2026-11-30 : 25 cellules sur 40 (62 %).**
 `unemployment_rate`, `population` et `establishment_count` sont renseignés pour les
 8 territoires et passent les contrôles de cohérence contre le chiffre régional publié.
-Les deux autres colonnes existent dans les livrables mais sont vides, chaque lacune
-étant documentée dans `data_quality_report.json`.
+Chaque lacune restante est documentée dans `data_quality_report.json`.
+
+> ⚠️ **`tourism_activity` : une seule valeur, et elle date de 2019.** La source publie
+> par « destination touristique », pas par province : sur 12 destinations marocaines,
+> une seule appartient à la région. Et son dernier millésime, 2020, est l'année de la
+> pandémie (−71 %), donc inutilisable. L'interface **doit afficher l'année** portée par
+> `yr_tourism_activity`, et dire qu'une case vide signifie « non mesuré », pas « zéro ».
 
 > ⚠️ Le taux de chômage affiché vient du **recensement**, pas de l'Enquête sur la
 > Main-d'œuvre. Les deux mesures existent, diffèrent nettement, et ne doivent jamais

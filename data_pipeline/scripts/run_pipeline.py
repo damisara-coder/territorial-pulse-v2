@@ -52,8 +52,10 @@ def main() -> int:
                   "La suite continue avec ce qui est disponible.\n")
         print()
 
-        from . import extract_boundaries
+        from . import extract_boundaries, extract_tourism
         extract_boundaries.main()
+        print()
+        extract_tourism.main()
         print()
 
     # VIIRS tourne meme en --sans-reseau : si le raster est deja depose,

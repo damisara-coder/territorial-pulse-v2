@@ -24,3 +24,6 @@ numpy>=1.26
 tifffile>=2024.1
 imagecodecs>=2024.1
 shapely>=2.0
+
+# --- Tourisme (lecture du classeur data.gov.ma) ---
+openpyxl>=3.1

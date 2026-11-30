@@ -22,10 +22,10 @@ l'existence et l'accessibilité des sources, elle ne collecte pas.
 | `unemployment_rate` | `HCP-RGPH-2024-ACT` | ✅ `intégrée` | **8/8 territoires** | 2024 |
 | `population` | `HCP-RGPH-2024-POP` | ✅ `intégrée` | **8/8 territoires** | 2024 |
 | `establishment_count` | `HCP-CEE-2024` | ✅ `intégrée` | **8/8 territoires** | 2024 |
-| `tourism_activity` | `OBS-TOUR-TBN` | ⚠️ `vérifiée, non intégrée` | 0/8 | mensuel |
+| `tourism_activity` | `DATAGOV-NUITEES-DEST` | ⚠️ `intégrée, partielle` | **1/8** | 2019 |
 | `night_lights` | `VIIRS-EOG-V22` | ⛔ `accès en cours` | 0/8 | — |
 
-**Taux de remplissage réel : 24 cellules sur 40, soit 60 %.**
+**Taux de remplissage réel : 25 cellules sur 40, soit 62 %.**
 
 Les trois indicateurs intégrés passent un contrôle de cohérence contre le chiffre
 régional publié par la même source :
@@ -276,40 +276,70 @@ publics, Royaume = **147 062**.
 
 ## 4. Tourisme — source partielle
 
+### 4.1 Correction d'une erreur de l'étape 1
+
+L'étape 1 concluait que les rapports PDF de l'Observatoire du Tourisme étaient
+« publics et archivés ». **C'était faux**, et la vérification faite à l'étape 3 le
+montre : chaque fiche de publication affiche
+
+> *Prix de l'unité : GRATUITE — Veuillez Vous connecter gratuitement pour télécharger
+> la publication*
+
+Gratuit, mais **derrière un compte**. Vérifié sur « Tableau de Bord National décembre
+2024 » et sur « Tourisme au Maroc en 2024 » : c'est systématique. L'erreur venait
+d'avoir lu la liste des publications sans ouvrir une fiche.
+
+Le pipeline ne crée pas de compte à la place de quelqu'un — même règle que pour VIIRS.
+
+### 4.2 Source retenue à la place
+
 ```yaml
-source_id:            OBS-TOUR-TBN
-statut:               vérifiée, partielle
-organisme:            Observatoire du Tourisme
-url_page:             https://observatoiredutourisme.ma/publications/
-produit:              "Tableau de Bord National" — rapports mensuels
+source_id:            DATAGOV-NUITEES-DEST
+statut:               intégrée
+organisme:            data.gov.ma (portail national open data)
+produit:              Évolution des nuitées réalisées — EHTC par destination
 date_verification:    2026-11-30
-format:               pdf
-niveau_geographique:  destination touristique (PAS la province)
-periodicite:          mensuelle, en cumul depuis janvier
-profondeur_archive:   7 pages de publications
+compte_requis:        non
+format:               xlsx (9,7 ko)
+licence:              Open Data Commons Open Database License (ODbL)
+periode_fichier:      2012-2020
+annee_retenue:        2019
+destinations:         12 au total pour tout le Maroc
+couverture_mvp:       1 territoire sur 8
 ```
 
-**Ce qui marche :** les rapports mensuels sont publics et archivés. Le cumul de
-décembre donne l'année complète.
+**Ce qu'elle donne vraiment.** Le fichier ne contient que **12 destinations
+touristiques** pour l'ensemble du Maroc. Pour notre région, **une seule** y figure :
+Tanger-Assilah, avec 1 451 707 nuitées en 2019. Les sept autres territoires n'y sont
+pas du tout — ce ne sont pas des destinations suivies.
 
-**Trois limites, toutes structurantes :**
+| Territoire | Présent dans la source |
+|---|---|
+| TNG-01 Tanger-Assilah | ✅ |
+| TNG-02 à TNG-08 | ❌ absents |
 
-1. **Le tableau de bord interactif est verrouillé.** Le site propose « Débloquer un
-   accès aux Statistiques Exclusives », ce qui suppose un compte. Les rapports PDF
-   restent libres : c'est par eux qu'il faut passer. Aucun contournement (règle 3).
-2. **La maille est la destination, pas la province.** L'Observatoire suit des
-   destinations touristiques (Tanger, Tétouan, Marrakech…), pas les 8 entités
-   administratives de TTA. Fahs-Anjra et Ouezzane n'ont aucune raison d'y figurer.
-   **La lacune anticipée au contrat v0.1.0 est donc confirmée.**
-3. **C'est du PDF.** L'extraction de tableaux depuis un PDF est fragile et devra être
-   contrôlée valeur par valeur. C'est le seul indicateur qui ne vienne pas d'un CSV.
+**Pourquoi 2019 et pas 2020.** Le fichier va jusqu'à 2020, mais c'est l'année de la
+pandémie : les nuitées de Tanger-Assilah y tombent de 1 451 707 à 414 361, soit
+**−71 %**. Publier ce chiffre comme « activité touristique » à côté d'indicateurs 2024
+serait trompeur. 2019 est donc retenu, au prix d'un **décalage de cinq ans** avec le
+reste du dataset. Ce décalage est visible dans `indicator_years` et dans la colonne
+`yr_tourism_activity` du CSV, pas masqué. Changer `TOURISM_YEAR` dans
+`data_pipeline/config.py` suffit à revenir sur ce choix.
 
 **Périmètre couvert :** uniquement les établissements d'hébergement touristique
 **classés** (EHTC). Exclut les locations entre particuliers, les maisons d'hôtes non
-classées et l'hébergement informel. Sous-estime structurellement les zones rurales.
+classées et l'hébergement informel. Sous-estime donc structurellement les zones
+rurales — c'est-à-dire précisément les territoires déjà absents du fichier. Le biais
+s'additionne au trou de couverture au lieu de le compenser.
 
-> **Source écartée :** `https://www.tourisme.gov.ma/` renvoie **HTTP 525** (échec de
-> négociation TLS) le 2026-11-30. Inutilisable en l'état.
+### 4.3 Sources écartées pour le tourisme
+
+| Source | Raison |
+|---|---|
+| Observatoire du Tourisme — rapports PDF | Compte requis (section 4.1) |
+| Observatoire du Tourisme — tableau de bord interactif | « Débloquer un accès aux Statistiques Exclusives », compte requis |
+| `https://www.tourisme.gov.ma/` | **HTTP 525**, échec de négociation TLS, le 2026-11-30 |
+| `http://bds-tanger.hcp.ma/` — base statistique régionale du HCP | **Injoignable** : délai dépassé sur les ports 80 et 443, le 2026-11-30. C'était la piste la plus prometteuse, puisqu'elle aurait donné la maille provinciale. À retenter. |
 
 ---
 
