@@ -43,6 +43,81 @@ RAISONS_MANQUANTES: dict[str, str] = {
 }
 
 
+# Precautions d'interpretation propres a chaque indicateur (regle 8).
+# Elles ne dependent pas des donnees : ce sont des proprietes de la mesure.
+PRECAUTIONS: dict[str, list[str]] = {
+    "unemployment_rate": [
+        "Taux issu du RECENSEMENT, pas de l'Enquete sur la Main-d'oeuvre (EMO). "
+        "Les deux mesures officielles different par construction : definition, "
+        "methode et periode. Nommer la mesure affichee.",
+    ],
+    "population": [
+        "Population MUNICIPALE. Le RGPH publie aussi une population LEGALE, "
+        "differente. Ne pas melanger les deux dans un meme ecran.",
+    ],
+    "establishment_count": [
+        "Etablissements a but lucratif uniquement. Exclut les services publics.",
+    ],
+    "tourism_activity": [
+        "Etablissements d'hebergement CLASSES uniquement : exclut locations entre "
+        "particuliers, maisons d'hotes non classees et hebergement informel. "
+        "Sous-estime structurellement les zones rurales.",
+        "Publie par 'destination touristique', pas par province.",
+    ],
+    "night_lights": [
+        "SIGNAL INDIRECT, pas une mesure economique. Sensible a l'eclairage public "
+        "(decision politique), aux zones portuaires, a la couverture nuageuse et au "
+        "passage au LED, qui fait baisser la radiance SANS baisse d'activite.",
+        "A lire comme une tendance relative, jamais comme un niveau absolu ni comme "
+        "un substitut de PIB local.",
+    ],
+}
+
+
+def guidance_affichage(territoires: list[dict], couverture: dict) -> dict:
+    """Consignes d'affichage, lisibles par le code.
+
+    Le frontend ne devrait pas avoir a relire la documentation pour eviter les
+    contresens. Ce bloc enonce, indicateur par indicateur, ce que l'interface
+    doit montrer. Il est recalcule a chaque execution : si la couverture
+    s'ameliore, les consignes se reduisent d'elles-memes.
+    """
+    consignes = {}
+    for cle in config.INDICATOR_KEYS:
+        infos = couverture["by_indicator"][cle]
+        annees = sorted({
+            t["indicator_years"][cle]
+            for t in territoires
+            if t["indicator_years"].get(cle) is not None
+        })
+        partielle = 0 < infos["remplis"] < infos["attendus"]
+        decalage = [a for a in annees if a != config.REFERENCE_YEAR]
+
+        notes = list(PRECAUTIONS.get(cle, []))
+        if partielle:
+            notes.append(
+                f"Couverture partielle : {infos['remplis']} territoire(s) sur "
+                f"{infos['attendus']}. Une carte doit distinguer visuellement "
+                "'non mesure' de 'faible'."
+            )
+        if decalage:
+            notes.append(
+                f"Millesime {', '.join(str(a) for a in decalage)}, different de "
+                f"l'annee de reference {config.REFERENCE_YEAR}. L'annee DOIT etre "
+                "affichee a cote de la valeur."
+            )
+
+        consignes[cle] = {
+            "coverage": f"{infos['remplis']}/{infos['attendus']}",
+            "years_present": annees,
+            "blank_means": "non mesure — surtout pas zero",
+            "show_year_required": bool(decalage),
+            "partial_coverage": partielle,
+            "notes": notes,
+        }
+    return consignes
+
+
 def charger_dataset() -> dict:
     chemin = config.PROCESSED_DIR / "territorial_data.json"
     if not chemin.exists():
@@ -439,6 +514,7 @@ def main() -> int:
             }
         ),
         "checks": checks,
+        "display_guidance": guidance_affichage(territoires, couverture),
         "warnings": avertissements,
     }
 

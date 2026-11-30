@@ -339,7 +339,7 @@ s'additionne au trou de couverture au lieu de le compenser.
 | Observatoire du Tourisme — rapports PDF | Compte requis (section 4.1) |
 | Observatoire du Tourisme — tableau de bord interactif | « Débloquer un accès aux Statistiques Exclusives », compte requis |
 | `https://www.tourisme.gov.ma/` | **HTTP 525**, échec de négociation TLS, le 2026-11-30 |
-| `http://bds-tanger.hcp.ma/` — base statistique régionale du HCP | **Injoignable** : délai dépassé sur les ports 80 et 443, le 2026-11-30. C'était la piste la plus prometteuse, puisqu'elle aurait donné la maille provinciale. À retenter. |
+| `http://bds-tanger.hcp.ma/` — base statistique régionale du HCP | **Injoignable**, vérifié **deux fois** le 2026-11-30. Le DNS résout correctement (`194.204.215.32`), mais la connexion expire sur les ports 80 et 443 : le serveur est hors service ou filtré, ce n'est pas un problème de nom de domaine. C'était la piste la plus prometteuse, puisqu'elle aurait donné la maille provinciale. À retenter plus tard. |
 
 ---
 

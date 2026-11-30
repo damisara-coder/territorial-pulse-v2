@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T23:42:56+00:00",
+  "generated_at": "2026-11-30T23:49:03+00:00",
   "pipeline_version": "0.3.0",
   "dataset_version": "0.3.0",
   "contract_version": "0.3.0",
@@ -312,6 +312,70 @@
       "status": "pass"
     }
   ],
+  "display_guidance": {
+    "unemployment_rate": {
+      "coverage": "8/8",
+      "years_present": [
+        2024
+      ],
+      "blank_means": "non mesure — surtout pas zero",
+      "show_year_required": false,
+      "partial_coverage": false,
+      "notes": [
+        "Taux issu du RECENSEMENT, pas de l'Enquete sur la Main-d'oeuvre (EMO). Les deux mesures officielles different par construction : definition, methode et periode. Nommer la mesure affichee."
+      ]
+    },
+    "population": {
+      "coverage": "8/8",
+      "years_present": [
+        2024
+      ],
+      "blank_means": "non mesure — surtout pas zero",
+      "show_year_required": false,
+      "partial_coverage": false,
+      "notes": [
+        "Population MUNICIPALE. Le RGPH publie aussi une population LEGALE, differente. Ne pas melanger les deux dans un meme ecran."
+      ]
+    },
+    "establishment_count": {
+      "coverage": "8/8",
+      "years_present": [
+        2024
+      ],
+      "blank_means": "non mesure — surtout pas zero",
+      "show_year_required": false,
+      "partial_coverage": false,
+      "notes": [
+        "Etablissements a but lucratif uniquement. Exclut les services publics."
+      ]
+    },
+    "tourism_activity": {
+      "coverage": "1/8",
+      "years_present": [
+        2019
+      ],
+      "blank_means": "non mesure — surtout pas zero",
+      "show_year_required": true,
+      "partial_coverage": true,
+      "notes": [
+        "Etablissements d'hebergement CLASSES uniquement : exclut locations entre particuliers, maisons d'hotes non classees et hebergement informel. Sous-estime structurellement les zones rurales.",
+        "Publie par 'destination touristique', pas par province.",
+        "Couverture partielle : 1 territoire(s) sur 8. Une carte doit distinguer visuellement 'non mesure' de 'faible'.",
+        "Millesime 2019, different de l'annee de reference 2024. L'annee DOIT etre affichee a cote de la valeur."
+      ]
+    },
+    "night_lights": {
+      "coverage": "0/8",
+      "years_present": [],
+      "blank_means": "non mesure — surtout pas zero",
+      "show_year_required": false,
+      "partial_coverage": false,
+      "notes": [
+        "SIGNAL INDIRECT, pas une mesure economique. Sensible a l'eclairage public (decision politique), aux zones portuaires, a la couverture nuageuse et au passage au LED, qui fait baisser la radiance SANS baisse d'activite.",
+        "A lire comme une tendance relative, jamais comme un niveau absolu ni comme un substitut de PIB local."
+      ]
+    }
+  },
   "warnings": [
     "night_lights : aucune valeur. Colonne entierement vide dans les livrables."
   ]

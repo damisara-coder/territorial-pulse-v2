@@ -290,7 +290,39 @@ Rien n'est supprimé en silence (règle 5) : doublons, manquants et valeurs aber
 }
 ```
 
-`status` ∈ `pass` | `fail` | `warn` | `pending`.
+`status` ∈ `pass` | `fail` | `warn` | `pending` | `skipped`.
+
+### 5.1 `display_guidance` — consignes d'affichage lisibles par le code
+
+Le rapport qualité contient un bloc `display_guidance`, une entrée par indicateur.
+Il existe pour que l'interface n'ait pas à relire cette documentation pour éviter un
+contresens.
+
+```json
+"display_guidance": {
+  "tourism_activity": {
+    "coverage": "1/8",
+    "years_present": [2019],
+    "blank_means": "non mesuré — surtout pas zéro",
+    "show_year_required": true,
+    "partial_coverage": true,
+    "notes": ["..."]
+  }
+}
+```
+
+| Champ | À quoi il sert |
+|---|---|
+| `coverage` | Combien de territoires sont renseignés. |
+| `years_present` | Les millésimes réellement présents pour cet indicateur. |
+| `blank_means` | Rappel : une case vide signifie « non mesuré », jamais « zéro ». |
+| `show_year_required` | `true` quand le millésime diffère de l'année de référence : l'année **doit** alors être affichée à côté de la valeur. |
+| `partial_coverage` | `true` quand certains territoires seulement sont renseignés : la carte doit distinguer visuellement « non mesuré » de « faible ». |
+| `notes` | Précautions d'interprétation, y compris celles de la section 2.1. |
+
+Ce bloc est **recalculé à chaque exécution**. Si la couverture s'améliore ou si les
+millésimes s'alignent, les consignes se réduisent d'elles-mêmes : elles ne peuvent pas
+devenir obsolètes.
 
 ---
 
@@ -344,6 +376,14 @@ Trois points où le contrat initial était ambigu. Ils sont **proposés**, pas i
 | Q1 | `population` : municipale ou légale ? | **Municipale** | Les 8 valeurs viennent du même tableau que les autres indicateurs, ce qui garantit leur cohérence. Le chiffre national correspondant est 36 490 591, pas 36 828 330. |
 | Q2 | `establishment_count` : quel type ? | **À but lucratif seuls** | Mesure l'activité marchande. Exclut les 147 062 établissements de services publics, dont le nombre reflète l'implantation administrative. |
 | Q3 | Source alternative | **VIIRS conservé**, compte EOG créé par la propriétaire du projet | Le contrat reste intact. L'intégration suit à l'étape 5. |
+| Q4 | Garder `tourism_activity` malgré 1/8 et 2019 ? | **Gardé** | L'indicateur reste dans le contrat et dans les livrables. Les garde-fous d'affichage de la section 8.2 deviennent donc obligatoires, pas optionnels. |
+
+**Pourquoi Q4 méritait d'être posée.** Un indicateur renseigné pour un seul territoire
+sur huit, avec cinq ans de décalage, apporte peu au baromètre et peut induire en erreur
+s'il est mal présenté. Il a été gardé en connaissance de cause : il documente une
+réalité de la donnée territoriale marocaine, à condition d'être lu comme tel. Le
+`data_quality_report.json` contient désormais un bloc `display_guidance` lisible par le
+code, pour que l'interface n'ait pas à se fier à la bonne mémoire de qui la développe.
 
 ### 8.2 Taux de remplissage réel
 
