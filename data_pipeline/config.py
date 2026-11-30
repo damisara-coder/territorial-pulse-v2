@@ -374,10 +374,30 @@ VIIRS_REGISTER_PAGE = "https://eogdata.mines.edu/register/"
 VIIRS_ENV_TOKEN = "EOG_ACCESS_TOKEN"
 
 VIIRS_YEAR = 2023
-# Bande retenue : moyenne masquee, qui retire les feux et les sources
-# ephemeres. C'est la bande recommandee pour une lecture economique.
+
+# Bande retenue : la moyenne AVEC FOND MASQUE. La page d'EOG la definit comme
+# "Average monthly radiance w/ background masked", par opposition a "average"
+# qui conserve le fond. Pour une lecture economique, le fond masque evite de
+# confondre bruit de capteur et activite reelle.
+#
+# ATTENTION : la page d'EOG est incoherente avec elle-meme sur l'orthographe.
+# Sa liste de bandes ecrit "average-masked" (trait d'union), alors que son
+# seul lien de fichier reel utilise "lit_mask" (tiret bas). On accepte donc
+# les deux formes a la lecture, et on ne devine aucun nom de fichier.
 VIIRS_BAND = "average_masked"
+VIIRS_BAND_MOTIFS = ("average_masked", "average-masked", "averagemasked")
+
+# Les bandes annuelles listees par EOG, pour information :
+# average, average-masked, cf_cvg, cvg, max, median, median-masked, min
 VIIRS_NODATA = -999.0
+
+# Ordre de grandeur du composite mondial, calcule et non releve sur leur page :
+# 360 deg x 240 px/deg = 86 400 colonnes ; de 75N a 65S = 140 deg x 240
+# = 33 600 lignes ; soit environ 2,9 milliards de pixels. En float32 cela ferait
+# ~11,6 Go bruts, mais le GeoTIFF est compresse en interne, donc le fichier
+# reel est nettement plus petit. EOG ne publie aucune taille.
+VIIRS_GRILLE_ATTENDUE = (86400, 33600)
+VIIRS_PAS_ATTENDU = 1 / 240  # 15 secondes d'arc
 
 # Boite englobante du perimetre, en degres (ouest, sud, est, nord).
 # Elle sert a ne lire qu'une fenetre du raster mondial, qui pese plusieurs

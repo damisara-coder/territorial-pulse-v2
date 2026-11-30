@@ -164,8 +164,12 @@ python -m data_pipeline.scripts.run_pipeline --sans-reseau
 # Régénérer les données fictives de data/mock/
 python -m data_pipeline.scripts.make_mock
 
-# Tests de l'agrégation zonale
+# Vérifier un composite VIIRS déposé, sans rien calculer
+python -m data_pipeline.scripts.extract_viirs --verifier
+
+# Tests
 python -m data_pipeline.tests.test_geo
+python -m data_pipeline.tests.test_viirs
 ```
 
 Le code de sortie vaut `0` si les huit contrôles qualité passent, `1` sinon — utilisable
@@ -185,6 +189,7 @@ Les étapes peuvent aussi se lancer séparément : `extract_rgph`, `transform`,
 | `scripts/extract_viirs.py` | Agrège la radiance nocturne par territoire. Affiche la marche à suivre si le raster manque. |
 | `geo.py` | Lecture de GeoTIFF par fenêtre et agrégation zonale, sans `rasterio` ni GDAL. |
 | `tests/test_geo.py` | Tests de l'agrégation zonale sur rasters synthétiques. |
+| `tests/test_viirs.py` | Test de bout en bout de l'étape VIIRS, raster compressé inclus. |
 | `scripts/transform.py` | Construit le CSV et le JSON conformes au contrat. Rapproche les noms par clé normalisée. |
 | `scripts/quality_report.py` | Couverture, manquants, doublons, aberrantes, 8 contrôles, additivité provinces/région. |
 | `scripts/make_mock.py` | Génère les données fictives de `data/mock/`. |

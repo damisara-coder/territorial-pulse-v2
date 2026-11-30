@@ -560,11 +560,44 @@ reposeront sur une autre machine.
    `tifffile.imread(selection=...)` ne décode que les tuiles d'une fenêtre : on ne lit
    qu'environ 600 × 600 pixels autour du périmètre au lieu de 86 400 × 33 600.
 
-**Tests.** `python -m data_pipeline.tests.test_geo` vérifie la mécanique sur des rasters
-synthétiques dont chaque valeur est connue par construction : lecture de fenêtre,
-moyenne sur raster constant, moyenne sur deux moitiés de valeurs différentes, exclusion
-des pixels `nodata`, et chargement des 8 limites réelles. Ces fichiers de test vivent
-dans un dossier temporaire et ne touchent jamais `data/raw/` ni `data/processed/`.
+**Quelle bande télécharger.** La bande voulue est la **moyenne avec fond masqué**, que
+la page d'EOG définit comme « Average monthly radiance w/ background masked ». Il ne
+faut **pas** prendre `average` tout court, qui conserve le fond et mélange bruit de
+capteur et activité réelle.
+
+> ⚠️ **La page d'EOG est incohérente avec elle-même sur l'orthographe.** Sa liste de
+> bandes écrit `average-masked` avec un trait d'union, tandis que son unique lien de
+> fichier réel utilise `lit_mask` avec un tiret bas. Aucun exemple de nom de fichier
+> v2.2 ne figure sur la page : son gabarit de nommage ne correspond même pas à son
+> propre lien. **Le pipeline ne devine donc aucun nom de fichier** : il accepte les deux
+> orthographes et demande de repérer le fichier dans le listing.
+
+**Taille.** EOG ne publie aucune taille. Par le calcul : 360° × 240 px/° = 86 400
+colonnes, et 140° de latitude × 240 = 33 600 lignes, soit ~2,9 milliards de pixels. Le
+GeoTIFF étant compressé en interne, le fichier réel est bien plus petit, mais il faut
+prévoir plusieurs centaines de Mo et autant d'espace libre pour la décompression.
+
+**Validation avant calcul.** `extract_viirs --verifier` contrôle le fichier déposé avant
+tout calcul : lisibilité TIFF, présence des tags de géoréférencement, résolution de 15
+secondes d'arc, couverture effective du périmètre, tuilage. Un fichier douteux arrête la
+chaîne avec un message précis — une valeur fausse serait pire qu'une valeur absente
+(règle 1). Les archives `.tif.gz` sont décompressées automatiquement, une seule fois.
+
+**Tests.** Deux suites, toutes deux sur des rasters synthétiques dont chaque valeur est
+connue par construction :
+
+- `python -m data_pipeline.tests.test_geo` — lecture de fenêtre, moyenne sur raster
+  constant, moyenne sur deux moitiés, exclusion des pixels `nodata`, chargement des 8
+  limites réelles.
+- `python -m data_pipeline.tests.test_viirs` — chaîne complète : décompression d'un
+  `.tif.gz`, validation, découpage par polygone et écriture du CSV. Le raster de test
+  porte un dégradé d'ouest en est, ce qui vérifie que les provinces obtiennent bien des
+  valeurs *différentes* : un découpage défaillant donnerait partout la même moyenne.
+
+Ces tests détournent `RAW_DIR` vers un dossier temporaire le temps de leur exécution.
+Aucun fichier fabriqué ne peut atteindre `data/raw/` ni `data/processed/` (règles 1 et 7).
+Ils ont d'ailleurs déjà servi : ils ont révélé deux bugs réels, un affichage de chemin
+qui échouait hors du projet et une lecture de tags après fermeture du fichier.
 
 ### 10.3 Intégrer `tourism_activity`
 
