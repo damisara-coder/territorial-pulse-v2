@@ -1,6 +1,6 @@
 # Contrat de données — Territorial Pulse
 
-**Statut :** v0.1.0 — gelé pour l'intégration
+**Statut :** v0.2.0 — gelé pour l'intégration (sources vérifiées, aucun champ modifié)
 **Responsable :** Personne 1 (Data Engineering)
 **Dernière mise à jour :** 2026-11-30
 
@@ -41,9 +41,19 @@ le nom officiel du territoire évolue. Le frontend peut l'utiliser comme clé.
 | `TNG-07` | Chefchaouen | Province | Tanger-Tétouan-Al Hoceïma |
 | `TNG-08` | Al Hoceïma | Province | Tanger-Tétouan-Al Hoceïma |
 
-Le champ `admin_code` est prévu dans le schéma mais reste **`null`** jusqu'à ce que la
-nomenclature officielle HCP soit vérifiée dans un document source. Il n'est **pas**
-inventé (règle 1).
+Les 8 territoires ont été **confirmés le 2026-11-30** dans l'arborescence géographique du
+portail des résultats du RGPH 2024.
+
+> ⚠️ **Le HCP n'écrit pas les noms comme nous.** Il écrit `Al Hoceima` (sans tréma) et
+> `Tanger-Tétouan-Al Hoceima`. La colonne `territory_name` ci-dessus reste notre forme
+> d'affichage, mais **le rapprochement avec les fichiers source doit se faire sur une clé
+> normalisée** (minuscules, accents retirés, apostrophes et tirets uniformisés), jamais
+> sur le nom affiché. Un rapprochement naïf perdrait des lignes en silence, ce que la
+> règle 5 interdit.
+
+Le champ `admin_code` reste **`null`** : le portail RGPH identifie les zones par un
+chemin textuel hiérarchique (`Région -> Province -> Commune`) et non par un code
+officiel. Vérifié le 2026-11-30. Il n'est **pas** inventé (règle 1).
 
 ---
 
@@ -51,18 +61,24 @@ inventé (règle 1).
 
 | Clé | Libellé | Unité | Type | Domaine valide | Niveau géo. réellement disponible |
 |---|---|---|---|---|---|
-| `unemployment_rate` | Taux de chômage | % | `float` | `0 – 100` | Régional (enquête par sondage) |
-| `population` | Population légale | habitants | `int` | `> 0` | Provincial |
-| `establishment_count` | Nombre d'établissements économiques | unités | `int` | `>= 0` | Provincial |
-| `tourism_activity` | Nuitées dans les hébergements classés | nuitées | `int` | `>= 0` | Partiel (destinations suivies) |
-| `night_lights` | Radiance nocturne moyenne (VIIRS) | nW·cm⁻²·sr⁻¹ | `float` | `>= 0` | Toute géométrie (calculé) |
+| `unemployment_rate` | Taux de chômage (recensement) | % | `float` | `0 – 100` | ✅ Provincial et communal |
+| `population` | Population (définition à trancher) | habitants | `int` | `> 0` | ✅ Provincial et communal |
+| `establishment_count` | Nombre d'établissements économiques | unités | `int` | `>= 0` | ✅ Provincial |
+| `tourism_activity` | Nuitées dans les hébergements classés | nuitées | `int` | `>= 0` | ⚠️ Destination, pas province |
+| `night_lights` | Radiance nocturne moyenne (VIIRS) | nW·cm⁻²·sr⁻¹ | `float` | `>= 0` | ⛔ Accès bloqué, voir `data_sources.md` |
+
+Niveaux vérifiés le 2026-11-30 source par source. Le détail est dans
+[`data_sources.md`](data_sources.md).
 
 ### 2.1 Avertissements d'interprétation (règle 8)
 
-- **`unemployment_rate`** — l'enquête nationale sur l'emploi du HCP est un sondage ; ses
-  résultats ne sont publiés de façon robuste qu'au niveau **régional**. Si une valeur
-  provinciale n'existe pas, le champ vaut `null` et la lacune est documentée. **Ne jamais
-  répartir une valeur régionale sur les provinces** : ce serait une valeur inventée.
+- **`unemployment_rate`** — il s'agit du **taux de chômage du recensement RGPH 2024**,
+  disponible jusqu'à la commune. Ce n'est **pas** le taux de chômage de l'Enquête sur la
+  Main-d'œuvre (EMO), qui suit la définition du Bureau international du travail, est
+  trimestriel et n'existe qu'aux niveaux national et régional. Les deux chiffres
+  diffèrent par construction. L'interface doit nommer la mesure affichée et ne jamais
+  juxtaposer les deux sans le dire. *(L'ENE citée dans la v0.1.0 a été remplacée par
+  l'EMO ; l'identifiant `HCP-ENE-2024` est périmé.)*
 - **`tourism_activity`** — ne couvre que les établissements **classés**. Exclut donc les
   locations entre particuliers, les maisons d'hôtes non classées et l'hébergement
   informel. Sous-estime structurellement les provinces rurales.
@@ -87,7 +103,7 @@ inventé (règle 1).
 {
   "metadata": {
     "dataset_version": "0.1.0",
-    "contract_version": "0.1.0",
+    "contract_version": "0.2.0",
     "generated_at": "2026-11-30T00:00:00Z",
     "region_scope": ["Tanger-Tétouan-Al Hoceïma"],
     "reference_year": 2024,
@@ -142,7 +158,7 @@ inventé (règle 1).
 2. **Jamais de valeur inventée** (règle 1) — absence = `null` en JSON, cellule vide en
    CSV (`NaN` à la lecture pandas). Jamais `0`, jamais `-1`, jamais `"N/A"`.
 3. **`sources[k]`** est un **identifiant court** (`source_id`) qui renvoie au catalogue de
-   provenance, pas une URL. Exemples : `"HCP-RGPH-2024"`, `"VIIRS-VNL-V2-2023"`. La
+   provenance, pas une URL. Exemples : `"HCP-RGPH-2024-POP"`, `"HCP-CEE-2024"`. La
    traçabilité complète (URL, date de téléchargement, période, niveau géographique,
    fichier d'origine) vit dans `data/processed/sources_catalog.json` et
    `docs/data_sources.md` (règle 2).
@@ -172,14 +188,14 @@ bloc `metadata`.
 | 8 | `establishment_count` | entier \| vide | `41230` |
 | 9 | `tourism_activity` | entier \| vide | `1842000` |
 | 10 | `night_lights` | décimal \| vide | `18.73` |
-| 11 | `src_unemployment_rate` | texte \| vide | `HCP-ENE-2024` |
-| 12 | `src_population` | texte \| vide | `HCP-RGPH-2024` |
-| 13 | `src_establishment_count` | texte \| vide | `HCP-REC-2019` |
-| 14 | `src_tourism_activity` | texte \| vide | `OBS-TOUR-2024` |
-| 15 | `src_night_lights` | texte \| vide | `VIIRS-VNL-V2-2023` |
+| 11 | `src_unemployment_rate` | texte \| vide | `HCP-RGPH-2024-ACT` |
+| 12 | `src_population` | texte \| vide | `HCP-RGPH-2024-POP` |
+| 13 | `src_establishment_count` | texte \| vide | `HCP-CEE-2024` |
+| 14 | `src_tourism_activity` | texte \| vide | `OBS-TOUR-TBN` |
+| 15 | `src_night_lights` | texte \| vide | `VIIRS-EOG-V22` |
 | 16 | `yr_unemployment_rate` | entier \| vide | `2024` |
 | 17 | `yr_population` | entier \| vide | `2024` |
-| 18 | `yr_establishment_count` | entier \| vide | `2019` |
+| 18 | `yr_establishment_count` | entier \| vide | `2024` |
 | 19 | `yr_tourism_activity` | entier \| vide | `2024` |
 | 20 | `yr_night_lights` | entier \| vide | `2023` |
 
@@ -225,7 +241,7 @@ Rien n'est supprimé en silence (règle 5) : doublons, manquants et valeurs aber
       "territory_id": "TNG-04",
       "indicator": "tourism_activity",
       "reason": "Non publié à ce niveau géographique",
-      "sources_searched": ["OBS-TOUR-2024"],
+      "sources_searched": ["OBS-TOUR-TBN"],
       "action": "laissé vide (NaN)"
     }
   ],
@@ -296,6 +312,7 @@ Règle 7 : les données de test sont **séparées** et **clairement marquées**.
 | Version | Date | Changement |
 |---|---|---|
 | 0.1.0 | 2026-11-30 | Création du contrat. 8 territoires TTA, 5 indicateurs. |
+| 0.2.0 | 2026-11-30 | Sources vérifiées (étape 1). **Aucun nom de champ ni structure modifié.** Corrections factuelles : niveaux géographiques réels, identifiants de sources, millésimes, note sur l'orthographe HCP, justification de `admin_code`. |
 
 ### Décisions à valider par l'équipe
 
@@ -303,11 +320,33 @@ Trois points où le contrat initial était ambigu. Ils sont **proposés**, pas i
 
 1. **`indicator_years`** — bloc ajouté, parallèle à `indicators` et `sources`.
    *Pourquoi :* le contrat initial n'a qu'un `year` par territoire, mais les sources
-   réelles ne sont pas synchrones (RGPH 2024, VIIRS 2023, recensement économique 2019).
-   Sans ce bloc, afficher les cinq indicateurs côte à côte serait trompeur. `year`
-   devient l'**année de référence du millésime**, pas l'année de chaque valeur.
+   réelles ne sont pas forcément synchrones. L'étape 1 a amélioré la situation —
+   population, chômage et établissements sont tous en 2024 — mais le tourisme et la
+   source alternative gardent leurs propres millésimes. `year` devient l'**année de
+   référence du millésime**, pas l'année de chaque valeur.
 2. **`sources[k]` = identifiant court, pas URL.**
    *Pourquoi :* garder le CSV lisible et éviter de dupliquer la même URL 8 fois. La
    traçabilité complète exigée par la règle 2 est dans `sources_catalog.json`.
 3. **`admin_code`** — champ présent, valeur `null` jusqu'à vérification.
    *Pourquoi :* mieux vaut réserver la colonne maintenant que casser le contrat plus tard.
+   **Confirmé à l'étape 1 :** le portail RGPH n'expose aucun code officiel, seulement un
+   chemin textuel. Le champ reste `null` pour le MVP.
+
+---
+
+## 8. Questions ouvertes — bloquantes pour l'étape 2
+
+L'étape 1 a vérifié les sources. Trois questions de **définition** restent ouvertes.
+Elles ne changent aucun nom de champ, mais elles changent ce que les chiffres veulent
+dire. Tant qu'elles ne sont pas tranchées, aucune extraction ne commence.
+
+| # | Question | Pourquoi ça compte |
+|---|---|---|
+| Q1 | `population` : municipale ou légale ? | Deux chiffres officiels du même recensement. Au niveau national : 36 490 591 contre 36 828 330. Mélanger les deux rendrait le dataset incohérent. |
+| Q2 | `establishment_count` : quel type d'établissement ? | La CEE 2024 distingue les établissements à but lucratif des services publics. Recommandation : à but lucratif seuls, car c'est l'activité marchande. |
+| Q3 | Source alternative : garder VIIRS ou changer ? | Le téléchargement VIIRS exige un compte. Les options et leur arbitrage sont en section 5.2 de [`data_sources.md`](data_sources.md). |
+
+Une fois Q1 et Q2 tranchées, leur réponse est écrite dans le dictionnaire des
+indicateurs (section 2) et le contrat passe en v0.3.0. Q3 peut, selon la réponse,
+entraîner un vrai changement de champ — il sera alors annoncé avant d'être appliqué,
+conformément à la règle de gouvernance en tête de ce document.

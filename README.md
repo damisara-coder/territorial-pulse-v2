@@ -158,7 +158,8 @@ Le pipeline lui-même est construit à l'étape suivante.
 ## État d'avancement
 
 - [x] **Étape 0bis** — dépôt initialisé, structure, contrat de données, registre de sources
-- [ ] **Étape 1** — exploration et vérification des sources réelles
+- [x] **Étape 1** — sources vérifiées le 2026-11-30 — 3 indicateurs sur 5 sécurisés au
+      niveau provincial. 3 décisions en attente, voir `docs/api_contract.md` section 8
 - [ ] **Étape 2** — scripts d'extraction et cache local
 - [ ] **Étape 3** — transformation vers le contrat de données
 - [ ] **Étape 4** — contrôle qualité et `data_quality_report.json`
