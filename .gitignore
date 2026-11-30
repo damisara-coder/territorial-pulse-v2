@@ -125,3 +125,10 @@ desktop.ini
 # ------------------------------------------------------------
 *.log
 logs/
+
+# ------------------------------------------------------------
+# 7. Brouillons locaux
+# ------------------------------------------------------------
+# Descriptif de pull request : utile en local, n'a rien a faire
+# dans l'historique du projet.
+PULL_REQUEST.md
