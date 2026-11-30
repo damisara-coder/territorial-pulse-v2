@@ -105,16 +105,27 @@ INDICATOR_TYPES: dict[str, str] = {
 RGPH_BASE = "https://resultats2024.rgphapps.ma"
 RGPH_DASHBOARD_ID = "0fbd169b-19e1-4338-a344-e58bb9a02a4d"
 
-# Les tableaux du portail sont limites a 10 000 lignes. Sans filtre, les
-# communes saturent ce quota et les provinces disparaissent de l'export.
-# On applique donc le FILTRE NATIF du tableau de bord (extra_form_data), qui
-# est le mecanisme prevu par le site. On ne touche pas a row_limit : relever
-# une limite configuree serait une manipulation de parametres (regle 3).
-RGPH_ROW_LIMIT_NOTE = (
-    "Export limite a 10 000 lignes cote serveur. Le pipeline filtre par region "
-    "et exclut le niveau communal, ce qui ramene le volume a quelques centaines "
-    "de lignes. La limite n'est jamais contournee."
-)
+# Pourquoi un POST filtre plutot qu'un export GET
+# ------------------------------------------------
+# Les tableaux du portail sont configures avec row_limit = 10 000. Sans filtre,
+# le niveau communal sature ce quota et les provinces disparaissent de l'export.
+#
+# Trois approches ont ete essayees (detail dans docs/data_sources.md 3.1.1) :
+#   1. relever row_limit par parametre d'URL -> ECARTE, manipulation de
+#      parametres destinee a depasser une limite configuree (regle 3) ;
+#   2. passer le filtre natif dans form_data en GET -> SANS EFFET, l'endpoint
+#      d'export l'ignore, les fichiers reviennent octet pour octet identiques ;
+#   3. POST sur /api/v1/chart/data, l'endpoint que le tableau de bord public
+#      appelle lui-meme -> RETENU, sur autorisation explicite.
+#
+# La requete n'utilise QUE des noms de colonnes du jeu de donnees et des
+# filtres d'egalite. Aucune expression SQL n'est envoyee : la premiere version
+# en contenait une (le COALESCE qui fabrique la colonne "Zone"), elle a ete
+# remplacee par les colonnes brutes libelle_fr / libelle_prov.
+#
+# On demande MOINS que le tableau de bord : une seule region, pas de communes,
+# et row_limit en dessous de la limite du site.
+RGPH_ROW_LIMIT = 2000
 
 # Libelle de l'indicateur de population retenu.
 # DECISION (etape 2) : population MUNICIPALE, pas legale.
@@ -131,30 +142,79 @@ ESTABLISHMENT_TYPE_LABEL = "Etablissements à but lucratif"
 
 UNEMPLOYMENT_INDICATOR_LABEL = "Taux de chômage (%)"
 
-# Les trois extractions. "zone_column" differe d'un jeu a l'autre : le jeu des
-# etablissements utilise libelle_region / libelle_province, les deux autres
-# utilisent libelle_fr / libelle_prov.
+# Les trois extractions.
+#
+# Les noms de colonnes different d'un jeu a l'autre : celui des etablissements
+# utilise libelle_region / libelle_province, les deux autres libelle_fr /
+# libelle_prov. D'ou la table de correspondance "columns", qui permet au reste
+# du code de rester generique.
+#
+# "value_label" est le nom donne a la colonne de valeur dans le CSV renvoye :
+# il est volontairement identique partout, pour que la transformation n'ait pas
+# a connaitre les specificites de chaque source.
+VALUE_LABEL = "valeur"
+
 RGPH_EXTRACTIONS: list[dict] = [
     {
         "source_id": "HCP-RGPH-2024-POP",
-        "slice_id": 807,
+        "indicator_key": "population",
+        # Additif : la somme des provinces doit egaler le total regional.
+        "additive": True,
         "description": "population-municipale",
-        "region_column": "libelle_fr",
-        "commune_column": "libelle_commune",
+        "dataset_id": 84,
+        "columns": {
+            "region": "libelle_fr",
+            "province": "libelle_prov",
+            "commune": "libelle_commune",
+            "indicator": "Key(Nom indicateur)",
+            "value": "Value(valeur indicateur)",
+            "extra": ["Milieu", "Sexe"],
+        },
+        # Ensemble / Ensemble : les deux sexes et les deux milieux confondus.
+        "filters": [
+            {"col": "Milieu", "op": "IN", "val": ["Ensemble"]},
+            {"col": "Sexe", "op": "IN", "val": ["Ensemble"]},
+        ],
+        "indicator_values": [POPULATION_INDICATOR_LABEL],
     },
     {
         "source_id": "HCP-RGPH-2024-ACT",
-        "slice_id": 666,
+        "indicator_key": "unemployment_rate",
+        # NON additif : un taux ne se somme pas. Le controle verifie a la place
+        # que la valeur regionale tombe bien entre le min et le max provincial.
+        "additive": False,
         "description": "activite-economique",
-        "region_column": "libelle_fr",
-        "commune_column": "libelle_commune",
+        "dataset_id": 111,
+        "columns": {
+            "region": "libelle_fr",
+            "province": "libelle_prov",
+            "commune": "libelle_commune",
+            "indicator": "Key(Nom indicateur)",
+            "value": "Value(valeur indicateur)",
+            "extra": ["Milieu", "Sexe"],
+        },
+        "filters": [
+            {"col": "Milieu", "op": "IN", "val": ["Ensemble"]},
+            {"col": "Sexe", "op": "IN", "val": ["Ensemble"]},
+        ],
+        "indicator_values": [UNEMPLOYMENT_INDICATOR_LABEL],
     },
     {
         "source_id": "HCP-CEE-2024",
-        "slice_id": 676,
+        "indicator_key": "establishment_count",
+        "additive": True,
         "description": "etablissements-economiques",
-        "region_column": "libelle_region",
-        "commune_column": "libelle_commune",
+        "dataset_id": 86,
+        "columns": {
+            "region": "libelle_region",
+            "province": "libelle_province",
+            "commune": "libelle_commune",
+            "indicator": "types_ebl",
+            "value": "valeurs",
+            "extra": ["indicateurs"],
+        },
+        "filters": [],
+        "indicator_values": [ESTABLISHMENT_TYPE_LABEL],
     },
 ]
 

@@ -1,16 +1,42 @@
 {
   "source_id": "HCP-CEE-2024",
   "fichier": "HCP-CEE-2024__etablissements-economiques__2026-11-30.csv",
-  "url": "https://resultats2024.rgphapps.ma/api/v1/chart/676/data/",
+  "url": "https://resultats2024.rgphapps.ma/api/v1/chart/data",
   "parametres": {
-    "format": "csv",
-    "type": "full",
-    "form_data": "{\"slice_id\":676,\"extra_form_data\":{\"filters\":[{\"col\":\"libelle_region\",\"op\":\"IN\",\"val\":[\"Tanger-Tétouan-Al Hoceima\"]},{\"col\":\"libelle_commune\",\"op\":\"IS NULL\"}]}}"
+    "dataset_id": 86,
+    "colonnes": [
+      "libelle_region",
+      "libelle_province",
+      "indicateurs",
+      "types_ebl"
+    ],
+    "filtres": [
+      {
+        "col": "libelle_region",
+        "op": "IN",
+        "val": [
+          "Tanger-Tétouan-Al Hoceima"
+        ]
+      },
+      {
+        "col": "libelle_commune",
+        "op": "IS NULL"
+      },
+      {
+        "col": "types_ebl",
+        "op": "IN",
+        "val": [
+          "Etablissements à but lucratif"
+        ]
+      }
+    ],
+    "row_limit": 2000,
+    "methode": "POST /api/v1/chart/data (endpoint du tableau de bord public)"
   },
   "date_telechargement": "2026-11-30",
-  "horodatage_utc": "2026-11-30T22:42:18+00:00",
-  "taille_octets": 447097,
-  "sha256": "75c8e362c67e7c7e9fe28547baba769f70da32facfc80d2803f2ab1865cdfdbe",
-  "sha256_canonique": "0b0f5ccfaf23dc3a08b4535b48a5315b3670b97b5360483e4d48f9e7f9edfdba",
+  "horodatage_utc": "2026-11-30T22:52:39+00:00",
+  "taille_octets": 965,
+  "sha256": "5703f96c5e12017aa324b638cbd02ad3289fd5d4071695a2cafef3f155225565",
+  "sha256_canonique": "e748732ffcc8f64fc9a6af563ec41ab41b05082612f37c28db71da1d924e8981",
   "methode_acces": "export CSV natif du portail"
 }

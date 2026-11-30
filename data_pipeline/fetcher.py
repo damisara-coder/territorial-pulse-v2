@@ -127,6 +127,89 @@ class PoliteFetcher:
 
         raise RuntimeError(f"Echec definitif sur {url}") from derniere_erreur
 
+    # -- requete de donnees sur le portail Superset -------------------------
+
+    def _csrf_token(self, base_url: str) -> str:
+        """Jeton CSRF du portail. Obtenu une fois, puis reutilise."""
+        if getattr(self, "_token", None):
+            return self._token
+        self._wait_turn()
+        reponse = self.session.get(
+            f"{base_url}/api/v1/security/csrf_token/", timeout=config.HTTP_TIMEOUT_SECONDS
+        )
+        self._last_call = time.monotonic()
+        reponse.raise_for_status()
+        self._token = reponse.json()["result"]
+        return self._token
+
+    def post_chart_data(
+        self,
+        base_url: str,
+        *,
+        dataset_id: int,
+        columns: list[str],
+        value_column: str,
+        value_label: str,
+        filters: list[dict],
+        row_limit: int,
+        use_cache: bool = True,
+    ) -> bytes:
+        """Interroge l'endpoint de donnees du portail et renvoie un CSV.
+
+        C'est l'endpoint que le tableau de bord public appelle lui-meme.
+        La requete ne contient **que des noms de colonnes et des filtres
+        d'egalite** : aucune expression SQL n'est envoyee.
+
+        On demande volontairement moins que le tableau de bord : une seule
+        region, pas de communes, et un ``row_limit`` inferieur a celui du site.
+        """
+        corps = {
+            "datasource": {"id": dataset_id, "type": "table"},
+            "queries": [
+                {
+                    "columns": list(columns),
+                    "metrics": [
+                        {
+                            "expressionType": "SIMPLE",
+                            "column": {"column_name": value_column},
+                            "aggregate": "SUM",
+                            "label": value_label,
+                        }
+                    ],
+                    "filters": list(filters),
+                    "row_limit": row_limit,
+                }
+            ],
+            "result_format": "csv",
+            "result_type": "results",
+        }
+        charge = json.dumps(corps, ensure_ascii=False, sort_keys=True)
+
+        cle = hashlib.sha256(charge.encode("utf-8")).hexdigest()[:32]
+        chemin_cache = self.cache_dir / f"post_{cle}.bin"
+        if use_cache and chemin_cache.exists():
+            print(f"    [cache] POST dataset {dataset_id}")
+            return chemin_cache.read_bytes()
+
+        jeton = self._csrf_token(base_url)
+        self._wait_turn()
+        reponse = self.session.post(
+            f"{base_url}/api/v1/chart/data",
+            data=charge.encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "X-CSRFToken": jeton,
+                "Referer": f"{base_url}/",
+            },
+            timeout=config.HTTP_TIMEOUT_SECONDS,
+        )
+        self._last_call = time.monotonic()
+        reponse.raise_for_status()
+        contenu = reponse.content
+        chemin_cache.write_bytes(contenu)
+        print(f"    [reseau] {reponse.status_code} {len(contenu):,} octets  POST dataset {dataset_id}")
+        return contenu
+
     # -- depot dans data/raw/ ---------------------------------------------
 
     def deposit_raw(

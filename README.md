@@ -192,12 +192,16 @@ Les étapes peuvent aussi se lancer séparément : `extract_rgph`, `transform`,
 - [x] **Étape 2** — extraction, cache local, dépôt tracé dans `data/raw/`
 - [x] **Étape 3** — transformation vers le contrat de données
 - [x] **Étape 4** — contrôle qualité et `data_quality_report.json`
-- [ ] **Étape 5** — débloquer `unemployment_rate` (export manuel filtré)
+- [x] **Étape 5** — `unemployment_rate` débloqué par extraction filtrée
 - [ ] **Étape 6** — intégration de la source alternative (VIIRS)
 - [ ] **Étape 7** — intégration du tourisme (extraction PDF)
 
-**État des données réelles au 2026-11-30 : 16 cellules sur 40 (40 %).**
-`population` et `establishment_count` sont renseignés pour les 8 territoires et
-passent le contrôle d'additivité au chiffre près. Les trois autres colonnes existent
-dans les livrables mais sont vides, chaque lacune étant documentée dans
-`data_quality_report.json`.
+**État des données réelles au 2026-11-30 : 24 cellules sur 40 (60 %).**
+`unemployment_rate`, `population` et `establishment_count` sont renseignés pour les
+8 territoires et passent les contrôles de cohérence contre le chiffre régional publié.
+Les deux autres colonnes existent dans les livrables mais sont vides, chaque lacune
+étant documentée dans `data_quality_report.json`.
+
+> ⚠️ Le taux de chômage affiché vient du **recensement**, pas de l'Enquête sur la
+> Main-d'œuvre. Les deux mesures existent, diffèrent nettement, et ne doivent jamais
+> être présentées côte à côte sans préciser laquelle est laquelle.

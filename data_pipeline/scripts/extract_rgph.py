@@ -1,28 +1,23 @@
-"""Etape d'extraction : recupere les exports CSV du portail RGPH 2024.
+"""Etape d'extraction : recupere les donnees du portail RGPH 2024.
 
 Usage :
     python -m data_pipeline.scripts.extract_rgph
 
-Pourquoi un filtre et pas un ``row_limit`` plus grand
-----------------------------------------------------
-Les tableaux du portail sont configures avec ``row_limit = 10000``. Sans
-filtre, les ~10 000 lignes renvoyees sont presque toutes communales : les
-provinces de Tanger-Tetouan-Al Hoceima tombent hors de la troncature, et
-surtout **le contenu de l'export n'est pas garanti stable d'une execution a
-l'autre**, ce qui ruine la reproductibilite.
+Methode
+-------
+Le pipeline interroge ``/api/v1/chart/data``, l'endpoint que le tableau de bord
+public appelle lui-meme. La requete ne contient **que des noms de colonnes et
+des filtres d'egalite** — aucune expression SQL.
 
-Deux facons de regler ca :
+Pour chaque source, le filtre retient :
 
-1. relever ``row_limit`` par parametre d'URL — c'est une manipulation de
-   parametres destinee a depasser une limite configuree par le site.
-   **Ecarte** (regle 3) ;
-2. utiliser ``extra_form_data``, le mecanisme de filtrage natif du tableau de
-   bord, celui-la meme que declenche le bouton « Appliquer le Filtre ».
-   **Retenu.**
+* la region du perimetre MVP ;
+* le niveau provincial et regional uniquement (``commune IS NULL``) ;
+* le seul indicateur dont on a besoin.
 
-Le filtre retient la region et exclut le niveau communal, ce qui ramene
-l'export a quelques centaines de lignes — moins de travail pour leur serveur
-que la requete non filtree.
+Resultat : quelques dizaines de lignes au lieu de 10 000, et surtout un export
+**reellement filtre** et reproductible. Voir ``config.RGPH_ROW_LIMIT`` pour le
+detail des approches essayees et ecartees.
 """
 
 from __future__ import annotations
@@ -34,63 +29,75 @@ from .. import config
 from ..fetcher import AuthenticationRequired, PoliteFetcher
 
 
-def build_form_data(extraction: dict) -> str:
-    """Construit le ``form_data`` attendu par l'API du portail.
+def construire_requete(extraction: dict) -> dict:
+    """Prepare les colonnes et les filtres d'une extraction."""
+    cols = extraction["columns"]
 
-    On n'y met qu'un filtre : la region voulue, et l'exclusion des communes.
-    ``row_limit`` n'est volontairement pas touche.
-    """
-    form_data = {
-        "slice_id": extraction["slice_id"],
-        "extra_form_data": {
-            "filters": [
-                {
-                    "col": extraction["region_column"],
-                    "op": "IN",
-                    "val": [config.REGION_LABEL_HCP],
-                },
-                {
-                    "col": extraction["commune_column"],
-                    "op": "IS NULL",
-                },
-            ]
-        },
-    }
-    return json.dumps(form_data, ensure_ascii=False, separators=(",", ":"))
+    # Ordre des colonnes dans le CSV produit. La valeur arrive en dernier,
+    # ajoutee par la metrique.
+    colonnes = [cols["region"], cols["province"], *cols.get("extra", []), cols["indicator"]]
+
+    filtres = [
+        {"col": cols["region"], "op": "IN", "val": [config.REGION_LABEL_HCP]},
+        # On exclut le niveau communal : il represente plus de 99 % des lignes
+        # et ne sert pas au MVP.
+        {"col": cols["commune"], "op": "IS NULL"},
+        {"col": cols["indicator"], "op": "IN", "val": list(extraction["indicator_values"])},
+        *extraction.get("filters", []),
+    ]
+    return {"colonnes": colonnes, "filtres": filtres}
 
 
 def extract_one(fetcher: PoliteFetcher, extraction: dict) -> dict:
     source_id = extraction["source_id"]
-    url = f"{config.RGPH_BASE}/api/v1/chart/{extraction['slice_id']}/data/"
-    params = {
-        "format": "csv",
-        "type": "full",
-        "form_data": build_form_data(extraction),
-    }
+    cols = extraction["columns"]
+    requete = construire_requete(extraction)
 
-    print(f"  -> {source_id} (tableau {extraction['slice_id']})")
-    contenu = fetcher.get_bytes(url, params=params)
+    print(f"  -> {source_id} (jeu de donnees {extraction['dataset_id']})")
+    contenu = fetcher.post_chart_data(
+        config.RGPH_BASE,
+        dataset_id=extraction["dataset_id"],
+        columns=requete["colonnes"],
+        value_column=cols["value"],
+        value_label=config.VALUE_LABEL,
+        filters=requete["filtres"],
+        row_limit=config.RGPH_ROW_LIMIT,
+    )
 
     texte = contenu.decode("utf-8", errors="replace")
-    nb_lignes = texte.count("\n")
-    if nb_lignes < 2:
+    nb_lignes = max(texte.count("\n") - 1, 0)  # hors en-tete
+
+    if nb_lignes == 0:
         raise RuntimeError(
-            f"{source_id} : export vide ({nb_lignes} ligne). "
-            "Le filtre ou le libelle de region a peut-etre change cote HCP."
+            f"{source_id} : aucune ligne renvoyee. Un libelle a peut-etre change "
+            f"cote HCP (region attendue : {config.REGION_LABEL_HCP!r}, "
+            f"indicateur : {extraction['indicator_values']!r})."
         )
-    if nb_lignes >= 10000:
-        print(
-            f"    [ALERTE] {nb_lignes} lignes : on frole la limite serveur. "
-            "Le filtre ne joue peut-etre plus son role."
-        )
+    if nb_lignes >= config.RGPH_ROW_LIMIT:
+        print(f"    [ALERTE] {nb_lignes} lignes : la limite demandee est atteinte, "
+              "le resultat est peut-etre tronque.")
+
+    # On attend la region plus les 8 provinces. Moins = lacune a expliquer.
+    attendu = len(config.TERRITORIES) + 1
+    if nb_lignes < attendu:
+        print(f"    [ALERTE] {nb_lignes} lignes pour {attendu} zones attendues "
+              "(region + 8 provinces).")
+    else:
+        print(f"    [OK] {nb_lignes} lignes")
 
     fiche = fetcher.deposit_raw(
         contenu,
         source_id=source_id,
         description=extraction["description"],
         extension="csv",
-        url=url,
-        params=params,
+        url=f"{config.RGPH_BASE}/api/v1/chart/data",
+        params={
+            "dataset_id": extraction["dataset_id"],
+            "colonnes": requete["colonnes"],
+            "filtres": requete["filtres"],
+            "row_limit": config.RGPH_ROW_LIMIT,
+            "methode": "POST /api/v1/chart/data (endpoint du tableau de bord public)",
+        },
     )
     fiche["lignes"] = nb_lignes
     return fiche
@@ -100,12 +107,12 @@ def main() -> int:
     print("=" * 72)
     print("EXTRACTION — portail des resultats du RGPH 2024")
     print(f"Region : {config.REGION_LABEL_HCP}")
+    print(f"Niveau : regional et provincial (communes exclues)")
     print(f"Delai minimum entre requetes : {config.HTTP_MIN_DELAY_SECONDS}s")
     print("=" * 72)
 
     fetcher = PoliteFetcher()
-    fiches = []
-    echecs = []
+    fiches, echecs = [], []
 
     for extraction in config.RGPH_EXTRACTIONS:
         try:

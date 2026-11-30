@@ -61,7 +61,7 @@ officiel. Vérifié le 2026-11-30. Il n'est **pas** inventé (règle 1).
 
 | Clé | Libellé | Unité | Type | Domaine valide | Niveau géo. réellement disponible |
 |---|---|---|---|---|---|
-| `unemployment_rate` | Taux de chômage (recensement) | % | `float` | `0 – 100` | ⚠️ Existe, export bloqué |
+| `unemployment_rate` | Taux de chômage (recensement) | % | `float` | `0 – 100` | ✅ **Renseigné, 8/8** |
 | `population` | **Population municipale** | habitants | `int` | `> 0` | ✅ **Renseigné, 8/8** |
 | `establishment_count` | Établissements **à but lucratif** | unités | `int` | `>= 0` | ✅ **Renseigné, 8/8** |
 | `tourism_activity` | Nuitées dans les hébergements classés | nuitées | `int` | `>= 0` | ⚠️ Destination, pas province |
@@ -347,13 +347,13 @@ Trois points où le contrat initial était ambigu. Ils sont **proposés**, pas i
 
 ### 8.2 Taux de remplissage réel
 
-Mesuré par `data_quality_report.json` le 2026-11-30 : **16 cellules sur 40, soit 40 %**.
+Mesuré par `data_quality_report.json` le 2026-11-30 : **24 cellules sur 40, soit 60 %**.
 
 | Indicateur | État | Couverture |
 |---|---|---|
+| `unemployment_rate` | ✅ réel | 8/8 |
 | `population` | ✅ réel | 8/8 |
 | `establishment_count` | ✅ réel | 8/8 |
-| `unemployment_rate` | ⬜ vide | 0/8 — export du portail plafonné, voir `data_sources.md` §3.1 |
 | `tourism_activity` | ⬜ vide | 0/8 — maille « destination », format PDF |
 | `night_lights` | ⬜ vide | 0/8 — accès EOG en cours d'obtention |
 
@@ -361,15 +361,30 @@ Les colonnes vides sont **présentes** dans le CSV et le JSON, avec la valeur `n
 une cellule vide. Le frontend peut donc coder les cinq indicateurs dès maintenant : le
 schéma est complet même quand les données ne le sont pas encore.
 
-### 8.3 Deux contrôles automatiques qui valident l'extraction
+### 8.3 Les contrôles qui valident l'extraction
 
-Le rapport qualité compare la somme des 8 provinces au total régional publié par la
-même source. Les deux tombent juste **au chiffre près** :
+Le rapport qualité confronte les valeurs provinciales au chiffre régional publié par la
+même source. Deux formes de contrôle selon la nature de l'indicateur.
+
+**Indicateurs additifs** — la somme des 8 provinces doit égaler le total régional :
 
 | Indicateur | Somme des 8 provinces | Total régional publié | Écart |
 |---|---|---|---|
-| `population` | 4 008 655 | 4 008 655 | 0 |
-| `establishment_count` | 124 653 | 124 653 | 0 |
+| `population` | 4 008 655 | 4 008 655 | **0** |
+| `establishment_count` | 124 653 | 124 653 | **0** |
+
+**Indicateur non additif** — un taux ne se somme pas. On vérifie que la valeur régionale
+est encadrée par les valeurs provinciales, propriété obligatoire d'une moyenne pondérée :
+
+| Indicateur | Min provincial | Valeur régionale | Max provincial |
+|---|---|---|---|
+| `unemployment_rate` | 15,3 % (Tanger-Assilah) | **19,6 %** | 29,6 % (Ouezzane) |
 
 C'est la meilleure preuve disponible que le rapprochement des noms et le filtrage par
 niveau géographique sont corrects.
+
+> ⚠️ **Rappel sur `unemployment_rate`.** 19,6 % au niveau régional peut surprendre face
+> aux 10,5 % de chômage national que le HCP publie pour le T3/2026. Les deux chiffres
+> sont corrects : le premier vient du **recensement**, le second de l'**Enquête sur la
+> Main-d'œuvre**, avec une définition, une méthode et une période différentes.
+> L'interface doit nommer la mesure affichée.

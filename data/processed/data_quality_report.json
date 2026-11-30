@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T22:41:07+00:00",
+  "generated_at": "2026-11-30T22:52:39+00:00",
   "pipeline_version": "0.3.0",
   "dataset_version": "0.3.0",
   "contract_version": "0.3.0",
@@ -8,13 +8,13 @@
     "territories_present": 8,
     "indicators_expected": 5,
     "cells_expected": 40,
-    "cells_filled": 16,
-    "completeness_rate": 0.4,
+    "cells_filled": 24,
+    "completeness_rate": 0.6,
     "by_indicator": {
       "unemployment_rate": {
-        "remplis": 0,
+        "remplis": 8,
         "attendus": 8,
-        "taux": 0.0
+        "taux": 1.0
       },
       "population": {
         "remplis": 8,
@@ -42,16 +42,6 @@
     {
       "territory_id": "TNG-01",
       "territory_name": "Tanger-Assilah",
-      "indicator": "unemployment_rate",
-      "reason": "Export du portail plafonne a 10 000 lignes, saturees par le niveau communal : aucune ligne provinciale de la region n'y figure. Un export filtre par region est necessaire. Aucune valeur n'est estimee.",
-      "sources_searched": [
-        "HCP-RGPH-2024-ACT"
-      ],
-      "action": "laisse vide (NaN) — aucune estimation"
-    },
-    {
-      "territory_id": "TNG-01",
-      "territory_name": "Tanger-Assilah",
       "indicator": "tourism_activity",
       "reason": "L'Observatoire du Tourisme publie a la maille 'destination touristique', pas 'province', et uniquement en PDF. Plusieurs provinces de la region n'y figurent pas du tout.",
       "sources_searched": [
@@ -72,16 +62,6 @@
     {
       "territory_id": "TNG-02",
       "territory_name": "M'diq-Fnideq",
-      "indicator": "unemployment_rate",
-      "reason": "Export du portail plafonne a 10 000 lignes, saturees par le niveau communal : aucune ligne provinciale de la region n'y figure. Un export filtre par region est necessaire. Aucune valeur n'est estimee.",
-      "sources_searched": [
-        "HCP-RGPH-2024-ACT"
-      ],
-      "action": "laisse vide (NaN) — aucune estimation"
-    },
-    {
-      "territory_id": "TNG-02",
-      "territory_name": "M'diq-Fnideq",
       "indicator": "tourism_activity",
       "reason": "L'Observatoire du Tourisme publie a la maille 'destination touristique', pas 'province', et uniquement en PDF. Plusieurs provinces de la region n'y figurent pas du tout.",
       "sources_searched": [
@@ -102,16 +82,6 @@
     {
       "territory_id": "TNG-03",
       "territory_name": "Tétouan",
-      "indicator": "unemployment_rate",
-      "reason": "Export du portail plafonne a 10 000 lignes, saturees par le niveau communal : aucune ligne provinciale de la region n'y figure. Un export filtre par region est necessaire. Aucune valeur n'est estimee.",
-      "sources_searched": [
-        "HCP-RGPH-2024-ACT"
-      ],
-      "action": "laisse vide (NaN) — aucune estimation"
-    },
-    {
-      "territory_id": "TNG-03",
-      "territory_name": "Tétouan",
       "indicator": "tourism_activity",
       "reason": "L'Observatoire du Tourisme publie a la maille 'destination touristique', pas 'province', et uniquement en PDF. Plusieurs provinces de la region n'y figurent pas du tout.",
       "sources_searched": [
@@ -132,16 +102,6 @@
     {
       "territory_id": "TNG-04",
       "territory_name": "Fahs-Anjra",
-      "indicator": "unemployment_rate",
-      "reason": "Export du portail plafonne a 10 000 lignes, saturees par le niveau communal : aucune ligne provinciale de la region n'y figure. Un export filtre par region est necessaire. Aucune valeur n'est estimee.",
-      "sources_searched": [
-        "HCP-RGPH-2024-ACT"
-      ],
-      "action": "laisse vide (NaN) — aucune estimation"
-    },
-    {
-      "territory_id": "TNG-04",
-      "territory_name": "Fahs-Anjra",
       "indicator": "tourism_activity",
       "reason": "L'Observatoire du Tourisme publie a la maille 'destination touristique', pas 'province', et uniquement en PDF. Plusieurs provinces de la region n'y figurent pas du tout.",
       "sources_searched": [
@@ -162,16 +122,6 @@
     {
       "territory_id": "TNG-05",
       "territory_name": "Larache",
-      "indicator": "unemployment_rate",
-      "reason": "Export du portail plafonne a 10 000 lignes, saturees par le niveau communal : aucune ligne provinciale de la region n'y figure. Un export filtre par region est necessaire. Aucune valeur n'est estimee.",
-      "sources_searched": [
-        "HCP-RGPH-2024-ACT"
-      ],
-      "action": "laisse vide (NaN) — aucune estimation"
-    },
-    {
-      "territory_id": "TNG-05",
-      "territory_name": "Larache",
       "indicator": "tourism_activity",
       "reason": "L'Observatoire du Tourisme publie a la maille 'destination touristique', pas 'province', et uniquement en PDF. Plusieurs provinces de la region n'y figurent pas du tout.",
       "sources_searched": [
@@ -192,16 +142,6 @@
     {
       "territory_id": "TNG-06",
       "territory_name": "Ouezzane",
-      "indicator": "unemployment_rate",
-      "reason": "Export du portail plafonne a 10 000 lignes, saturees par le niveau communal : aucune ligne provinciale de la region n'y figure. Un export filtre par region est necessaire. Aucune valeur n'est estimee.",
-      "sources_searched": [
-        "HCP-RGPH-2024-ACT"
-      ],
-      "action": "laisse vide (NaN) — aucune estimation"
-    },
-    {
-      "territory_id": "TNG-06",
-      "territory_name": "Ouezzane",
       "indicator": "tourism_activity",
       "reason": "L'Observatoire du Tourisme publie a la maille 'destination touristique', pas 'province', et uniquement en PDF. Plusieurs provinces de la region n'y figurent pas du tout.",
       "sources_searched": [
@@ -222,16 +162,6 @@
     {
       "territory_id": "TNG-07",
       "territory_name": "Chefchaouen",
-      "indicator": "unemployment_rate",
-      "reason": "Export du portail plafonne a 10 000 lignes, saturees par le niveau communal : aucune ligne provinciale de la region n'y figure. Un export filtre par region est necessaire. Aucune valeur n'est estimee.",
-      "sources_searched": [
-        "HCP-RGPH-2024-ACT"
-      ],
-      "action": "laisse vide (NaN) — aucune estimation"
-    },
-    {
-      "territory_id": "TNG-07",
-      "territory_name": "Chefchaouen",
       "indicator": "tourism_activity",
       "reason": "L'Observatoire du Tourisme publie a la maille 'destination touristique', pas 'province', et uniquement en PDF. Plusieurs provinces de la region n'y figurent pas du tout.",
       "sources_searched": [
@@ -246,16 +176,6 @@
       "reason": "Le telechargement des composites VIIRS exige un compte EOG (redirection OAuth verifiee le 2026-11-30). Acces non encore obtenu.",
       "sources_searched": [
         "VIIRS-EOG-V22"
-      ],
-      "action": "laisse vide (NaN) — aucune estimation"
-    },
-    {
-      "territory_id": "TNG-08",
-      "territory_name": "Al Hoceïma",
-      "indicator": "unemployment_rate",
-      "reason": "Export du portail plafonne a 10 000 lignes, saturees par le niveau communal : aucune ligne provinciale de la region n'y figure. Un export filtre par region est necessaire. Aucune valeur n'est estimee.",
-      "sources_searched": [
-        "HCP-RGPH-2024-ACT"
       ],
       "action": "laisse vide (NaN) — aucune estimation"
     },
@@ -309,20 +229,31 @@
   ],
   "type_violations": [],
   "range_violations": [],
-  "additivity_checks": [
+  "consistency_checks": [
     {
       "indicator": "population",
+      "type": "somme",
       "sum_of_provinces": 4008655,
-      "region_total_published": 4008655.0,
+      "region_value_published": 4008655.0,
       "difference": 0.0,
       "relative_difference": 0.0,
       "status": "pass",
       "comment": "La somme des 8 provinces egale le total regional publie."
     },
     {
+      "indicator": "unemployment_rate",
+      "type": "encadrement",
+      "province_min": 15.3,
+      "province_max": 29.6,
+      "region_value_published": 19.6,
+      "status": "pass",
+      "comment": "La valeur regionale est bien comprise entre le minimum et le maximum provincial, comme doit l'etre une moyenne ponderee."
+    },
+    {
       "indicator": "establishment_count",
+      "type": "somme",
       "sum_of_provinces": 124653,
-      "region_total_published": 124653.0,
+      "region_value_published": 124653.0,
       "difference": 0.0,
       "relative_difference": 0.0,
       "status": "pass",
@@ -339,6 +270,7 @@
   ],
   "sources_used": [
     "HCP-CEE-2024",
+    "HCP-RGPH-2024-ACT",
     "HCP-RGPH-2024-POP"
   ],
   "checks": [
@@ -384,7 +316,6 @@
     }
   ],
   "warnings": [
-    "unemployment_rate : aucune valeur. Colonne entierement vide dans les livrables.",
     "tourism_activity : aucune valeur. Colonne entierement vide dans les livrables.",
     "night_lights : aucune valeur. Colonne entierement vide dans les livrables."
   ]

@@ -20,14 +20,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .. import config
-from .transform import dernier_fichier, lire_csv, province_depuis_zone, valeur_numerique
+from .transform import dernier_fichier, lire_csv, valeur_numerique
 
 # Raisons documentees des lacunes connues (regle 1 : la lacune est expliquee).
 RAISONS_MANQUANTES: dict[str, str] = {
     "unemployment_rate": (
-        "Export du portail plafonne a 10 000 lignes, saturees par le niveau "
-        "communal : aucune ligne provinciale de la region n'y figure. Un export "
-        "filtre par region est necessaire. Aucune valeur n'est estimee."
+        "Valeur absente du fichier brut pour ce territoire. Aucune estimation "
+        "n'est produite en remplacement."
     ),
     "tourism_activity": (
         "L'Observatoire du Tourisme publie a la maille 'destination touristique', "
@@ -187,66 +186,65 @@ def verifier_types_et_domaines(territoires: list[dict]) -> tuple[list[dict], lis
     return types, domaines
 
 
-def controle_additivite(territoires: list[dict]) -> list[dict]:
-    """Compare la somme des provinces au total regional de la meme source."""
+def valeur_regionale(extraction: dict) -> float | None:
+    """Valeur publiee pour la region entiere (ligne ou la province est vide)."""
+    chemin = dernier_fichier(extraction["source_id"])
+    if chemin is None:
+        return None
+    colonne_province = extraction["columns"]["province"]
+    for ligne in lire_csv(chemin):
+        if (ligne.get(colonne_province) or "").strip():
+            continue  # ligne provinciale
+        return valeur_numerique(ligne.get(config.VALUE_LABEL))
+    return None
+
+
+def controle_coherence(territoires: list[dict]) -> list[dict]:
+    """Confronte les valeurs provinciales au chiffre regional de la meme source.
+
+    Deux controles differents selon la nature de l'indicateur :
+
+    * **additif** (population, nombre d'etablissements) — la somme des 8
+      provinces doit egaler le total regional publie ;
+    * **non additif** (un taux) — une somme n'aurait aucun sens. On verifie a
+      la place que la valeur regionale tombe entre le minimum et le maximum
+      provincial, ce qui est une propriete obligatoire d'une moyenne ponderee.
+
+    Aucun ecart ne declenche de correction automatique : il est signale, charge
+    a l'humain de trancher (regle 5).
+    """
     controles = []
-
-    # Population
-    chemin = dernier_fichier("HCP-RGPH-2024-POP")
-    if chemin is not None:
-        total_region = None
-        for ligne in lire_csv(chemin):
-            if (
-                ligne.get("Zone", "").strip() == config.REGION_LABEL_HCP
-                and ligne.get("Milieu") == "Ensemble"
-                and ligne.get("Sexe") == "Ensemble"
-                and ligne.get("Titre de l'indicateur") == config.POPULATION_INDICATOR_LABEL
-            ):
-                total_region = valeur_numerique(ligne.get("Valeurs de l'indicateur"))
-                break
-        somme = sum(
-            t["indicators"]["population"]
+    for extraction in config.RGPH_EXTRACTIONS:
+        cle = extraction["indicator_key"]
+        valeurs = [
+            t["indicators"][cle]
             for t in territoires
-            if t["indicators"].get("population") is not None
-        )
-        controles.append(_fiche_additivite("population", somme, total_region))
+            if t["indicators"].get(cle) is not None
+        ]
+        if not valeurs:
+            continue
+        reference = valeur_regionale(extraction)
 
-    # Etablissements
-    chemin = dernier_fichier("HCP-CEE-2024")
-    if chemin is not None:
-        cible = config.normalize(config.ESTABLISHMENT_TYPE_LABEL)
-        total_region = None
-        for ligne in lire_csv(chemin):
-            if ligne.get("Zone", "").strip() != config.REGION_LABEL_HCP:
-                continue
-            if config.normalize((ligne.get("Type d'établissement") or "").strip()) != cible:
-                continue
-            total_region = valeur_numerique(ligne.get("Nombre des établissements"))
-            break
-        somme = sum(
-            t["indicators"]["establishment_count"]
-            for t in territoires
-            if t["indicators"].get("establishment_count") is not None
-        )
-        controles.append(_fiche_additivite("establishment_count", somme, total_region))
-
+        if extraction.get("additive", False):
+            controles.append(_controle_somme(cle, sum(valeurs), reference))
+        else:
+            controles.append(_controle_encadrement(cle, valeurs, reference))
     return controles
 
 
-def _fiche_additivite(indicateur: str, somme: float, total_region: float | None) -> dict:
+def _controle_somme(indicateur: str, somme: float, total_region: float | None) -> dict:
     if total_region is None:
         return {
-            "indicator": indicateur,
-            "sum_of_provinces": somme,
-            "region_total_published": None,
+            "indicator": indicateur, "type": "somme",
+            "sum_of_provinces": somme, "region_value_published": None,
             "status": "warn",
-            "comment": "Total regional introuvable dans le fichier source.",
+            "comment": "Chiffre regional introuvable dans le fichier source.",
         }
     ecart = somme - total_region
     return {
-        "indicator": indicateur,
+        "indicator": indicateur, "type": "somme",
         "sum_of_provinces": somme,
-        "region_total_published": total_region,
+        "region_value_published": total_region,
         "difference": round(ecart, 4),
         "relative_difference": round(ecart / total_region, 6) if total_region else None,
         "status": "pass" if abs(ecart) < 1 else "warn",
@@ -255,6 +253,33 @@ def _fiche_additivite(indicateur: str, somme: float, total_region: float | None)
             if abs(ecart) < 1
             else "Ecart entre la somme des provinces et le total regional. "
                  "Aucune correction automatique : a verifier a la main."
+        ),
+    }
+
+
+def _controle_encadrement(indicateur: str, valeurs: list[float],
+                          valeur_region: float | None) -> dict:
+    mini, maxi = min(valeurs), max(valeurs)
+    if valeur_region is None:
+        return {
+            "indicator": indicateur, "type": "encadrement",
+            "province_min": mini, "province_max": maxi,
+            "region_value_published": None,
+            "status": "warn",
+            "comment": "Chiffre regional introuvable dans le fichier source.",
+        }
+    encadre = mini - 1e-9 <= valeur_region <= maxi + 1e-9
+    return {
+        "indicator": indicateur, "type": "encadrement",
+        "province_min": mini, "province_max": maxi,
+        "region_value_published": valeur_region,
+        "status": "pass" if encadre else "warn",
+        "comment": (
+            "La valeur regionale est bien comprise entre le minimum et le "
+            "maximum provincial, comme doit l'etre une moyenne ponderee."
+            if encadre
+            else "La valeur regionale sort de l'intervalle provincial. "
+                 "Incoherent pour un taux : a verifier a la main."
         ),
     }
 
@@ -355,7 +380,7 @@ def main() -> int:
     doublons = detecter_doublons(territoires)
     aberrantes = detecter_aberrantes(territoires)
     types, domaines = verifier_types_et_domaines(territoires)
-    additivite = controle_additivite(territoires)
+    coherence = controle_coherence(territoires)
     checks = executer_checks(territoires, couverture, doublons, types, domaines)
 
     avertissements = []
@@ -364,7 +389,7 @@ def main() -> int:
             avertissements.append(
                 f"{cle} : aucune valeur. Colonne entierement vide dans les livrables."
             )
-    for ctrl in additivite:
+    for ctrl in coherence:
         if ctrl["status"] != "pass":
             avertissements.append(f"{ctrl['indicator']} : {ctrl['comment']}")
 
@@ -379,7 +404,7 @@ def main() -> int:
         "outliers": aberrantes,
         "type_violations": types,
         "range_violations": domaines,
-        "additivity_checks": additivite,
+        "consistency_checks": coherence,
         "geo_level_mismatches": [
             {
                 "indicator": "tourism_activity",
@@ -417,10 +442,14 @@ def main() -> int:
     print("  Controles :")
     for c in checks:
         print(f"    [{c['status'].upper():4s}] {c['id']} {c['description']}")
-    print("  Additivite :")
-    for a in additivite:
-        print(f"    [{a['status'].upper():4s}] {a['indicator']} : somme={a['sum_of_provinces']} "
-              f"total_region={a['region_total_published']}")
+    print("  Coherence avec le chiffre regional :")
+    for a in coherence:
+        if a["type"] == "somme":
+            detail = f"somme={a['sum_of_provinces']} region={a['region_value_published']}"
+        else:
+            detail = (f"provinces {a['province_min']}–{a['province_max']} "
+                      f"region={a['region_value_published']}")
+        print(f"    [{a['status'].upper():4s}] {a['indicator']:22s} {detail}")
     print("-" * 72)
     print(f"  ecrit : {chemin.relative_to(config.ROOT)}")
 

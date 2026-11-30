@@ -15,6 +15,10 @@ Principes appliques
 * **Regle 2** — toute valeur non nulle porte un ``source_id`` et une annee.
 * **Le rapprochement des noms** passe par :func:`config.normalize`, jamais par
   egalite de chaines : le HCP ecrit "Al Hoceima", nous ecrivons "Al Hoceïma".
+
+L'extraction est **generique** : elle est pilotee par ``config.RGPH_EXTRACTIONS``
+et ne connait aucune specificite de source. Ajouter un indicateur issu du meme
+portail ne demande donc pas une ligne de code ici.
 """
 
 from __future__ import annotations
@@ -27,7 +31,11 @@ from pathlib import Path
 
 from .. import config
 
-NIVEAU_PROVINCE = 1  # nombre de " -> " dans la colonne Zone
+# Indicateurs dont la source n'est pas encore integree, avec la raison.
+NON_INTEGRES: dict[str, str] = {
+    "tourism_activity": "OBS-TOUR-TBN",
+    "night_lights": "VIIRS-EOG-V22",
+}
 
 
 # ---------------------------------------------------------------------------
@@ -46,17 +54,6 @@ def lire_csv(chemin: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(fh))
 
 
-def province_depuis_zone(zone: str) -> str | None:
-    """Extrait le nom de province d'une Zone hierarchique.
-
-    "Tanger-Tetouan-Al Hoceima -> Tetouan" -> "Tetouan"
-    Renvoie None si la ligne n'est pas au niveau provincial.
-    """
-    if zone.count("->") != NIVEAU_PROVINCE:
-        return None
-    return zone.split("->")[1].strip()
-
-
 def valeur_numerique(brut: str | None) -> float | None:
     if brut is None:
         return None
@@ -70,93 +67,69 @@ def valeur_numerique(brut: str | None) -> float | None:
 
 
 # ---------------------------------------------------------------------------
-# Extracteurs par indicateur
+# Extraction generique
 # ---------------------------------------------------------------------------
 
 
-def extraire_population() -> tuple[dict[str, float], list[str]]:
-    """population : RGPH 2024, population municipale, Ensemble / Ensemble."""
+def extraire(extraction: dict) -> tuple[dict[str, float], list[str]]:
+    """Lit un fichier brut et renvoie {territory_id: valeur}.
+
+    Ne retient que les lignes de niveau provincial : celles dont la colonne
+    province est renseignee. Les lignes regionales (province vide) servent au
+    controle d'additivite, pas au dataset.
+    """
     avertissements: list[str] = []
-    chemin = dernier_fichier("HCP-RGPH-2024-POP")
+    source_id = extraction["source_id"]
+    chemin = dernier_fichier(source_id)
     if chemin is None:
-        avertissements.append("HCP-RGPH-2024-POP : aucun fichier brut trouve")
+        avertissements.append(f"{source_id} : aucun fichier brut trouve")
         return {}, avertissements
 
-    valeurs: dict[str, float] = {}
-    for ligne in lire_csv(chemin):
-        if ligne.get("Milieu") != "Ensemble" or ligne.get("Sexe") != "Ensemble":
-            continue
-        if ligne.get("Titre de l'indicateur") != config.POPULATION_INDICATOR_LABEL:
-            continue
-        province = province_depuis_zone(ligne.get("Zone", ""))
-        if province is None:
-            continue
-        territory_id = config.HCP_LABEL_TO_ID.get(config.normalize(province))
-        if territory_id is None:
-            continue  # province hors de notre perimetre
-        val = valeur_numerique(ligne.get("Valeurs de l'indicateur"))
-        if val is not None:
-            valeurs[territory_id] = val
-    return valeurs, avertissements
-
-
-def extraire_chomage() -> tuple[dict[str, float], list[str]]:
-    """unemployment_rate : RGPH 2024, taux de chomage, Ensemble / Ensemble."""
-    avertissements: list[str] = []
-    chemin = dernier_fichier("HCP-RGPH-2024-ACT")
-    if chemin is None:
-        avertissements.append("HCP-RGPH-2024-ACT : aucun fichier brut trouve")
+    cols = extraction["columns"]
+    lignes = lire_csv(chemin)
+    if not lignes:
+        avertissements.append(f"{source_id} : fichier brut vide")
         return {}, avertissements
 
-    valeurs: dict[str, float] = {}
-    for ligne in lire_csv(chemin):
-        if ligne.get("Milieu") != "Ensemble" or ligne.get("Sexe") != "Ensemble":
-            continue
-        if ligne.get("Titre de l'indicateur") != config.UNEMPLOYMENT_INDICATOR_LABEL:
-            continue
-        province = province_depuis_zone(ligne.get("Zone", ""))
-        if province is None:
-            continue
-        territory_id = config.HCP_LABEL_TO_ID.get(config.normalize(province))
-        if territory_id is None:
-            continue
-        val = valeur_numerique(ligne.get("Valeur de l'indicateur"))
-        if val is not None:
-            valeurs[territory_id] = val
-
-    if not valeurs:
+    manquantes = [
+        c for c in (cols["province"], config.VALUE_LABEL) if c not in lignes[0]
+    ]
+    if manquantes:
         avertissements.append(
-            "HCP-RGPH-2024-ACT : aucune province de la region dans l'export. "
-            "L'export du portail est plafonne a 10 000 lignes, saturees par le "
-            "niveau communal. Un export filtre par region est necessaire "
-            "(voir docs/data_sources.md)."
+            f"{source_id} : colonnes absentes du fichier brut {manquantes}. "
+            "Le format de la source a peut-etre change."
         )
-    return valeurs, avertissements
-
-
-def extraire_etablissements() -> tuple[dict[str, float], list[str]]:
-    """establishment_count : CEE 2024, etablissements a but lucratif."""
-    avertissements: list[str] = []
-    chemin = dernier_fichier("HCP-CEE-2024")
-    if chemin is None:
-        avertissements.append("HCP-CEE-2024 : aucun fichier brut trouve")
         return {}, avertissements
 
-    cible = config.normalize(config.ESTABLISHMENT_TYPE_LABEL)
     valeurs: dict[str, float] = {}
-    for ligne in lire_csv(chemin):
-        type_etab = (ligne.get("Type d'établissement") or "").strip()
-        if config.normalize(type_etab) != cible:
-            continue
-        province = province_depuis_zone(ligne.get("Zone", ""))
-        if province is None:
-            continue
+    inconnues: set[str] = set()
+
+    for ligne in lignes:
+        province = (ligne.get(cols["province"]) or "").strip()
+        if not province:
+            continue  # ligne regionale
         territory_id = config.HCP_LABEL_TO_ID.get(config.normalize(province))
         if territory_id is None:
+            inconnues.add(province)
             continue
-        val = valeur_numerique(ligne.get("Nombre des établissements"))
+        val = valeur_numerique(ligne.get(config.VALUE_LABEL))
         if val is not None:
             valeurs[territory_id] = val
+
+    if inconnues:
+        # Regle 5 : on ne jette rien en silence, meme hors perimetre.
+        avertissements.append(
+            f"{source_id} : provinces ignorees car hors perimetre MVP : "
+            f"{sorted(inconnues)}"
+        )
+
+    attendus = {t["territory_id"] for t in config.TERRITORIES}
+    absents = attendus - set(valeurs)
+    if absents:
+        avertissements.append(
+            f"{source_id} : aucune valeur pour {sorted(absents)}"
+        )
+
     return valeurs, avertissements
 
 
@@ -164,28 +137,27 @@ def extraire_etablissements() -> tuple[dict[str, float], list[str]]:
 # Assemblage
 # ---------------------------------------------------------------------------
 
-EXTRACTEURS = {
-    "population": (extraire_population, "HCP-RGPH-2024-POP", 2024),
-    "unemployment_rate": (extraire_chomage, "HCP-RGPH-2024-ACT", 2024),
-    "establishment_count": (extraire_etablissements, "HCP-CEE-2024", 2024),
-    # Non integres a ce stade — voir docs/data_sources.md
-    "tourism_activity": (None, "OBS-TOUR-TBN", None),
-    "night_lights": (None, "VIIRS-EOG-V22", None),
-}
-
 
 def construire_territoires() -> tuple[list[dict], list[str]]:
     collecte: dict[str, dict[str, float]] = {}
+    sources_par_cle: dict[str, str | None] = {}
+    annees_par_cle: dict[str, int | None] = {}
     avertissements: list[str] = []
 
-    for cle, (fonction, _source_id, _annee) in EXTRACTEURS.items():
-        if fonction is None:
-            collecte[cle] = {}
-            continue
-        valeurs, avs = fonction()
+    for extraction in config.RGPH_EXTRACTIONS:
+        cle = extraction["indicator_key"]
+        valeurs, avs = extraire(extraction)
         collecte[cle] = valeurs
+        sources_par_cle[cle] = extraction["source_id"]
+        annees_par_cle[cle] = config.REFERENCE_YEAR
         avertissements.extend(avs)
         print(f"  {cle:22s} : {len(valeurs)}/{len(config.TERRITORIES)} territoires")
+
+    for cle, source_id in NON_INTEGRES.items():
+        collecte[cle] = {}
+        sources_par_cle[cle] = source_id
+        annees_par_cle[cle] = None
+        print(f"  {cle:22s} : 0/{len(config.TERRITORIES)} territoires (source non integree)")
 
     territoires = []
     for t in config.TERRITORIES:
@@ -195,7 +167,6 @@ def construire_territoires() -> tuple[list[dict], list[str]]:
         annees: dict[str, int | None] = {}
 
         for cle in config.INDICATOR_KEYS:
-            _f, source_id, annee = EXTRACTEURS[cle]
             val = collecte.get(cle, {}).get(tid)
             if val is None:
                 # Regle 1 : absence explicite, jamais une valeur de remplacement.
@@ -207,8 +178,8 @@ def construire_territoires() -> tuple[list[dict], list[str]]:
                     indicateurs[cle] = int(round(val))
                 else:
                     indicateurs[cle] = round(float(val), 4)
-                sources[cle] = source_id
-                annees[cle] = annee
+                sources[cle] = sources_par_cle.get(cle)
+                annees[cle] = annees_par_cle.get(cle)
 
         territoires.append(
             {
