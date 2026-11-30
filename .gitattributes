@@ -1,0 +1,38 @@
+# ============================================================
+# Normalisation des fins de ligne
+# ============================================================
+# Sans ce fichier, Git convertit LF -> CRLF sur Windows. Le CSV produit
+# sous Windows differerait alors octet pour octet de celui produit sous
+# macOS ou Linux, alors que le contrat de donnees impose LF.
+# On force donc LF dans le depot pour tout ce qui est texte.
+
+# Par defaut : Git detecte le texte et le stocke en LF
+* text=auto eol=lf
+
+# Livrables du pipeline : LF strict, jamais de conversion
+*.csv   text eol=lf
+*.json  text eol=lf
+*.md    text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.py    text eol=lf
+*.txt   text eol=lf
+*.geojson text eol=lf
+.env.example text eol=lf
+.gitignore   text eol=lf
+
+# Scripts Windows : CRLF obligatoire pour etre executables
+*.bat   text eol=crlf
+*.ps1   text eol=crlf
+*.cmd   text eol=crlf
+
+# Binaires : aucune conversion
+*.xlsx  binary
+*.xls   binary
+*.pdf   binary
+*.tif   binary
+*.tiff  binary
+*.zip   binary
+*.png   binary
+*.jpg   binary
+*.parquet binary
