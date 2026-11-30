@@ -34,8 +34,12 @@ from .. import config
 # Indicateurs dont la source n'est pas encore integree, avec la raison.
 NON_INTEGRES: dict[str, str] = {
     "tourism_activity": "OBS-TOUR-TBN",
-    "night_lights": "VIIRS-EOG-V22",
 }
+
+
+def toutes_les_extractions() -> list[dict]:
+    """Sources du portail RGPH, puis sources alimentees par un fichier local."""
+    return [*config.RGPH_EXTRACTIONS, *config.LOCAL_EXTRACTIONS]
 
 
 # ---------------------------------------------------------------------------
@@ -144,12 +148,13 @@ def construire_territoires() -> tuple[list[dict], list[str]]:
     annees_par_cle: dict[str, int | None] = {}
     avertissements: list[str] = []
 
-    for extraction in config.RGPH_EXTRACTIONS:
+    for extraction in toutes_les_extractions():
         cle = extraction["indicator_key"]
         valeurs, avs = extraire(extraction)
         collecte[cle] = valeurs
         sources_par_cle[cle] = extraction["source_id"]
-        annees_par_cle[cle] = config.REFERENCE_YEAR
+        # Chaque source porte son propre millesime : VIIRS n'est pas en 2024.
+        annees_par_cle[cle] = extraction.get("year", config.REFERENCE_YEAR)
         avertissements.extend(avs)
         print(f"  {cle:22s} : {len(valeurs)}/{len(config.TERRITORIES)} territoires")
 

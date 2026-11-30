@@ -11,6 +11,7 @@ Ils ne sont pas devines.
 from __future__ import annotations
 
 import os
+import re
 import unicodedata
 from pathlib import Path
 
@@ -299,8 +300,19 @@ SOURCES_CATALOG: dict[str, dict] = {
 def normalize(name: str) -> str:
     """Reduit un nom de territoire a une cle de rapprochement stable.
 
-    Minuscules, accents retires, apostrophes et espaces uniformises.
+    Minuscules, accents retires, et **tout caractere non alphanumerique**
+    remplace par un tiret, les tirets consecutifs etant fusionnes.
+
     "Al Hoceïma" et "Al Hoceima" donnent tous deux "al-hoceima".
+
+    Pourquoi "tout caractere non alphanumerique" plutot qu'une liste
+    ------------------------------------------------------------------
+    La premiere version ne traitait que l'apostrophe droite et l'apostrophe
+    typographique. Elle a echoue sur le nom "Prefecture de M'diq-Fnideq   "
+    de geoBoundaries, qui cumule deux pieges : des espaces en fin de chaine,
+    et une TROISIEME variante d'apostrophe Unicode. Enumerer les caracteres
+    a traiter est une bataille perdue d'avance ; on inverse donc la logique
+    et on ne garde que ce qu'on veut.
 
     Sans cette fonction, un rapprochement naif perdrait des lignes en silence,
     ce que la regle 5 interdit.
@@ -309,11 +321,7 @@ def normalize(name: str) -> str:
         return ""
     txt = unicodedata.normalize("NFKD", str(name))
     txt = "".join(ch for ch in txt if not unicodedata.combining(ch))
-    txt = txt.lower().strip()
-    for ch in ("'", "’", " ", "_", "/"):
-        txt = txt.replace(ch, "-")
-    while "--" in txt:
-        txt = txt.replace("--", "-")
+    txt = re.sub(r"[^a-z0-9]+", "-", txt.lower())
     return txt.strip("-")
 
 
@@ -322,3 +330,99 @@ HCP_LABEL_TO_ID: dict[str, str] = {
     normalize(t["hcp_label"]): t["territory_id"] for t in TERRITORIES
 }
 TERRITORY_BY_ID: dict[str, dict[str, str]] = {t["territory_id"]: t for t in TERRITORIES}
+
+
+# ---------------------------------------------------------------------------
+# Limites administratives (necessaires a l'agregation zonale VIIRS)
+# ---------------------------------------------------------------------------
+
+GEOBOUNDARIES_API = "https://www.geoboundaries.org/api/current/gbOpen/MAR/ADM2/"
+BOUNDARIES_SOURCE_ID = "GEOBOUNDARIES-MAR-ADM2"
+
+# geoBoundaries nomme les memes territoires de TROIS facons differentes :
+# suffixe anglais ("Al Hoceima Province"), prefixe francais
+# ("Province d'Ouezzane"), et parfois une traduction ("Tangier" au lieu de
+# "Tanger"). On retire donc les mentions de statut administratif avant de
+# comparer, et on garde une courte table d'alias pour les traductions.
+ADMIN_PREFIXES = (
+    "province-de-", "province-d-", "province-of-",
+    "prefecture-de-", "prefecture-d-", "prefecture-of-", "prefecture-",
+)
+ADMIN_SUFFIXES = ("-province", "-prefecture", "-provinces", "-prefectures")
+ADMIN_ALIASES = {
+    # geoBoundaries anglicise Tanger.
+    "tangier-assilah": "tanger-assilah",
+}
+
+# ---------------------------------------------------------------------------
+# VIIRS — lumieres nocturnes
+# ---------------------------------------------------------------------------
+
+VIIRS_PRODUCT_PAGE = "https://eogdata.mines.edu/products/vnl/"
+VIIRS_DOWNLOAD_BASE = "https://eogdata.mines.edu/nighttime_light/annual/v22/"
+VIIRS_REGISTER_PAGE = "https://eogdata.mines.edu/register/"
+# Le pipeline ne manipule JAMAIS le mot de passe du compte EOG.
+#
+# Deux voies possibles, dans cet ordre de preference :
+#   1. telechargement manuel depuis le navigateur, puis depot du fichier dans
+#      data/raw/ — aucun secret n'existe nulle part ;
+#   2. jeton d'acces temporaire place dans .env sous EOG_ACCESS_TOKEN, que le
+#      script envoie en en-tete Authorization.
+#
+# Un mot de passe stocke dans un fichier est un mot de passe qui finit par
+# fuiter. Un jeton expire tout seul ; c'est le moindre mal des deux.
+VIIRS_ENV_TOKEN = "EOG_ACCESS_TOKEN"
+
+VIIRS_YEAR = 2023
+# Bande retenue : moyenne masquee, qui retire les feux et les sources
+# ephemeres. C'est la bande recommandee pour une lecture economique.
+VIIRS_BAND = "average_masked"
+VIIRS_NODATA = -999.0
+
+# Boite englobante du perimetre, en degres (ouest, sud, est, nord).
+# Elle sert a ne lire qu'une fenetre du raster mondial, qui pese plusieurs
+# gigaoctets et ne tient pas en memoire.
+VIIRS_BBOX_MARGIN_DEG = 0.1
+
+# ---------------------------------------------------------------------------
+# Sources locales : alimentees par un fichier depose dans data/raw/,
+# pas par une requete au portail RGPH.
+# ---------------------------------------------------------------------------
+
+LOCAL_EXTRACTIONS: list[dict] = [
+    {
+        "source_id": "VIIRS-EOG-V22",
+        "indicator_key": "night_lights",
+        # VIIRS n'est pas en 2024 : chaque source porte son propre millesime,
+        # repris tel quel dans indicator_years.
+        "year": VIIRS_YEAR,
+        # Une radiance moyenne ne s'additionne pas : meme controle que pour
+        # un taux, la valeur regionale doit etre encadree par les provinces.
+        "additive": False,
+        "description": "radiance-zonale",
+        "columns": {
+            "region": "libelle_region",
+            "province": "libelle_province",
+            "indicator": "indicateur",
+            "value": VALUE_LABEL,
+        },
+    },
+]
+
+
+def cle_administrative(nom: str) -> str:
+    """Cle de rapprochement pour un nom issu d'une source cartographique.
+
+    Retire la mention de statut administratif, en prefixe comme en suffixe,
+    puis applique la table d'alias.
+    """
+    n = normalize(nom)
+    for p in ADMIN_PREFIXES:
+        if n.startswith(p):
+            n = n[len(p):]
+            break
+    for s in ADMIN_SUFFIXES:
+        if n.endswith(s):
+            n = n[: -len(s)]
+            break
+    return ADMIN_ALIASES.get(n, n)

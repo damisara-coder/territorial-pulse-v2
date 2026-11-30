@@ -163,6 +163,9 @@ python -m data_pipeline.scripts.run_pipeline --sans-reseau
 
 # Régénérer les données fictives de data/mock/
 python -m data_pipeline.scripts.make_mock
+
+# Tests de l'agrégation zonale
+python -m data_pipeline.tests.test_geo
 ```
 
 Le code de sortie vaut `0` si les huit contrôles qualité passent, `1` sinon — utilisable
@@ -177,7 +180,11 @@ Les étapes peuvent aussi se lancer séparément : `extract_rgph`, `transform`,
 |---|---|
 | `config.py` | Toutes les constantes : territoires, indicateurs, catalogue de sources. Aucune chaîne « magique » ailleurs. |
 | `fetcher.py` | Client HTTP poli : délai entre requêtes, cache local, empreintes SHA-256, arrêt net si un site demande une authentification. |
-| `scripts/extract_rgph.py` | Télécharge les exports du portail RGPH et les dépose dans `data/raw/` avec leur fiche de provenance. |
+| `scripts/extract_rgph.py` | Télécharge les données du portail RGPH et les dépose dans `data/raw/` avec leur fiche de provenance. |
+| `scripts/extract_boundaries.py` | Récupère les limites administratives des 8 provinces (geoBoundaries, ODbL). |
+| `scripts/extract_viirs.py` | Agrège la radiance nocturne par territoire. Affiche la marche à suivre si le raster manque. |
+| `geo.py` | Lecture de GeoTIFF par fenêtre et agrégation zonale, sans `rasterio` ni GDAL. |
+| `tests/test_geo.py` | Tests de l'agrégation zonale sur rasters synthétiques. |
 | `scripts/transform.py` | Construit le CSV et le JSON conformes au contrat. Rapproche les noms par clé normalisée. |
 | `scripts/quality_report.py` | Couverture, manquants, doublons, aberrantes, 8 contrôles, additivité provinces/région. |
 | `scripts/make_mock.py` | Génère les données fictives de `data/mock/`. |
@@ -193,7 +200,9 @@ Les étapes peuvent aussi se lancer séparément : `extract_rgph`, `transform`,
 - [x] **Étape 3** — transformation vers le contrat de données
 - [x] **Étape 4** — contrôle qualité et `data_quality_report.json`
 - [x] **Étape 5** — `unemployment_rate` débloqué par extraction filtrée
-- [ ] **Étape 6** — intégration de la source alternative (VIIRS)
+- [~] **Étape 6** — VIIRS : chaîne complète écrite et testée, limites administratives
+      en place. Il manque le composite satellite, qui exige un compte EOG.
+      Lancer `python -m data_pipeline.scripts.extract_viirs` affiche la marche à suivre
 - [ ] **Étape 7** — intégration du tourisme (extraction PDF)
 
 **État des données réelles au 2026-11-30 : 24 cellules sur 40 (60 %).**

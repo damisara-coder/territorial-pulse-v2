@@ -19,6 +19,21 @@ import sys
 from . import extract_rgph, quality_report, transform
 
 
+def etape_viirs() -> None:
+    """Agregation VIIRS. Facultative : elle depend d'un raster et de
+    bibliotheques geospatiales qui peuvent ne pas etre installees."""
+    # L'import des bibliotheques geospatiales est tardif, a l'interieur du
+    # script : le try doit donc englober l'appel, pas seulement l'import du
+    # module.
+    try:
+        from . import extract_viirs
+        extract_viirs.main()
+    except ImportError as exc:
+        print(">>> VIIRS saute : bibliotheque geospatiale absente "
+              f"({getattr(exc, 'name', exc)}).")
+        print("    Pour l'installer : pip install -r data_pipeline/requirements.txt")
+
+
 def main() -> int:
     parseur = argparse.ArgumentParser(description="Pipeline Territorial Pulse")
     parseur.add_argument(
@@ -29,13 +44,22 @@ def main() -> int:
     args = parseur.parse_args()
 
     if args.sans_reseau:
-        print(">>> Extraction sautee (--sans-reseau)\n")
+        print(">>> Extractions reseau sautees (--sans-reseau)\n")
     else:
         code = extract_rgph.main()
         if code != 0:
             print("\n/!\\ L'extraction a signale des echecs. "
-                  "La transformation continue avec ce qui est disponible.\n")
+                  "La suite continue avec ce qui est disponible.\n")
         print()
+
+        from . import extract_boundaries
+        extract_boundaries.main()
+        print()
+
+    # VIIRS tourne meme en --sans-reseau : si le raster est deja depose,
+    # l'agregation est purement locale.
+    etape_viirs()
+    print()
 
     transform.main()
     print()

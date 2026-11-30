@@ -367,6 +367,45 @@ option qui laisse le contrat de données intact. VIIRS reste aussi le seul candi
 garantit une valeur pour **les 8 territoires sans exception**, ce qui en fait la seule
 colonne complète du dataset — précieux quand les quatre autres ont des trous.
 
+### 5.2bis Limites administratives — `GEOBOUNDARIES-MAR-ADM2`
+
+Nécessaires pour découper le raster VIIRS par territoire. Elles ne produisent aucun
+indicateur par elles-mêmes.
+
+```yaml
+source_id:            GEOBOUNDARIES-MAR-ADM2
+statut:               téléchargée
+url_api:              https://www.geoboundaries.org/api/current/gbOpen/MAR/ADM2/
+date_verification:    2026-11-30
+compte_requis:        non
+entites:              75 ADM2 au Maroc, dont les 8 du périmètre
+licence:              Open Data Commons Open Database License 1.0 (ODbL)
+source_amont:         OpenStreetMap / Wambacher
+millesime:            2017
+```
+
+> ⚠️ **ODbL : licence à partage à l'identique.** Redistribuer une base dérivée de ces
+> limites impose de la publier sous la même licence et d'attribuer OpenStreetMap. Ça ne
+> gêne pas l'usage interne du projet, mais ça doit figurer dans les mentions si la carte
+> est publiée.
+
+> ⚠️ **Millésime 2017, contre 2024 côté HCP.** Ces polygones viennent d'OpenStreetMap et
+> peuvent différer à la marge des limites officielles actuelles. Conséquence concrète :
+> la radiance agrégée près d'une frontière provinciale est approximative. Acceptable
+> pour un signal indirect, à ne pas présenter comme une mesure au mètre près.
+
+**Piège de nommage rencontré.** geoBoundaries nomme les mêmes territoires de trois
+façons : suffixe anglais (`Al Hoceima Province`), préfixe français
+(`Province d'Ouezzane`), et parfois une traduction (`Tangier` au lieu de `Tanger`).
+Le nom `"Prefecture de M'diq-Fnideq   "` cumulait même des espaces de fin et une
+**troisième variante Unicode d'apostrophe**, différente de `'` et de `’`.
+
+La fonction `normalize` du pipeline a donc été inversée : au lieu d'énumérer les
+caractères à remplacer — bataille perdue d'avance — elle ne **garde** que les lettres et
+les chiffres et remplace tout le reste par un tiret. Avec en plus le retrait des
+mentions de statut administratif et une courte table d'alias, les 8 territoires
+s'apparient sans exception.
+
 ### 5.3 Si l'option C est choisie
 
 ```yaml
@@ -486,12 +525,46 @@ Débloqué par le POST filtré décrit en 3.1.1. Les 8 provinces sont renseigné
 > définition, la méthode et la période diffèrent. Juxtaposer les deux sans le dire
 > serait trompeur.
 
-### 10.2 Intégrer `night_lights`
+### 10.2 `night_lights` — chaîne prête, raster manquant
 
-Une fois le compte EOG actif, placer les identifiants dans `.env` (jamais dans Git,
-règle 6). L'agrégation zonale exigera en plus des limites administratives provinciales
-et les dépendances géospatiales listées en commentaire dans
-`data_pipeline/requirements.txt`.
+**Tout est écrit et testé sauf le téléchargement du raster.**
+
+| Élément | État |
+|---|---|
+| Limites administratives des 8 provinces | ✅ en place (`GEOBOUNDARIES-MAR-ADM2`) |
+| Lecture de GeoTIFF par fenêtre | ✅ écrite et testée |
+| Agrégation zonale (moyenne par polygone) | ✅ écrite et testée |
+| Branchement dans le contrat de données | ✅ fait |
+| **Composite VIIRS lui-même** | ⛔ **manquant** |
+
+Lancer `python -m data_pipeline.scripts.extract_viirs` affiche la marche à suivre
+exacte : créer le compte, télécharger le fichier de la bande `average_masked` pour 2023,
+le décompresser et le déposer dans `data/raw/` sous un nom conventionnel. Le pipeline
+fait le reste sans modification de code.
+
+> **Le pipeline ne demande jamais le mot de passe du compte EOG.** Deux voies sont
+> prévues : le dépôt manuel du fichier, qui ne fait exister aucun secret, ou un jeton
+> d'accès temporaire dans `.env`. Un mot de passe stocké dans un fichier finit par
+> fuiter ; un jeton expire de lui-même.
+
+**Deux obstacles techniques résolus en chemin**, documentés ici parce qu'ils se
+reposeront sur une autre machine.
+
+1. **`rasterio` est inutilisable sur la machine de développement.** Une stratégie de
+   contrôle d'application Windows (WDAC / AppLocker) refuse de charger ses DLL. Ce
+   n'est pas un défaut d'installation, et une protection système ne se désactive pas.
+   Le pipeline lit donc le GeoTIFF avec `tifffile` (Python pur + `numpy` +
+   `imagecodecs`) et construit les masques avec `shapely`, qui se chargent sans
+   problème. Si `rasterio` fonctionne ailleurs, le code n'en dépend simplement pas.
+2. **Le composite mondial pèse plusieurs gigaoctets** et ne tient pas en mémoire.
+   `tifffile.imread(selection=...)` ne décode que les tuiles d'une fenêtre : on ne lit
+   qu'environ 600 × 600 pixels autour du périmètre au lieu de 86 400 × 33 600.
+
+**Tests.** `python -m data_pipeline.tests.test_geo` vérifie la mécanique sur des rasters
+synthétiques dont chaque valeur est connue par construction : lecture de fenêtre,
+moyenne sur raster constant, moyenne sur deux moitiés de valeurs différentes, exclusion
+des pixels `nodata`, et chargement des 8 limites réelles. Ces fichiers de test vivent
+dans un dossier temporaire et ne touchent jamais `data/raw/` ni `data/processed/`.
 
 ### 10.3 Intégrer `tourism_activity`
 

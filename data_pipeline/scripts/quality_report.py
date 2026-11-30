@@ -34,8 +34,10 @@ RAISONS_MANQUANTES: dict[str, str] = {
         "n'y figurent pas du tout."
     ),
     "night_lights": (
-        "Le telechargement des composites VIIRS exige un compte EOG "
-        "(redirection OAuth verifiee le 2026-11-30). Acces non encore obtenu."
+        "Chaine d'agregation zonale ecrite et testee, limites administratives "
+        "en place. Il manque le composite VIIRS lui-meme, dont le "
+        "telechargement exige un compte EOG. Lancer "
+        "'python -m data_pipeline.scripts.extract_viirs' affiche la marche a suivre."
     ),
 }
 
@@ -213,8 +215,10 @@ def controle_coherence(territoires: list[dict]) -> list[dict]:
     Aucun ecart ne declenche de correction automatique : il est signale, charge
     a l'humain de trancher (regle 5).
     """
+    from .transform import toutes_les_extractions
+
     controles = []
-    for extraction in config.RGPH_EXTRACTIONS:
+    for extraction in toutes_les_extractions():
         cle = extraction["indicator_key"]
         valeurs = [
             t["indicators"][cle]
