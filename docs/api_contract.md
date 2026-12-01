@@ -410,6 +410,69 @@ Les colonnes vides sont **présentes** dans le CSV et le JSON, avec la valeur `n
 une cellule vide. Le frontend peut donc coder les cinq indicateurs dès maintenant : le
 schéma est complet même quand les données ne le sont pas encore.
 
+### 8.2bis Jeu séparé — `exposure_data` (crash-test géopolitique)
+
+> **Aucun champ de `territorial_data` n'est modifié.** Les expositions vivent dans
+> **deux fichiers nouveaux et indépendants** : `data/processed/exposure_data.json` et
+> `data/processed/exposure_data.csv`. Ce sont des **entrées de modèle de scénario**,
+> pas des indicateurs du baromètre, et elles n'ont donc pas leur place dans le même
+> fichier.
+
+**Un canal sur six est calibrable avec des données réelles.** Les cinq autres sont
+déclarés non couverts, chacun avec sa raison, dans le bloc `channels` du JSON.
+
+| Canal | Couvert | Ce qui existe |
+|---|---|---|
+| Demande européenne | ✅ | `industrial_employment_share`, `large_establishment_employment_share` |
+| Tourisme européen | ❌ | Nuitées par destination seulement, 1 territoire sur 8 |
+| Transferts des MRE | ❌ | Aucun indicateur de migration dans les 29 jeux du portail |
+| Économie frontalière | ❌ | Aucune statistique publique de l'emploi lié à Bab Sebta |
+| Investissement public | ❌ | Budgets non ventilés par province |
+| Crédit bancaire | ❌ | Régional au mieux — une valeur unique ne différencie aucune province |
+
+#### Colonnes du CSV
+
+| Colonne | Contenu |
+|---|---|
+| `territory_id`, `region`, `territory_name`, `year` | identité, comme dans le contrat principal |
+| `industrial_employment_share` | part de l'emploi permanent dans l'industrie, 0–1 |
+| `large_establishment_employment_share` | part de l'emploi permanent en établissements de 200 salariés et plus, 0–1 |
+| `industrial_employment`, `large_establishment_employment`, `total_permanent_employment` | effectifs bruts, pour vérifier les parts |
+| `src_*` | `source_id` de chaque part |
+
+#### Trois précautions, à reprendre telles quelles dans le rapport
+
+1. **Ce sont des proxies, pas des mesures d'exposition.** Le recensement économique ne
+   dit pas si un établissement exporte. Une forte part d'emploi industriel rend une
+   province *probablement* plus sensible à la demande européenne ; elle ne le démontre
+   pas.
+2. **Les valeurs ne sont pas normalisées.** Ce sont des parts, déjà entre 0 et 1 et
+   comparables. Le min-max évoqué dans le cadrage du crash-test est un choix de modèle :
+   il appartient à `analytics/`. Calculé ici, il changerait de résultat si un territoire
+   était ajouté.
+3. **`0.0` est une valeur mesurée, pas une absence.** Ouezzane, Chefchaouen et
+   Al Hoceïma n'ont aucun emploi en établissement de 200 salariés et plus. Une cellule
+   vide, elle, signifie toujours « non mesuré ».
+
+#### Ce que les données disent de l'hypothèse du crash-test
+
+Le cadrage pose que les moteurs de la région sont aussi les plus exposés. **Les données
+le confirment**, et l'écart est net :
+
+| Territoire | Part de l'emploi industriel | Part en établissements de 200+ |
+|---|---|---|
+| Fahs-Anjra | **85,1 %** | **80,3 %** |
+| Tanger-Assilah | 54,2 % | 40,0 % |
+| Larache | 31,6 % | 25,2 % |
+| Tétouan | 27,0 % | 12,8 % |
+| Ouezzane | 19,0 % | 0,0 % |
+| Al Hoceïma | 13,2 % | 0,0 % |
+| M'diq-Fnideq | 11,9 % | 4,6 % |
+| Chefchaouen | 11,7 % | 0,0 % |
+
+Contrôle de cohérence : la somme de l'emploi permanent des 8 provinces égale exactement
+le total régional publié, 501 547.
+
 ### 8.3 Les contrôles qui valident l'extraction
 
 Le rapport qualité confronte les valeurs provinciales au chiffre régional publié par la

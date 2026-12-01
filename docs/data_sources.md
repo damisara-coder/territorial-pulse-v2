@@ -488,6 +488,39 @@ récent au niveau provincial. À reconsulter si un indicateur manque.
 
 ---
 
+## 6bis. Expositions aux chocs extérieurs — inventaire des six canaux
+
+Le cadrage du crash-test géopolitique propose six canaux d'exposition et demande de
+les calibrer avec des données réelles. Vérification faite le **2026-12-01**, jeu par
+jeu, sur les **29 jeux de données** du portail RGPH 2024 : **un seul canal sur six est
+calibrable au niveau provincial.**
+
+| Canal | Statut | Constat |
+|---|---|---|
+| **Demande européenne** | ✅ `couvert` | Le jeu `cee_secteurs` publie l'**emploi permanent par secteur** et `cee_emploi` l'**emploi par taille d'établissement**, tous deux par province. Deux proxies solides de la dépendance à l'industrie exportatrice. |
+| Tourisme européen | ❌ | Les nuitées ne sont publiées que par destination touristique, et une seule des huit entités y figure (§4.2). La ventilation par nationalité n'existe qu'au niveau national. |
+| Transferts des MRE | ❌ | **Aucun indicateur de migration** dans les 29 jeux du portail. Le jeu démographie contient 11 indicateurs, tous de structure d'âge et de situation matrimoniale. L'Office des Changes publie au niveau national. |
+| Économie frontalière | ❌ | Aucune statistique publique de l'emploi lié au passage de Bab Sebta. Les études citées sont ponctuelles, pas une série par province. |
+| Investissement public | ❌ | Lois de finances et budgets régionaux ne sont pas ventilés par province sous une forme exploitable. |
+| Crédit bancaire | ❌ | Bank Al-Maghrib publie au niveau régional au mieux. **Une valeur unique pour toute la région ne différencie aucune province**, donc n'apporte rien à un classement d'exposition. |
+
+> **Pourquoi les cinq canaux non couverts restent vides.** Les remplir avec des valeurs
+> plausibles leur donnerait l'apparence de mesures officielles. Le cadrage prévoit
+> explicitement que les expositions sont « des hypothèses explicites et modifiables » :
+> une hypothèse assumée par l'analyste est plus honnête qu'un chiffre d'allure
+> statistique sans source. Ces canaux relèvent donc d'`analytics/`, pas de la couche
+> données.
+
+**Ce que la mesure dit de l'hypothèse du crash-test.** Le cadrage avance que les moteurs
+de la région sont aussi les plus exposés, et demande de le confirmer. **C'est confirmé** :
+Fahs-Anjra plafonne à 85,1 % d'emploi industriel et Tanger-Assilah à 54,2 %, contre
+11,7 % à Chefchaouen. Détail complet en section 8.2bis du contrat de données.
+
+Sortie : `data/processed/exposure_data.csv` et `.json`, **fichiers séparés** qui ne
+modifient en rien `territorial_data`.
+
+---
+
 ## 7. Déontologie d'accès (règles 3 et 4)
 
 1. **Aucun contournement de protection.** Appliqué deux fois dans cette étape : refus de

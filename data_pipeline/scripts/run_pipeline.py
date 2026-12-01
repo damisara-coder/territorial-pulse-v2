@@ -58,6 +58,10 @@ def main() -> int:
         extract_tourism.main()
         print()
 
+        from . import extract_exposure
+        extract_exposure.main()
+        print()
+
     # VIIRS tourne meme en --sans-reseau : si le raster est deja depose,
     # l'agregation est purement locale.
     etape_viirs()

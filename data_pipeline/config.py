@@ -509,3 +509,97 @@ def cle_administrative(nom: str) -> str:
             n = n[: -len(s)]
             break
     return ADMIN_ALIASES.get(n, n)
+
+
+# ---------------------------------------------------------------------------
+# Expositions aux chocs exterieurs ("crash-test")
+# ---------------------------------------------------------------------------
+#
+# Ces donnees alimentent le module de scenarios d'analytics. Elles vivent dans
+# un fichier SEPARE (data/processed/exposure_data.*) et ne touchent pas au
+# contrat de territorial_data : ce sont des entrees de modele, pas des
+# indicateurs du barometre.
+#
+# Un seul des six canaux proposes est calibrable avec des donnees reelles au
+# niveau provincial. Les cinq autres sont documentes comme non couverts, avec
+# la raison. Ne pas les remplir avec des valeurs plausibles : une hypothese
+# assumee par l'analyste vaut mieux qu'un chiffre d'apparence officielle.
+
+EXPOSURE_YEAR = 2024
+EXPOSURE_EMPLOI_LABEL = "Emploi Permanent_Etablissements à but lucratif"
+
+# Jeu "cee_secteurs" : emploi permanent par secteur d'activite.
+EXPOSURE_DATASET_SECTEURS = 85
+EXPOSURE_SECTEUR_INDUSTRIE = "Industrie"
+
+# Jeu "cee_emploi" : emploi permanent par classe de taille d'etablissement.
+EXPOSURE_DATASET_TAILLES = 87
+# Un etablissement de 200 salaries et plus, dans cette region, est
+# typiquement une unite industrielle de zone franche tournee vers l'export.
+EXPOSURE_CLASSES_GRANDES = ("200 et plus",)
+
+# Inventaire des six canaux du crash-test, et ce que les donnees permettent
+# reellement d'en faire. Verifie le 2026-12-01.
+EXPOSURE_CANAUX: dict[str, dict] = {
+    "demande_europeenne": {
+        "libelle": "Demande européenne",
+        "couvert": True,
+        "indicateurs": [
+            "industrial_employment_share",
+            "large_establishment_employment_share",
+        ],
+        "source_id": "HCP-CEE-2024",
+        "note": (
+            "Deux mesures complementaires de la dependance a l'industrie "
+            "exportatrice. Ce sont des PROXIES : le recensement economique ne "
+            "dit pas si un etablissement exporte."
+        ),
+    },
+    "tourisme_europeen": {
+        "libelle": "Tourisme européen",
+        "couvert": False,
+        "raison": (
+            "Les nuitees ne sont publiees que par destination touristique, et "
+            "une seule des huit entites y figure. La repartition par nationalite "
+            "n'existe qu'au niveau national."
+        ),
+    },
+    "transferts_mre": {
+        "libelle": "Transferts des MRE",
+        "couvert": False,
+        "raison": (
+            "Aucun indicateur de migration dans les 29 jeux du portail RGPH 2024 "
+            "(verifie jeu par jeu). L'Office des Changes publie au niveau national."
+        ),
+    },
+    "economie_frontaliere": {
+        "libelle": "Économie frontalière",
+        "couvert": False,
+        "raison": (
+            "Aucune statistique publique de l'emploi lie au passage de Bab Sebta. "
+            "Les etudes citees sont ponctuelles, pas une serie par province."
+        ),
+    },
+    "investissement_public": {
+        "libelle": "Investissement public",
+        "couvert": False,
+        "raison": (
+            "Lois de finances et budgets regionaux ne sont pas ventiles par "
+            "province sous forme exploitable."
+        ),
+    },
+    "credit_bancaire": {
+        "libelle": "Crédit bancaire",
+        "couvert": False,
+        "raison": (
+            "Bank Al-Maghrib publie au niveau regional au mieux. Une valeur "
+            "unique pour toute la region ne differencie aucune province, donc "
+            "n'apporte rien a un classement d'exposition."
+        ),
+    },
+}
+
+EXPOSURE_KEYS: list[str] = [
+    "industrial_employment_share",
+    "large_establishment_employment_share",
+]

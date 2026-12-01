@@ -63,6 +63,7 @@ territorial-pulse-v2/
 | `data/processed/territorial_data.json` | Version structurée, avec métadonnées |
 | `data/processed/data_quality_report.json` | Couverture, manquants, doublons, valeurs aberrantes |
 | `data/processed/sources_catalog.json` | Résolution `source_id` → URL, date, période, niveau géo. |
+| `data/processed/exposure_data.csv` / `.json` | Expositions aux chocs extérieurs, pour le crash-test. **Fichiers séparés**, sans effet sur le contrat principal. |
 
 Le format exact de chacun est figé dans **[`docs/api_contract.md`](docs/api_contract.md)**.
 
@@ -187,6 +188,7 @@ Les étapes peuvent aussi se lancer séparément : `extract_rgph`, `transform`,
 | `scripts/extract_rgph.py` | Télécharge les données du portail RGPH et les dépose dans `data/raw/` avec leur fiche de provenance. |
 | `scripts/extract_boundaries.py` | Récupère les limites administratives des 8 provinces (geoBoundaries, ODbL). |
 | `scripts/extract_tourism.py` | Nuitées par destination depuis data.gov.ma (ODbL). |
+| `scripts/extract_exposure.py` | Expositions aux chocs extérieurs (crash-test), fichier séparé. |
 | `scripts/extract_viirs.py` | Agrège la radiance nocturne par territoire. Affiche la marche à suivre si le raster manque. |
 | `geo.py` | Lecture de GeoTIFF par fenêtre et agrégation zonale, sans `rasterio` ni GDAL. |
 | `tests/test_geo.py` | Tests de l'agrégation zonale sur rasters synthétiques. |
