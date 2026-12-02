@@ -35,10 +35,12 @@ RAISONS_MANQUANTES: dict[str, str] = {
         "l'Observatoire du Tourisme, qui seraient plus completes, exigent un compte."
     ),
     "night_lights": (
-        "Chaine d'agregation zonale ecrite et testee, limites administratives "
-        "en place. Il manque le composite VIIRS lui-meme, dont le "
-        "telechargement exige un compte EOG. Lancer "
-        "'python -m data_pipeline.scripts.extract_viirs' affiche la marche a suivre."
+        "L'Earth Observation Group reserve ses composites aux abonnes payants "
+        "depuis le 1er juin 2026. La voie retenue passe desormais par Google "
+        "Earth Engine, qui heberge le meme produit : lancer le script "
+        "data_pipeline/earthengine/viirs_zonal.js dans leur editeur, puis "
+        "'python -m data_pipeline.scripts.extract_viirs_gee'. En attente de "
+        "l'export."
     ),
 }
 
@@ -266,7 +268,7 @@ def verifier_types_et_domaines(territoires: list[dict]) -> tuple[list[dict], lis
 
 def valeur_regionale(extraction: dict) -> float | None:
     """Valeur publiee pour la region entiere (ligne ou la province est vide)."""
-    chemin = dernier_fichier(extraction["source_id"])
+    chemin = dernier_fichier(extraction["source_id"], extraction.get("file_glob"))
     if chemin is None:
         return None
     colonne_province = extraction["columns"]["province"]

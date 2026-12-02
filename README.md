@@ -165,12 +165,16 @@ python -m data_pipeline.scripts.run_pipeline --sans-reseau
 # Régénérer les données fictives de data/mock/
 python -m data_pipeline.scripts.make_mock
 
-# Vérifier un composite VIIRS déposé, sans rien calculer
+# Reprendre un export Earth Engine déposé dans data/raw/
+python -m data_pipeline.scripts.extract_viirs_gee
+
+# Vérifier un composite VIIRS local, sans rien calculer (voie alternative)
 python -m data_pipeline.scripts.extract_viirs --verifier
 
 # Tests
 python -m data_pipeline.tests.test_geo
 python -m data_pipeline.tests.test_viirs
+python -m data_pipeline.tests.test_viirs_gee
 ```
 
 Le code de sortie vaut `0` si les huit contrôles qualité passent, `1` sinon — utilisable
@@ -189,7 +193,9 @@ Les étapes peuvent aussi se lancer séparément : `extract_rgph`, `transform`,
 | `scripts/extract_boundaries.py` | Récupère les limites administratives des 8 provinces (geoBoundaries, ODbL). |
 | `scripts/extract_tourism.py` | Nuitées par destination depuis data.gov.ma (ODbL). |
 | `scripts/extract_exposure.py` | Expositions aux chocs extérieurs (crash-test), fichier séparé. |
-| `scripts/extract_viirs.py` | Agrège la radiance nocturne par territoire. Affiche la marche à suivre si le raster manque. |
+| `earthengine/viirs_zonal.js` | Script Earth Engine autonome : les 8 polygones sont dedans, rien à téléverser. |
+| `scripts/extract_viirs_gee.py` | Reprend l'export Earth Engine et le met au format du pipeline. |
+| `scripts/extract_viirs.py` | Voie locale, conservée : agrège un composite GeoTIFF si tu en obtiens un. |
 | `geo.py` | Lecture de GeoTIFF par fenêtre et agrégation zonale, sans `rasterio` ni GDAL. |
 | `tests/test_geo.py` | Tests de l'agrégation zonale sur rasters synthétiques. |
 | `tests/test_viirs.py` | Test de bout en bout de l'étape VIIRS, raster compressé inclus. |
@@ -208,9 +214,10 @@ Les étapes peuvent aussi se lancer séparément : `extract_rgph`, `transform`,
 - [x] **Étape 3** — transformation vers le contrat de données
 - [x] **Étape 4** — contrôle qualité et `data_quality_report.json`
 - [x] **Étape 5** — `unemployment_rate` débloqué par extraction filtrée
-- [~] **Étape 6** — VIIRS : chaîne complète écrite et testée, limites administratives
-      en place. Il manque le composite satellite, qui exige un compte EOG.
-      Lancer `python -m data_pipeline.scripts.extract_viirs` affiche la marche à suivre
+- [~] **Étape 6** — VIIRS : chaîne complète écrite et testée. EOG ayant réservé ses
+      composites aux abonnés payants le 1er juin 2026, la voie retenue est Google
+      Earth Engine. Le script `data_pipeline/earthengine/viirs_zonal.js` est prêt et
+      autonome ; il ne manque que l'export
 - [~] **Étape 7** — tourisme : source ouverte intégrée, mais 1 territoire sur 8
       seulement, et en millésime 2019
 

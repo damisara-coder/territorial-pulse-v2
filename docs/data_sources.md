@@ -23,7 +23,7 @@ l'existence et l'accessibilité des sources, elle ne collecte pas.
 | `population` | `HCP-RGPH-2024-POP` | ✅ `intégrée` | **8/8 territoires** | 2024 |
 | `establishment_count` | `HCP-CEE-2024` | ✅ `intégrée` | **8/8 territoires** | 2024 |
 | `tourism_activity` | `DATAGOV-NUITEES-DEST` | ⚠️ `intégrée, partielle` | **1/8** | 2019 |
-| `night_lights` | `VIIRS-EOG-V22` | ⛔ `accès en cours` | 0/8 | — |
+| `night_lights` | `VIIRS-GEE-V22` | ⛔ `export attendu` | 0/8 | 2023 |
 
 **Taux de remplissage réel : 25 cellules sur 40, soit 62 %.**
 
@@ -348,7 +348,40 @@ s'additionne au trou de couverture au lieu de le compenser.
 L'exigence du projet est d'exploiter réellement **au moins une** source alternative.
 La vérification a invalidé le premier choix.
 
-### 5.1 `VIIRS-EOG-V22` — ⛔ bloquée par authentification
+### 5.0 `VIIRS-GEE-V22` — ✅ la voie retenue
+
+```yaml
+source_id:            VIIRS-GEE-V22
+statut:               en attente de l'export
+plateforme:           Google Earth Engine
+jeu:                  NOAA/VIIRS/DNB/ANNUAL_V22
+bande:                average_masked
+annee:                2023
+resolution:           463,83 m
+compte_requis:        oui, gratuit pour la recherche et l'enseignement
+date_verification:    2026-12-02
+```
+
+**Pourquoi cette voie.** L'accès direct chez EOG s'est fermé (section 5.1).
+Earth Engine héberge **le même produit**, et surtout fait l'agrégation zonale
+côté serveur : il n'y a plus de composite mondial de plusieurs centaines de
+méga-octets à rapatrier, seulement un CSV de huit lignes.
+
+**Le script est autonome.** `data_pipeline/earthengine/viirs_zonal.js` contient
+**les 8 polygones du périmètre directement dans son code**, simplifiés à 0,001°
+(environ 100 m), pour un écart de surface mesuré de **0,037 %** — négligeable
+face à des pixels de 463 m. Trois conséquences :
+
+- aucun téléversement d'asset à faire sur Earth Engine ;
+- chaque polygone porte déjà son `territory_id`, donc **aucun rapprochement de
+  noms** n'est nécessaire en sortie ;
+- les limites utilisées sont exactement celles du reste du pipeline.
+
+**Le circuit :** coller le script dans `code.earthengine.google.com` → lancer la
+tâche d'export → récupérer le CSV dans Google Drive → le déposer dans
+`data/raw/` → `python -m data_pipeline.scripts.extract_viirs_gee`.
+
+### 5.1 `VIIRS-EOG-V22` — ⛔ écartée, accès devenu payant
 
 ```yaml
 source_id:            VIIRS-EOG-V22
@@ -361,12 +394,30 @@ format:               GeoTIFF compressé en gzip, global, non tuilé
 licence:              CC BY 4.0 selon la page EOG
 ```
 
-**Le constat.** La page de présentation est libre, mais **tout l'arbre de
-téléchargement redirige vers un portail d'authentification Keycloak**
-(`eogauth.mines.edu`). Trois URL testées le 2026-11-30, toutes redirigées :
-la racine `/nighttime_light/annual/`, le répertoire `/v21/`, et le fichier exact cité
-dans la documentation d'EOG elle-même. Un compte est donc requis, alors que la page de
+**Le constat, en deux temps.**
+
+Le 2026-11-30 : la page de présentation est libre, mais **tout l'arbre de
+téléchargement redirige vers un portail Keycloak** (`eogauth.mines.edu`). Trois URL
+testées, toutes redirigées. Un compte est donc requis, alors que la page de
 présentation ne le mentionne nulle part.
+
+Le 2026-12-02 : **même avec un compte, le téléchargement échoue.** Trois tentatives sur
+le fichier `VNL_npp_2023_global_vcmslcfg_v2_c202402081600.average_masked.dat.tif.gz`,
+dont le nom est pourtant correct, et le fichier de test de connexion fourni par EOG
+lui-même échoue aussi. L'explication figure sur leur page d'inscription :
+
+> *Effective June 1 2026 EOG is limiting programmatic access via OpenID Client to paid
+> subscribers.*
+
+**L'accès gratuit est fermé.** La source est donc écartée et remplacée par
+`VIIRS-GEE-V22` (section 5.0), qui donne le même produit.
+
+> ⚠️ **Deux URL d'EOG m'ont induite en erreur, et méritent d'être notées.**
+> `https://eogdata.mines.edu/register/` renvoie **404** alors que leur propre page
+> produit y renvoie par un lien de navigation ; la vraie page est
+> `https://eogdata.mines.edu/products/register/`. Et l'inscription elle-même n'a pas
+> d'adresse fixe : elle passe par un lien « New user? Register » sur le formulaire de
+> connexion, dont l'URL porte des jetons de session.
 
 **Je n'ai pas créé de compte, et je ne le ferai pas.** Créer un compte au nom de
 quelqu'un et saisir un mot de passe sort de ce que je dois faire à ta place. Si cette
@@ -588,7 +639,18 @@ Débloqué par le POST filtré décrit en 3.1.1. Les 8 provinces sont renseigné
 > définition, la méthode et la période diffèrent. Juxtaposer les deux sans le dire
 > serait trompeur.
 
-### 10.2 `night_lights` — chaîne prête, raster manquant
+### 10.2 `night_lights` — chaîne prête, export Earth Engine attendu
+
+> **Mise à jour du 2026-12-02.** EOG ayant fermé l'accès gratuit, la voie retenue est
+> Earth Engine (section 5.0). Le script `data_pipeline/earthengine/viirs_zonal.js` est
+> prêt, autonome, et le convertisseur `extract_viirs_gee` est testé. Il ne manque que
+> l'export lui-même.
+>
+> La chaîne décrite ci-dessous — lecture de GeoTIFF par fenêtre, agrégation zonale —
+> reste dans le dépôt et reste testée : elle sert si le composite est obtenu par un
+> autre moyen un jour.
+
+### 10.2bis Chaîne locale, conservée
 
 **Tout est écrit et testé sauf le téléchargement du raster.**
 

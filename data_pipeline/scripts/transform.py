@@ -48,9 +48,15 @@ def toutes_les_extractions() -> list[dict]:
 # ---------------------------------------------------------------------------
 
 
-def dernier_fichier(source_id: str) -> Path | None:
-    """Le fichier brut le plus recent pour une source donnee."""
-    candidats = sorted(config.RAW_DIR.glob(f"{source_id}__*.csv"))
+def dernier_fichier(source_id: str, motif: str | None = None) -> Path | None:
+    """Le fichier brut le plus recent pour une source donnee.
+
+    ``motif`` permet de designer explicitement un fichier quand plusieurs
+    portent le meme ``source_id`` — par exemple l'export brut d'Earth Engine
+    et notre version normalisee. Compter sur l'ordre alphabetique dans ce cas
+    serait un piege silencieux.
+    """
+    candidats = sorted(config.RAW_DIR.glob(motif or f"{source_id}__*.csv"))
     return candidats[-1] if candidats else None
 
 
@@ -85,7 +91,7 @@ def extraire(extraction: dict) -> tuple[dict[str, float], list[str]]:
     """
     avertissements: list[str] = []
     source_id = extraction["source_id"]
-    chemin = dernier_fichier(source_id)
+    chemin = dernier_fichier(source_id, extraction.get("file_glob"))
     if chemin is None:
         avertissements.append(f"{source_id} : aucun fichier brut trouve")
         return {}, avertissements

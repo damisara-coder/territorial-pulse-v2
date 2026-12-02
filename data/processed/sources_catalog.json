@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T15:15:13+00:00",
+  "generated_at": "2026-12-02T20:12:36+00:00",
   "sources": {
     "HCP-RGPH-2024-POP": {
       "organisme": "Haut-Commissariat au Plan",
@@ -210,6 +210,20 @@
       "fichier_origine": null,
       "provenance": null
     },
+    "VIIRS-GEE-V22": {
+      "organisme": "Google Earth Engine / NOAA",
+      "produit": "NOAA/VIIRS/DNB/ANNUAL_V22, bande average_masked",
+      "url_page": "https://code.earthengine.google.com",
+      "periode_couverte": "2023",
+      "niveau_geographique": "provincial (agregation zonale)",
+      "licence": "Domaine public selon la fiche Earth Engine ; citer EOG",
+      "indicateurs": [
+        "night_lights"
+      ],
+      "note": "Calcul zonal fait cote serveur. Les limites envoyees sont celles du pipeline (geoBoundaries ADM2), simplifiees a 0.001 degre, soit 0.037 pour cent d'ecart de surface. Signal INDIRECT : voir les limites d'interpretation.",
+      "fichier_origine": null,
+      "provenance": null
+    },
     "VIIRS-EOG-V22": {
       "organisme": "Earth Observation Group, Colorado School of Mines",
       "produit": "VIIRS Nighttime Lights, composites annuels V2.2",
@@ -220,7 +234,7 @@
       "indicateurs": [
         "night_lights"
       ],
-      "note": "NON INTEGRE a ce stade. Le telechargement exige un compte EOG (redirection OAuth/Keycloak verifiee le 2026-11-30).",
+      "note": "ECARTEE. Leur page d'inscription annonce : 'Effective June 1 2026 EOG is limiting programmatic access via OpenID Client to paid subscribers.' Verifie le 2026-12-02 : le telechargement echoue meme avec un compte. Remplacee par VIIRS-GEE-V22, qui donne le meme produit.",
       "fichier_origine": null,
       "provenance": null
     }

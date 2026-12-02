@@ -277,6 +277,21 @@ SOURCES_CATALOG: dict[str, dict] = {
             "touristique classes (EHTC)."
         ),
     },
+    "VIIRS-GEE-V22": {
+        "organisme": "Google Earth Engine / NOAA",
+        "produit": "NOAA/VIIRS/DNB/ANNUAL_V22, bande average_masked",
+        "url_page": "https://code.earthengine.google.com",
+        "periode_couverte": "2023",
+        "niveau_geographique": "provincial (agregation zonale)",
+        "licence": "Domaine public selon la fiche Earth Engine ; citer EOG",
+        "indicateurs": ["night_lights"],
+        "note": (
+            "Calcul zonal fait cote serveur. Les limites envoyees sont celles "
+            "du pipeline (geoBoundaries ADM2), simplifiees a 0.001 degre, soit "
+            "0.037 pour cent d'ecart de surface. Signal INDIRECT : voir les "
+            "limites d'interpretation."
+        ),
+    },
     "VIIRS-EOG-V22": {
         "organisme": "Earth Observation Group, Colorado School of Mines",
         "produit": "VIIRS Nighttime Lights, composites annuels V2.2",
@@ -286,8 +301,11 @@ SOURCES_CATALOG: dict[str, dict] = {
         "licence": "CC BY 4.0 selon la page EOG (la fiche Earth Engine dit domaine public)",
         "indicateurs": ["night_lights"],
         "note": (
-            "NON INTEGRE a ce stade. Le telechargement exige un compte EOG "
-            "(redirection OAuth/Keycloak verifiee le 2026-11-30)."
+            "ECARTEE. Leur page d'inscription annonce : 'Effective June 1 "
+            "2026 EOG is limiting programmatic access via OpenID Client to "
+            "paid subscribers.' Verifie le 2026-12-02 : le telechargement "
+            "echoue meme avec un compte. Remplacee par VIIRS-GEE-V22, qui "
+            "donne le meme produit."
         ),
     },
 }
@@ -467,8 +485,13 @@ TOURISM_DESTINATIONS = {
 
 LOCAL_EXTRACTIONS: list[dict] = [
     {
-        "source_id": "VIIRS-EOG-V22",
+        "source_id": "VIIRS-GEE-V22",
         "indicator_key": "night_lights",
+        # Le dossier contient deux fichiers portant ce source_id : l'export
+        # brut d'Earth Engine et notre version normalisee. On designe
+        # explicitement la seconde plutot que de compter sur l'ordre
+        # alphabetique, qui serait un piege silencieux.
+        "file_glob": "VIIRS-GEE-V22__*.normalise.csv",
         # VIIRS n'est pas en 2024 : chaque source porte son propre millesime,
         # repris tel quel dans indicator_years.
         "year": VIIRS_YEAR,
@@ -476,9 +499,9 @@ LOCAL_EXTRACTIONS: list[dict] = [
         # un taux, la valeur regionale doit etre encadree par les provinces.
         "additive": False,
         "description": "radiance-zonale",
-        # Une ligne regionale est produite (union des 8 polygones) : le
-        # controle de coherence peut donc s'appuyer dessus.
-        "region_row": True,
+        # L'export Earth Engine ne contient que les 8 provinces : il n'y a
+        # pas de ligne regionale a laquelle se confronter.
+        "region_row": False,
         "columns": {
             "region": "libelle_region",
             "province": "libelle_province",

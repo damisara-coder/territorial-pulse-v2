@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T15:15:13+00:00",
+  "generated_at": "2026-12-02T20:12:36+00:00",
   "pipeline_version": "0.3.0",
   "dataset_version": "0.3.0",
   "contract_version": "0.3.0",
@@ -43,8 +43,9 @@
       "territory_id": "TNG-01",
       "territory_name": "Tanger-Assilah",
       "indicator": "night_lights",
-      "reason": "Chaine d'agregation zonale ecrite et testee, limites administratives en place. Il manque le composite VIIRS lui-meme, dont le telechargement exige un compte EOG. Lancer 'python -m data_pipeline.scripts.extract_viirs' affiche la marche a suivre.",
+      "reason": "L'Earth Observation Group reserve ses composites aux abonnes payants depuis le 1er juin 2026. La voie retenue passe desormais par Google Earth Engine, qui heberge le meme produit : lancer le script data_pipeline/earthengine/viirs_zonal.js dans leur editeur, puis 'python -m data_pipeline.scripts.extract_viirs_gee'. En attente de l'export.",
       "sources_searched": [
+        "VIIRS-GEE-V22",
         "VIIRS-EOG-V22"
       ],
       "action": "laisse vide (NaN) — aucune estimation"
@@ -63,8 +64,9 @@
       "territory_id": "TNG-02",
       "territory_name": "M'diq-Fnideq",
       "indicator": "night_lights",
-      "reason": "Chaine d'agregation zonale ecrite et testee, limites administratives en place. Il manque le composite VIIRS lui-meme, dont le telechargement exige un compte EOG. Lancer 'python -m data_pipeline.scripts.extract_viirs' affiche la marche a suivre.",
+      "reason": "L'Earth Observation Group reserve ses composites aux abonnes payants depuis le 1er juin 2026. La voie retenue passe desormais par Google Earth Engine, qui heberge le meme produit : lancer le script data_pipeline/earthengine/viirs_zonal.js dans leur editeur, puis 'python -m data_pipeline.scripts.extract_viirs_gee'. En attente de l'export.",
       "sources_searched": [
+        "VIIRS-GEE-V22",
         "VIIRS-EOG-V22"
       ],
       "action": "laisse vide (NaN) — aucune estimation"
@@ -83,8 +85,9 @@
       "territory_id": "TNG-03",
       "territory_name": "Tétouan",
       "indicator": "night_lights",
-      "reason": "Chaine d'agregation zonale ecrite et testee, limites administratives en place. Il manque le composite VIIRS lui-meme, dont le telechargement exige un compte EOG. Lancer 'python -m data_pipeline.scripts.extract_viirs' affiche la marche a suivre.",
+      "reason": "L'Earth Observation Group reserve ses composites aux abonnes payants depuis le 1er juin 2026. La voie retenue passe desormais par Google Earth Engine, qui heberge le meme produit : lancer le script data_pipeline/earthengine/viirs_zonal.js dans leur editeur, puis 'python -m data_pipeline.scripts.extract_viirs_gee'. En attente de l'export.",
       "sources_searched": [
+        "VIIRS-GEE-V22",
         "VIIRS-EOG-V22"
       ],
       "action": "laisse vide (NaN) — aucune estimation"
@@ -103,8 +106,9 @@
       "territory_id": "TNG-04",
       "territory_name": "Fahs-Anjra",
       "indicator": "night_lights",
-      "reason": "Chaine d'agregation zonale ecrite et testee, limites administratives en place. Il manque le composite VIIRS lui-meme, dont le telechargement exige un compte EOG. Lancer 'python -m data_pipeline.scripts.extract_viirs' affiche la marche a suivre.",
+      "reason": "L'Earth Observation Group reserve ses composites aux abonnes payants depuis le 1er juin 2026. La voie retenue passe desormais par Google Earth Engine, qui heberge le meme produit : lancer le script data_pipeline/earthengine/viirs_zonal.js dans leur editeur, puis 'python -m data_pipeline.scripts.extract_viirs_gee'. En attente de l'export.",
       "sources_searched": [
+        "VIIRS-GEE-V22",
         "VIIRS-EOG-V22"
       ],
       "action": "laisse vide (NaN) — aucune estimation"
@@ -123,8 +127,9 @@
       "territory_id": "TNG-05",
       "territory_name": "Larache",
       "indicator": "night_lights",
-      "reason": "Chaine d'agregation zonale ecrite et testee, limites administratives en place. Il manque le composite VIIRS lui-meme, dont le telechargement exige un compte EOG. Lancer 'python -m data_pipeline.scripts.extract_viirs' affiche la marche a suivre.",
+      "reason": "L'Earth Observation Group reserve ses composites aux abonnes payants depuis le 1er juin 2026. La voie retenue passe desormais par Google Earth Engine, qui heberge le meme produit : lancer le script data_pipeline/earthengine/viirs_zonal.js dans leur editeur, puis 'python -m data_pipeline.scripts.extract_viirs_gee'. En attente de l'export.",
       "sources_searched": [
+        "VIIRS-GEE-V22",
         "VIIRS-EOG-V22"
       ],
       "action": "laisse vide (NaN) — aucune estimation"
@@ -143,8 +148,9 @@
       "territory_id": "TNG-06",
       "territory_name": "Ouezzane",
       "indicator": "night_lights",
-      "reason": "Chaine d'agregation zonale ecrite et testee, limites administratives en place. Il manque le composite VIIRS lui-meme, dont le telechargement exige un compte EOG. Lancer 'python -m data_pipeline.scripts.extract_viirs' affiche la marche a suivre.",
+      "reason": "L'Earth Observation Group reserve ses composites aux abonnes payants depuis le 1er juin 2026. La voie retenue passe desormais par Google Earth Engine, qui heberge le meme produit : lancer le script data_pipeline/earthengine/viirs_zonal.js dans leur editeur, puis 'python -m data_pipeline.scripts.extract_viirs_gee'. En attente de l'export.",
       "sources_searched": [
+        "VIIRS-GEE-V22",
         "VIIRS-EOG-V22"
       ],
       "action": "laisse vide (NaN) — aucune estimation"
@@ -163,8 +169,9 @@
       "territory_id": "TNG-07",
       "territory_name": "Chefchaouen",
       "indicator": "night_lights",
-      "reason": "Chaine d'agregation zonale ecrite et testee, limites administratives en place. Il manque le composite VIIRS lui-meme, dont le telechargement exige un compte EOG. Lancer 'python -m data_pipeline.scripts.extract_viirs' affiche la marche a suivre.",
+      "reason": "L'Earth Observation Group reserve ses composites aux abonnes payants depuis le 1er juin 2026. La voie retenue passe desormais par Google Earth Engine, qui heberge le meme produit : lancer le script data_pipeline/earthengine/viirs_zonal.js dans leur editeur, puis 'python -m data_pipeline.scripts.extract_viirs_gee'. En attente de l'export.",
       "sources_searched": [
+        "VIIRS-GEE-V22",
         "VIIRS-EOG-V22"
       ],
       "action": "laisse vide (NaN) — aucune estimation"
@@ -183,8 +190,9 @@
       "territory_id": "TNG-08",
       "territory_name": "Al Hoceïma",
       "indicator": "night_lights",
-      "reason": "Chaine d'agregation zonale ecrite et testee, limites administratives en place. Il manque le composite VIIRS lui-meme, dont le telechargement exige un compte EOG. Lancer 'python -m data_pipeline.scripts.extract_viirs' affiche la marche a suivre.",
+      "reason": "L'Earth Observation Group reserve ses composites aux abonnes payants depuis le 1er juin 2026. La voie retenue passe desormais par Google Earth Engine, qui heberge le meme produit : lancer le script data_pipeline/earthengine/viirs_zonal.js dans leur editeur, puis 'python -m data_pipeline.scripts.extract_viirs_gee'. En attente de l'export.",
       "sources_searched": [
+        "VIIRS-GEE-V22",
         "VIIRS-EOG-V22"
       ],
       "action": "laisse vide (NaN) — aucune estimation"
