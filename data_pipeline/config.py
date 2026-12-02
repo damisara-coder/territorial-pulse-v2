@@ -360,7 +360,21 @@ ADMIN_ALIASES = {
 
 VIIRS_PRODUCT_PAGE = "https://eogdata.mines.edu/products/vnl/"
 VIIRS_DOWNLOAD_BASE = "https://eogdata.mines.edu/nighttime_light/annual/v22/"
-VIIRS_REGISTER_PAGE = "https://eogdata.mines.edu/register/"
+# L'inscription EOG n'a PAS d'adresse fixe.
+#
+# https://eogdata.mines.edu/register/ renvoie 404 : ce chemin apparait comme
+# lien de navigation sur leur page produit, mais la page n'existe pas.
+# Verifie le 2026-12-02.
+#
+# Le vrai chemin passe par le portail Keycloak : ouvrir n'importe quelle URL
+# de telechargement protegee redirige vers "Sign in to your account", et le
+# lien "New user? Register" y figure sous le formulaire. L'URL d'inscription
+# porte des jetons de session (tab_id, client_data), elle ne peut donc pas
+# etre donnee telle quelle.
+VIIRS_REGISTER_NOTE = (
+    "Ouvrir une URL de telechargement protegee, puis cliquer "
+    "'New user? Register' sous le formulaire de connexion."
+)
 # Le pipeline ne manipule JAMAIS le mot de passe du compte EOG.
 #
 # Deux voies possibles, dans cet ordre de preference :

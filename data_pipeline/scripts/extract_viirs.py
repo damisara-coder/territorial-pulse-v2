@@ -46,11 +46,17 @@ MARCHE_A_SUIVRE = f"""
 
     Marche a suivre, une seule fois :
 
-      1. Creer un compte (gratuit) sur
-         {config.VIIRS_REGISTER_PAGE}
-
-      2. Se connecter, puis ouvrir le listing de l'annee :
+      1. Ouvrir le listing de l'annee :
          {config.VIIRS_DOWNLOAD_BASE}{config.VIIRS_YEAR}/
+
+         L'acces est protege : vous serez redirigee vers une page
+         "Sign in to your account".
+
+      2. Creer un compte (gratuit) : cliquer "New user? Register" sous le
+         formulaire, puis se connecter. L'inscription n'a pas d'adresse
+         fixe, elle passe par ce lien.
+         /!\\ https://eogdata.mines.edu/register/ renvoie 404, bien que
+         leur page produit y renvoie.
 
       3. Dans la liste, reperer le fichier dont le nom contient a la fois
          l'annee {config.VIIRS_YEAR} et la bande "average" + "masked".

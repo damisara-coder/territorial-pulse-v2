@@ -370,7 +370,7 @@ présentation ne le mentionne nulle part.
 
 **Je n'ai pas créé de compte, et je ne le ferai pas.** Créer un compte au nom de
 quelqu'un et saisir un mot de passe sort de ce que je dois faire à ta place. Si cette
-source est retenue, **c'est toi qui crées le compte** sur `eogdata.mines.edu/register/`,
+source est retenue, **c'est toi qui crées le compte** (voir l'encadré ci-dessous),
 puis le pipeline utilise ton jeton via `.env` (règle 6 : jamais dans Git).
 
 > ⚠️ **Conflit de licence à signaler.** La page EOG annonce **CC BY 4.0** ; la fiche
@@ -609,6 +609,17 @@ fait le reste sans modification de code.
 > prévues : le dépôt manuel du fichier, qui ne fait exister aucun secret, ou un jeton
 > d'accès temporaire dans `.env`. Un mot de passe stocké dans un fichier finit par
 > fuiter ; un jeton expire de lui-même.
+
+> ⚠️ **L'inscription EOG n'a pas d'adresse fixe, et le lien évident est mort.**
+> `https://eogdata.mines.edu/register/` renvoie **404**, alors que leur propre page
+> produit y renvoie par un lien de navigation. Vérifié le 2026-12-02.
+>
+> Le vrai chemin : ouvrir n'importe quelle URL de téléchargement protégée, par
+> exemple `https://eogdata.mines.edu/nighttime_light/annual/v22/2023/`. On est
+> redirigé vers le portail Keycloak « Sign in to your account », et le lien
+> **« New user? Register »** figure sous le formulaire. L'URL d'inscription porte
+> des jetons de session (`tab_id`, `client_data`) : elle ne peut donc pas être
+> notée une fois pour toutes.
 
 **Deux obstacles techniques résolus en chemin**, documentés ici parce qu'ils se
 reposeront sur une autre machine.
