@@ -63,6 +63,12 @@ le serveur lancé.
 | 422 | `validation_error` | Paramètre invalide (ex. `ids` avec moins de 2 ou plus de 5 éléments) |
 | 503 | `data_source_unavailable` | Fichier de données territoriales introuvable |
 | 503 | `invalid_data_file` | Fichier présent mais non conforme au contrat (`details` indique quoi) |
+| 404 | `not_found` *(ajouté à l'étape 2)* | Route inexistante |
+| 4xx | `http_error` *(ajouté à l'étape 2)* | Autre erreur HTTP du framework (ex. 405 méthode non autorisée) |
+| 500 | `internal_error` | Erreur inattendue. Le détail technique n'est jamais exposé, il est journalisé côté serveur |
+
+Pour les erreurs `validation_error` produites par FastAPI (type ou bornes d'un paramètre),
+`details.errors` liste les paramètres fautifs (`type`, `loc`, `msg`, `input`).
 
 ## 4. Endpoints
 
@@ -83,6 +89,9 @@ le serveur lancé.
 - **Classement (`/ranking`, `rank`)** : `method: "pulse_score_order"`, c'est-à-dire un tri
   décroissant du `pulse_score` fourni par la Personne 2. Ce n'est pas un calcul. Les
   territoires sans `pulse_score` sont listés dans `unranked`, jamais classés derniers.
+  En cas d'égalité, les territoires partagent le même rang (1, 2, 2, 4), pour ne pas les
+  départager arbitrairement. `total` compte tous les territoires classés, même avec `limit`.
+  Le `rank` du dashboard est calculé sur tout le panel de l'année, toutes régions confondues.
   Si la Personne 2 fournit son propre classement, il remplacera ce tri.
 - **Année des résultats Analytics** : le contrat B ne contient pas d'année. En attendant
   une décision, les résultats sont considérés comme portant sur **la dernière année** des

@@ -32,6 +32,12 @@ class YearNotAvailableError(TerritorialPulseError):
     code = "year_not_available"
 
 
+class InvalidParameterError(TerritorialPulseError):
+    """Paramètre de requête valide en type mais incohérent (ex. ids en double)."""
+
+    code = "validation_error"
+
+
 class DataSourceUnavailableError(TerritorialPulseError):
     """Le fichier de données est absent ou illisible."""
 

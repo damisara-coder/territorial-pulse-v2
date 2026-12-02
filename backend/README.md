@@ -10,12 +10,12 @@ Personne 2. Il ne calcule aucun score, aucune tendance, aucune recommandation.
 
 ```
 backend/
-├── main.py                 # (étape 2) application FastAPI, CORS, erreurs → HTTP
+├── main.py                 # application FastAPI, CORS, Swagger, erreurs → HTTP
 ├── core/
 │   ├── config.py           # chemins des fichiers, CORS — variables d'environnement
 │   └── errors.py           # exceptions métier, sans dépendance HTTP
 ├── api/
-│   ├── routes/             # (étape 2) un fichier par ressource, HTTP uniquement
+│   ├── routes/             # un fichier par ressource, HTTP uniquement (+ common.py)
 │   └── schemas/
 │       ├── territory.py    # contrat A — données territoriales (Personne 1)
 │       ├── analytics.py    # contrat B — résultats Analytics (Personne 2)
@@ -23,7 +23,8 @@ backend/
 ├── services/
 │   ├── json_source.py      # lecture JSON + cache + détection de la nature des données
 │   ├── data_service.py     # accès aux données territoriales
-│   └── analytics_service.py# adaptateur vers les résultats Analytics (seul point de branchement)
+│   ├── analytics_service.py# adaptateur vers les résultats Analytics (seul point de branchement)
+│   └── api_service.py      # assemble les réponses des 9 endpoints (aucun calcul métier)
 ├── fixtures/               # ⚠️ données FICTIVES de développement (voir fixtures/README.md)
 ├── docs/
 │   ├── api_endpoints.md        # contrat de l'API (provisoire)
@@ -52,16 +53,20 @@ Les tests vérifient notamment :
 - que les valeurs manquantes restent `null` ;
 - que les doublons et fichiers non conformes sont refusés avec un message clair ;
 - que la nature des données (`dev_fixture`, `mock`, `real`, `undeclared`) est bien détectée ;
-- que les types TypeScript du frontend restent alignés sur les schémas Pydantic.
+- que les types TypeScript du frontend restent alignés sur les schémas Pydantic ;
+- (`test_http_api.py`) les 9 endpoints via HTTP : réponses, codes d'erreur, format d'erreur unique,
+  CORS et documentation Swagger. Ces tests sont ignorés si FastAPI n'est pas installé.
 
-## Lancement (à partir de l'étape 2)
+## Lancement
 
 ```bash
 cd backend
 uvicorn main:app --reload --env-file .env    # .env optionnel, voir .env.example
 ```
 
-Documentation interactive : <http://localhost:8000/docs>
+- Swagger : <http://localhost:8000/docs>
+- ReDoc : <http://localhost:8000/redoc>
+- Contrôle rapide : <http://localhost:8000/api/health>
 
 ## Basculer vers les vraies données
 

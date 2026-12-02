@@ -108,7 +108,8 @@ class DashboardResponse(BaseModel):
     indicators: dict[str, float | None]
     sources: dict[str, str | None]
     analytics: AnalyticsResult | None = Field(
-        default=None, description="Résultat Analytics tel que fourni, ou null s'il n'existe pas pour ce territoire/cette année."
+        default=None,
+        description="Résultat Analytics tel que fourni, ou null s'il n'existe pas pour ce territoire/cette année.",
     )
     rank: RankInfo | None = None
     meta: Meta
