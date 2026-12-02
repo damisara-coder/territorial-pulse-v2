@@ -1,0 +1,165 @@
+# Territorial Pulse
+
+**Baromètre de l'économie territoriale au Maroc.**
+
+Projet de fin d'études — LSI, Faculté des Sciences et Techniques de Tanger.
+MVP centré sur la région **Tanger-Tétouan-Al Hoceïma** (8 préfectures et provinces).
+
+---
+
+## Objectif
+
+Produire, à partir de **sources publiques réelles**, un jeu de données territorial
+annuel traçable et contrôlé qualité, exposé par une API et visualisé dans une interface
+cartographique.
+
+L'objectif technique du périmètre data est volontairement austère : **ne jamais publier
+une valeur dont on ne peut pas dire d'où elle vient**. Une donnée manquante assumée vaut
+mieux qu'une estimation silencieuse.
+
+---
+
+## Équipe et périmètres
+
+| Personne | Périmètre | Dossiers |
+|---|---|---|
+| **Personne 1** — Data Engineering | Collecte, nettoyage, contrôle qualité, contrat de données | `data/`, `data_pipeline/`, `docs/` |
+| **Personne 2** — Backend / API | Exposition des données produites | `backend/` |
+| **Personne 3** — Frontend / Analytics | Visualisation, analyses | `frontend/`, `analytics/` |
+
+Les dossiers `frontend/`, `backend/` et `analytics/` sont créés **vides** (un `.gitkeep`
+pour que Git les suive) et appartiennent à leurs propriétaires respectifs.
+
+---
+
+## Structure du dépôt
+
+```
+territorial-pulse-v2/
+├── data/
+│   ├── raw/          # Fichiers sources tels que téléchargés — NON versionné (volumineux)
+│   ├── processed/     # Livrables du pipeline — versionné
+│   └── mock/          # Données FICTIVES de test — versionné, clairement marqué
+├── data_pipeline/
+│   └── scripts/       # Scripts d'extraction, transformation, contrôle qualité
+├── backend/           # Personne 2
+├── frontend/          # Personne 3
+├── analytics/         # Personne 3
+├── docs/
+│   ├── api_contract.md    # ⭐ Contrat de données — à lire en premier
+│   └── data_sources.md    # Registre de traçabilité des sources
+├── .env.example       # Variables d'environnement attendues (sans valeurs)
+├── .gitignore
+└── README.md
+```
+
+---
+
+## Livrables du pipeline
+
+| Fichier | Contenu |
+|---|---|
+| `data/processed/territorial_data.csv` | Version aplatie, une ligne par (territoire, année) |
+| `data/processed/territorial_data.json` | Version structurée, avec métadonnées |
+| `data/processed/data_quality_report.json` | Couverture, manquants, doublons, valeurs aberrantes |
+| `data/processed/sources_catalog.json` | Résolution `source_id` → URL, date, période, niveau géo. |
+
+Le format exact de chacun est figé dans **[`docs/api_contract.md`](docs/api_contract.md)**.
+
+---
+
+## Pour mes coéquipières — comment vous brancher
+
+1. Lisez **[`docs/api_contract.md`](docs/api_contract.md)**. C'est la seule source de
+   vérité sur le format.
+2. Développez dès maintenant contre `data/mock/`, qui respecte le contrat à 100 %.
+3. Quand les données réelles arrivent dans `data/processed/`, vous ne changez **qu'un
+   chemin de fichier**. Aucune autre adaptation.
+4. Si vous avez besoin d'un champ qui n'existe pas dans le contrat : demandez-le, ne le
+   créez pas de votre côté.
+
+> ⚠️ **Tout ce qui se trouve dans `data/mock/` est fictif** et ne doit jamais être
+> présenté comme un résultat. Ces fichiers portent `"is_mock": true` dans leurs
+> métadonnées.
+
+---
+
+## Indicateurs du MVP
+
+5 indicateurs, plafond fixé à 6.
+
+| Indicateur | Nature |
+|---|---|
+| Taux de chômage | Statistique officielle |
+| Population | Statistique officielle |
+| Nombre d'établissements économiques | Statistique officielle |
+| Activité touristique (nuitées) | Statistique officielle |
+| Radiance nocturne (VIIRS) | **Source alternative** — signal indirect |
+
+Les limites d'interprétation de la source alternative sont écrites dans
+[`docs/api_contract.md`](docs/api_contract.md), section 2.1. Elles sont à reprendre
+telles quelles dans l'interface : un indicateur satellite présenté sans réserve est
+trompeur.
+
+---
+
+## Règles de travail sur les données
+
+Ces règles ne sont pas négociables et s'appliquent à tout code du périmètre data.
+
+1. **Aucune valeur inventée.** Donnée introuvable → champ vide (`NaN`), lacune documentée.
+2. **Toute valeur est traçable** : source, URL, date de téléchargement, période, niveau
+   géographique, fichier d'origine.
+3. **Aucun contournement de protection.** Si un site bloque le téléchargement
+   automatique, le pipeline demande un dépôt manuel dans `data/raw/`.
+4. **Pas de scraping agressif** : délais entre requêtes, cache local, `robots.txt`
+   respecté, conditions d'utilisation consignées.
+5. **Aucune suppression silencieuse.** Doublons, manquants et valeurs aberrantes sont
+   signalés dans `data_quality_report.json`.
+6. **Aucun secret ni gros fichier brut dans Git.** `.env` et `.gitignore`.
+7. **Les données de test restent dans `data/mock/`**, clairement marquées fictives.
+8. **Les données alternatives sont des signaux indirects.** Leurs limites sont écrites,
+   pas sous-entendues.
+
+---
+
+## Branches
+
+| Branche | Rôle |
+|---|---|
+| `main` | Stable. Rien n'y est poussé directement. |
+| `dev` | Intégration des trois périmètres. |
+| `feature/data-pipeline` | Travail de la Personne 1. |
+
+Flux : `feature/*` → `dev` → `main`.
+
+---
+
+## Mise en route (périmètre data)
+
+```bash
+git clone https://github.com/damisara-coder/territorial-pulse-v2.git
+cd territorial-pulse-v2
+git checkout feature/data-pipeline
+
+python -m venv .venv
+# Windows
+.venv\Scripts\activate
+# macOS / Linux
+source .venv/bin/activate
+
+cp .env.example .env   # puis remplir les valeurs localement
+```
+
+Le pipeline lui-même est construit à l'étape suivante.
+
+---
+
+## État d'avancement
+
+- [x] **Étape 0bis** — dépôt initialisé, structure, contrat de données, registre de sources
+- [ ] **Étape 1** — exploration et vérification des sources réelles
+- [ ] **Étape 2** — scripts d'extraction et cache local
+- [ ] **Étape 3** — transformation vers le contrat de données
+- [ ] **Étape 4** — contrôle qualité et `data_quality_report.json`
+- [ ] **Étape 5** — intégration de la source alternative (VIIRS)
