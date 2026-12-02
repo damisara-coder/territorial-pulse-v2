@@ -1,0 +1,123 @@
+# Contrat de l'API — Territorial Pulse (PROVISOIRE)
+
+**Responsable :** Personne 3 · **Statut :** provisoire, en attente de `docs/api_contract.md` (Personne 1)
+et de la validation des points listés dans [`integration_requests.md`](integration_requests.md).
+
+Ce document décrit ce que l'API **expose**. Il ne remplace pas le contrat de données de la
+Personne 1 (`docs/api_contract.md`), qui reste la référence pour le format des données
+territoriales. La documentation interactive Swagger sera disponible sur `/docs` une fois
+le serveur lancé.
+
+---
+
+## 1. Principes
+
+1. **Aucun calcul métier dans l'API.** Les données de la Personne 1 et les résultats de la
+   Personne 2 sont servis tels quels. L'API trie, filtre et assemble, rien de plus.
+2. **Objets imbriqués intacts.** `indicators`, `sources` et `analytics` sont repris sans
+   renommage. Les champs supplémentaires ajoutés par les Personnes 1 ou 2 sont transmis.
+3. **Valeurs manquantes explicites.** Une donnée indisponible vaut `null`. Elle n'est jamais
+   remplacée, estimée ni empruntée à une autre année.
+4. **Nature des données toujours visible.** Chaque réponse porte un bloc `meta`.
+5. **Dégradation progressive.** Si l'Analytics est indisponible, les endpoints renvoient
+   les indicateurs bruts avec `analytics: null` au lieu d'une erreur.
+
+## 2. Bloc `meta` (présent dans chaque réponse sauf `/api/health`)
+
+```json
+"meta": {
+  "territorial_data": {
+    "available": true,
+    "nature": "dev_fixture",
+    "is_mock": true,
+    "warning": "DONNÉES FICTIVES — NE PAS PUBLIER",
+    "generated_at": "2026-12-02",
+    "file": "backend/fixtures/dev_territorial_data.json",
+    "error": null
+  },
+  "analytics": { "...": "même structure" },
+  "period": "2024",
+  "panel_size": 8
+}
+```
+
+| `nature` | Signification | Affichage frontend |
+|---|---|---|
+| `dev_fixture` | Fixture fictive de la Personne 3 (`backend/fixtures/`) | Badge « Données fictives — développement » |
+| `mock` | Données fictives de l'équipe (`data/mock/`) ou `is_mock: true` | Badge « Données fictives » |
+| `real` | `is_mock: false` déclaré par le producteur | Sources et dates affichées |
+| `undeclared` | `is_mock` absent | Badge « Nature des données non déclarée » — jamais présenté comme réel |
+
+`panel_size` rappelle que le Pulse Score est **relatif au panel** de territoires.
+
+## 3. Format d'erreur unique
+
+```json
+{ "error": { "code": "territory_not_found", "message": "Territoire inconnu : XXX-99.", "details": { "territory_id": "XXX-99" } } }
+```
+
+| HTTP | `code` | Cas |
+|---|---|---|
+| 404 | `territory_not_found` | Un ou plusieurs `territory_id` inconnus (`details.unknown_ids` pour `/compare`) |
+| 404 | `year_not_available` | Année absente pour ce territoire (`details.years_available`) |
+| 422 | `validation_error` | Paramètre invalide (ex. `ids` avec moins de 2 ou plus de 5 éléments) |
+| 503 | `data_source_unavailable` | Fichier de données territoriales introuvable |
+| 503 | `invalid_data_file` | Fichier présent mais non conforme au contrat (`details` indique quoi) |
+
+## 4. Endpoints
+
+| Méthode et chemin | Paramètres | Réponse | Erreurs |
+|---|---|---|---|
+| `GET /api/health` *(ajouté)* | — | `status` (`ok` / `degraded`), état des deux sources, `issues` | — |
+| `GET /api/regions` | — | `items: [{region, territory_count}]`, `meta` | 503 |
+| `GET /api/territories` | `region?: str`, `year?: int` | `items: [{territory_id, region, territory_name, years_available, latest_year}]`, `meta` | 503 |
+| `GET /api/dashboard/{territory_id}` | `year?: int` (défaut : la plus récente) | `territory`, `indicators`, `sources`, `analytics \| null`, `rank \| null`, `meta` | 404, 503 |
+| `GET /api/indicators/{territory_id}` | — | `territory`, `history: [enregistrements du contrat A]` (années croissantes), `meta` | 404, 503 |
+| `GET /api/ranking` | `region?: str`, `year?: int`, `limit?: int (1–100)` | `year`, `total`, `method`, `items: [{position, territory_id, territory_name, region, pulse_score, trend}]`, `unranked`, `meta` | 422, 503 |
+| `GET /api/compare` | `ids: str` (2 à 5 ids séparés par des virgules), `year?: int` | `year`, `territories: [{territory, indicators, sources, analytics}]`, `meta` | 404, 422, 503 |
+| `GET /api/recommendations/{territory_id}` | — | `territory`, `pulse_score`, `recommendations`, `meta` | 404, 503 |
+| `GET /api/recommendations` *(ajouté)* | `region?: str`, `priority?: str` | `items: [{territory, pulse_score, recommendations}]`, `meta` | 503 |
+
+### Règles particulières
+
+- **Classement (`/ranking`, `rank`)** : `method: "pulse_score_order"`, c'est-à-dire un tri
+  décroissant du `pulse_score` fourni par la Personne 2. Ce n'est pas un calcul. Les
+  territoires sans `pulse_score` sont listés dans `unranked`, jamais classés derniers.
+  Si la Personne 2 fournit son propre classement, il remplacera ce tri.
+- **Année des résultats Analytics** : le contrat B ne contient pas d'année. En attendant
+  une décision, les résultats sont considérés comme portant sur **la dernière année** des
+  données territoriales. Pour une autre année, `analytics` vaut `null`.
+- **Recommandations** : servies telles quelles. Les champs `signal` et `evidence`, s'ils
+  sont ajoutés par la Personne 2, seront transmis sans modification.
+
+## 5. Exemple — `GET /api/dashboard/TNG-01`
+
+```json
+{
+  "territory": { "territory_id": "TNG-01", "region": "Tanger-Tetouan-Al Hoceima", "territory_name": "Tanger-Assilah", "year": 2024 },
+  "indicators": { "population": 1068000, "unemployment_rate": 11.4, "establishment_count": 14900, "tourism_activity": 1610000, "night_lights": 39.5 },
+  "sources": { "population": "MOCK", "unemployment_rate": "MOCK", "establishment_count": "MOCK", "tourism_activity": "MOCK", "night_lights": "MOCK" },
+  "analytics": {
+    "territory_id": "TNG-01",
+    "pulse_score": 81,
+    "scores": { "employment": 66, "business": 92, "tourism": 95, "night_lights": 100 },
+    "trend": { "direction": "improving", "variation": 3.5 },
+    "recommendations": [ { "title": "…", "priority": "medium", "reason": "…", "actions": ["…"] } ]
+  },
+  "rank": { "position": 1, "total": 8, "method": "pulse_score_order" },
+  "meta": { "...": "voir section 2" }
+}
+```
+
+*Toutes les valeurs de cet exemple viennent des fixtures fictives.*
+
+## 6. Configuration
+
+| Variable | Défaut | Rôle |
+|---|---|---|
+| `TERRITORIAL_DATA_PATH` | `backend/fixtures/dev_territorial_data.json` | Données territoriales |
+| `ANALYTICS_RESULTS_PATH` | `backend/fixtures/dev_analytics_results.json` | Résultats Analytics |
+| `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Origines autorisées (frontend Vite) |
+
+Passer aux données réelles = changer `TERRITORIAL_DATA_PATH` vers
+`data/processed/territorial_data.json`, comme prévu par le README du dépôt.
