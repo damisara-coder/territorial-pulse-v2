@@ -23,7 +23,7 @@ l'existence et l'accessibilité des sources, elle ne collecte pas.
 | `population` | `HCP-RGPH-2024-POP` | ✅ `intégrée` | **8/8 territoires** | 2024 |
 | `establishment_count` | `HCP-CEE-2024` | ✅ `intégrée` | **8/8 territoires** | 2024 |
 | `tourism_activity` | `DATAGOV-NUITEES-DEST` | ⚠️ `intégrée, partielle` | **1/8** | 2019 |
-| `night_lights` | `VIIRS-GEE-V22` | ⛔ `export attendu` | 0/8 | 2023 |
+| `night_lights` | — | ⛔ `abandonné (Q5)` | 0/8 | — |
 
 **Taux de remplissage réel : 25 cellules sur 40, soit 62 %.**
 
@@ -348,7 +348,23 @@ s'additionne au trou de couverture au lieu de le compenser.
 L'exigence du projet est d'exploiter réellement **au moins une** source alternative.
 La vérification a invalidé le premier choix.
 
-### 5.0 `VIIRS-GEE-V22` — ✅ la voie retenue
+### 5.0bis Décision Q5 — `night_lights` abandonné pour le MVP, le 2026-12-03
+
+> **Aucune source de radiance nocturne n'est accessible dans le temps du projet.**
+> EOG a fermé l'accès gratuit, et l'enregistrement non commercial d'Earth Engine
+> attend une validation d'éligibilité. La colonne reste dans le contrat, vide et
+> documentée.
+>
+> **Le code écrit pour cet indicateur est conservé et reste testé** : le script Earth
+> Engine, son convertisseur, l'agrégation zonale locale et les limites administratives
+> des 8 provinces. Rien n'est à refaire si l'accès s'ouvre.
+>
+> **Conséquence assumée :** le cahier des charges demandait « au moins une source
+> alternative réellement exploitée ». Aucune ne l'est. Le recours, si l'exigence doit
+> être satisfaite, est OpenStreetMap via Geofabrik — sans compte ni API, mais avec un
+> changement d'indicateur, donc de contrat.
+
+### 5.0 `VIIRS-GEE-V22` — voie préparée, non aboutie
 
 ```yaml
 source_id:            VIIRS-GEE-V22

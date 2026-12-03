@@ -214,10 +214,12 @@ Les étapes peuvent aussi se lancer séparément : `extract_rgph`, `transform`,
 - [x] **Étape 3** — transformation vers le contrat de données
 - [x] **Étape 4** — contrôle qualité et `data_quality_report.json`
 - [x] **Étape 5** — `unemployment_rate` débloqué par extraction filtrée
-- [~] **Étape 6** — VIIRS : chaîne complète écrite et testée. EOG ayant réservé ses
-      composites aux abonnés payants le 1er juin 2026, la voie retenue est Google
-      Earth Engine. Le script `data_pipeline/earthengine/viirs_zonal.js` est prêt et
-      autonome ; il ne manque que l'export
+- [—] **Étape 6** — VIIRS : **abandonné pour le MVP** (décision Q5, 2026-12-03).
+      EOG a réservé ses composites aux abonnés payants le 1er juin 2026, et
+      l'enregistrement non commercial d'Earth Engine attend une validation. Tout le
+      code reste écrit et testé : script Earth Engine autonome, convertisseur,
+      agrégation zonale locale, limites administratives. Rien à refaire si l'accès
+      s'ouvre
 - [~] **Étape 7** — tourisme : source ouverte intégrée, mais 1 territoire sur 8
       seulement, et en millésime 2019
 

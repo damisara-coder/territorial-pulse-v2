@@ -377,6 +377,25 @@ Trois points où le contrat initial était ambigu. Ils sont **proposés**, pas i
 | Q2 | `establishment_count` : quel type ? | **À but lucratif seuls** | Mesure l'activité marchande. Exclut les 147 062 établissements de services publics, dont le nombre reflète l'implantation administrative. |
 | Q3 | Source alternative | **VIIRS conservé**, compte EOG créé par la propriétaire du projet | Le contrat reste intact. L'intégration suit à l'étape 5. |
 | Q4 | Garder `tourism_activity` malgré 1/8 et 2019 ? | **Gardé** | L'indicateur reste dans le contrat et dans les livrables. Les garde-fous d'affichage de la section 8.2 deviennent donc obligatoires, pas optionnels. |
+| Q5 | Abandonner `night_lights` pour le MVP ? | **Abandonné** le 2026-12-03 | La colonne reste dans le contrat, vide. Aucune source accessible ne permet de la remplir dans le temps du projet. |
+
+#### Q5 en détail — ce qui a été tenté avant d'abandonner
+
+L'abandon n'est pas un renoncement de confort. Le chemin parcouru est daté et vérifiable :
+
+| Étape | Résultat |
+|---|---|
+| Téléchargement direct chez EOG | ⛔ Compte requis, non mentionné sur leur page produit |
+| Création d'un compte EOG | ✅ Fait |
+| Téléchargement avec ce compte | ⛔ Trois échecs. Leur page d'inscription annonce : *« Effective June 1 2026 EOG is limiting programmatic access via OpenID Client to paid subscribers »* |
+| Test de connexion fourni par EOG | ⛔ Échoue aussi — l'accès gratuit est bien fermé |
+| Bascule sur Google Earth Engine | ✅ Même produit, script autonome écrit et convertisseur testé |
+| Compte et projet Cloud Earth Engine | ✅ Créés |
+| Enregistrement non commercial du projet | ⛔ Validation d'éligibilité encore en attente |
+
+**Conséquence à assumer.** Le cahier des charges demandait « au moins une source alternative réellement exploitée ». En l'état, **aucune ne l'est** : Google Trends ne descend pas sous le niveau régional et son indice est relatif, donc il ne différencie pas les provinces.
+
+**Recours disponible si l'exigence doit être satisfaite :** OpenStreetMap via un extrait Geofabrik — aucun compte, aucune API, aucune autorisation. Coût estimé : un téléchargement de 244 Mo et une agrégation à écrire. L'indicateur deviendrait une densité d'activité au lieu d'une radiance, ce qui **serait un changement de contrat**, annoncé et versionné comme les précédents.
 
 **Pourquoi Q4 méritait d'être posée.** Un indicateur renseigné pour un seul territoire
 sur huit, avec cinq ans de décalage, apporte peu au baromètre et peut induire en erreur
@@ -395,7 +414,7 @@ Mesuré par `data_quality_report.json` le 2026-11-30 : **24 cellules sur 40, soi
 | `population` | ✅ réel | 8/8 — année 2024 |
 | `establishment_count` | ✅ réel | 8/8 — année 2024 |
 | `tourism_activity` | ⚠️ partiel | **1/8 — année 2019**, voir avertissement ci-dessous |
-| `night_lights` | ⬜ vide | 0/8 — accès EOG en cours d'obtention |
+| `night_lights` | ⬜ vide | 0/8 — **abandonné pour le MVP** (décision Q5), aucune source accessible |
 
 > ⚠️ **`tourism_activity` demande une précaution d'affichage.** Une seule valeur existe,
 > pour Tanger-Assilah, et elle date de **2019** alors que tout le reste est en 2024.
