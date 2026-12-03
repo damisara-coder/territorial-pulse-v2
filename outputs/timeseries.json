@@ -1,0 +1,95 @@
+{
+  "territories": {
+    "TNG-01": [
+      {
+        "date": "2024-01-01",
+        "pulse_score": 88.7,
+        "employment": 88.8,
+        "business": 88.6,
+        "tourism": null,
+        "night_lights": null,
+        "web": null
+      }
+    ],
+    "TNG-02": [
+      {
+        "date": "2024-01-01",
+        "pulse_score": 47.6,
+        "employment": 14.3,
+        "business": 87.6,
+        "tourism": null,
+        "night_lights": null,
+        "web": null
+      }
+    ],
+    "TNG-03": [
+      {
+        "date": "2024-01-01",
+        "pulse_score": 55.9,
+        "employment": 45.3,
+        "business": 68.5,
+        "tourism": null,
+        "night_lights": null,
+        "web": null
+      }
+    ],
+    "TNG-04": [
+      {
+        "date": "2024-01-01",
+        "pulse_score": 55.0,
+        "employment": 86.1,
+        "business": 17.7,
+        "tourism": null,
+        "night_lights": null,
+        "web": null
+      }
+    ],
+    "TNG-05": [
+      {
+        "date": "2024-01-01",
+        "pulse_score": 58.4,
+        "employment": 59.5,
+        "business": 57.1,
+        "tourism": null,
+        "night_lights": null,
+        "web": null
+      }
+    ],
+    "TNG-06": [
+      {
+        "date": "2024-01-01",
+        "pulse_score": 18.0,
+        "employment": 11.1,
+        "business": 26.4,
+        "tourism": null,
+        "night_lights": null,
+        "web": null
+      }
+    ],
+    "TNG-07": [
+      {
+        "date": "2024-01-01",
+        "pulse_score": 49.4,
+        "employment": 81.8,
+        "business": 10.5,
+        "tourism": null,
+        "night_lights": null,
+        "web": null
+      }
+    ],
+    "TNG-08": [
+      {
+        "date": "2024-01-01",
+        "pulse_score": 39.3,
+        "employment": 38.3,
+        "business": 40.5,
+        "tourism": null,
+        "night_lights": null,
+        "web": null
+      }
+    ]
+  },
+  "regional": {
+    "2024-01-01": 51.5
+  }
+}

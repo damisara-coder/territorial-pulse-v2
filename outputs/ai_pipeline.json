@@ -1,0 +1,98 @@
+[
+  {
+    "stage": "mesurer",
+    "name": "Pondération apprise",
+    "ai_type": "Apprentissage non supervisé (ACP, entropie)",
+    "what": "Les poids de l'indice sont aussi appris à partir des données, puis comparés aux poids d'experts.",
+    "proof": "Classement quasi identique quelle que soit la méthode (ρ de Spearman ≥ 0,93).",
+    "anchor": "methode",
+    "output_key": "validation.weight_sensitivity",
+    "stage_label": "Mesurer",
+    "available": true,
+    "data": "réelles"
+  },
+  {
+    "stage": "mesurer",
+    "name": "Typologie des territoires",
+    "ai_type": "Clustering (K-Means)",
+    "what": "Regroupe automatiquement les provinces aux profils économiques proches.",
+    "proof": "4 groupes, silhouette 0,41.",
+    "anchor": "fiche",
+    "output_key": "typology, territories[].typology_explanation",
+    "stage_label": "Mesurer",
+    "available": true,
+    "data": "réelles"
+  },
+  {
+    "stage": "anticiper",
+    "name": "Nowcast du chômage",
+    "ai_type": "Apprentissage supervisé (régression, compétition de modèles)",
+    "what": "Estime le chômage des mois non encore publiés à partir des signaux récents.",
+    "proof": "Non disponible sur les données réelles actuelles (photographie annuelle (1 période)) : il faut des séries mensuelles. Démontré sur données fictives.",
+    "available": false,
+    "anchor": "nowcast",
+    "output_key": "validation.nowcast_backtest, territories[].nowcast",
+    "stage_label": "Anticiper",
+    "data": "fictives"
+  },
+  {
+    "stage": "anticiper",
+    "name": "Explication des estimations",
+    "ai_type": "IA explicable (contributions = valeurs SHAP pour un modèle linéaire)",
+    "what": "Dit quels signaux font monter ou baisser chaque estimation, en points.",
+    "proof": "Non disponible sur les données réelles actuelles (photographie annuelle (1 période)) : il faut des séries mensuelles. Démontré sur données fictives.",
+    "available": false,
+    "anchor": "nowcast",
+    "output_key": "territories[].nowcast[].contributions, explanation",
+    "stage_label": "Anticiper",
+    "data": "fictives"
+  },
+  {
+    "stage": "anticiper",
+    "name": "Détection des décrochages",
+    "ai_type": "Détection d'anomalies (statistique robuste)",
+    "what": "Repère les baisses persistantes, les chocs et les dégradations simultanées.",
+    "proof": "Non disponible sur les données réelles actuelles (photographie annuelle (1 période)) : il faut des séries mensuelles. Démontré sur données fictives.",
+    "available": false,
+    "anchor": "carte",
+    "output_key": "alerts, validation.alerts_backtest",
+    "stage_label": "Anticiper",
+    "data": "fictives"
+  },
+  {
+    "stage": "agir",
+    "name": "Recommandations",
+    "ai_type": "IA symbolique (système expert à règles)",
+    "what": "Transforme les signaux en pistes d'action, avec la règle et les chiffres qui les justifient.",
+    "proof": "7 règles explicites, 4 recommandations générées, chacune avec ses preuves.",
+    "anchor": "fiche",
+    "output_key": "territories[].recommendations",
+    "stage_label": "Agir",
+    "available": true,
+    "data": "réelles"
+  },
+  {
+    "stage": "agir",
+    "name": "Optimiseur de budget",
+    "ai_type": "Optimisation (IA prescriptive)",
+    "what": "Répartit une enveloppe entre provinces et leviers, avec un réglage efficacité ↔ équité.",
+    "proof": "+101 % d'amélioration face à la meilleure répartition naïve.",
+    "anchor": "optim",
+    "output_key": "budget_optimisation",
+    "stage_label": "Agir",
+    "available": true,
+    "data": "réelles"
+  },
+  {
+    "stage": "agir",
+    "name": "Simulation et crash-test",
+    "ai_type": "Simulation de scénarios",
+    "what": "« Et si ? », levier le plus efficace et chocs géopolitiques, recalculés sur l'indice exact.",
+    "proof": "7 scénarios géopolitiques ; simulateur inverse pour chaque province.",
+    "anchor": "crash",
+    "output_key": "stress_test, territories[].lever_to_gain_5pts",
+    "stage_label": "Agir",
+    "available": true,
+    "data": "réelles"
+  }
+]

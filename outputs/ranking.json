@@ -1,0 +1,82 @@
+[
+  {
+    "rank": 1,
+    "territory_id": "TNG-01",
+    "territory_name": "Tanger-Assilah",
+    "pulse_score": 88.7,
+    "rank_interval": [
+      1,
+      1
+    ]
+  },
+  {
+    "rank": 2,
+    "territory_id": "TNG-05",
+    "territory_name": "Larache",
+    "pulse_score": 58.4,
+    "rank_interval": [
+      2,
+      4
+    ]
+  },
+  {
+    "rank": 3,
+    "territory_id": "TNG-03",
+    "territory_name": "Tétouan",
+    "pulse_score": 55.9,
+    "rank_interval": [
+      2,
+      5
+    ]
+  },
+  {
+    "rank": 4,
+    "territory_id": "TNG-04",
+    "territory_name": "Fahs-Anjra",
+    "pulse_score": 55.0,
+    "rank_interval": [
+      2,
+      5
+    ]
+  },
+  {
+    "rank": 5,
+    "territory_id": "TNG-07",
+    "territory_name": "Chefchaouen",
+    "pulse_score": 49.4,
+    "rank_interval": [
+      3,
+      7
+    ]
+  },
+  {
+    "rank": 6,
+    "territory_id": "TNG-02",
+    "territory_name": "M'diq-Fnideq",
+    "pulse_score": 47.6,
+    "rank_interval": [
+      2,
+      7
+    ]
+  },
+  {
+    "rank": 7,
+    "territory_id": "TNG-08",
+    "territory_name": "Al Hoceïma",
+    "pulse_score": 39.3,
+    "rank_interval": [
+      6,
+      7
+    ]
+  },
+  {
+    "rank": 8,
+    "territory_id": "TNG-06",
+    "territory_name": "Ouezzane",
+    "pulse_score": 18.0,
+    "rank_interval": [
+      8,
+      8
+    ]
+  }
+]

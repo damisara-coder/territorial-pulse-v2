@@ -1,0 +1,657 @@
+territory_id,territory_name,region,date,population,unemployment_rate,job_offers,business_creations,tourist_nights,night_lights,search_interest,is_synthetic
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2019-01-01,1270000,10.92,2132,139.0,90525.0,23.072,57.6,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2019-02-01,1271054,10.96,2159,145.0,85650.0,23.848,59.3,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2019-03-01,1272108,10.95,2142,128.0,106697.0,22.883,61.1,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2019-04-01,1273163,10.77,2136,130.0,147166.0,24.262,59.5,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2019-05-01,1274219,11.2,2216,145.0,160934.0,24.598,62.5,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2019-06-01,1275276,10.85,2048,150.0,211174.0,24.167,65.5,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2019-07-01,1276334,10.69,1977,137.0,266378.0,24.282,64.6,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2019-08-01,1277393,11.23,2080,129.0,323266.0,24.289,67.7,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2019-09-01,1278453,11.42,2057,113.0,255048.0,24.775,66.0,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2019-10-01,1279513,11.25,2178,136.0,217477.0,24.175,66.4,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2019-11-01,1280575,11.12,1995,145.0,168358.0,23.335,60.4,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2019-12-01,1281637,10.98,2185,127.0,128367.0,23.29,61.8,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2020-01-01,1282700,11.14,2276,165.0,101341.0,23.93,60.7,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2020-02-01,1283764,10.63,2210,156.0,94720.0,24.502,58.1,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2020-03-01,1284829,10.46,1555,123.0,10736.0,21.433,48.1,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2020-04-01,1285895,10.49,1515,111.0,14368.0,21.571,54.2,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2020-05-01,1286961,12.93,1423,107.0,18546.0,21.804,53.0,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2020-06-01,1288029,13.08,1564,112.0,26150.0,22.679,54.0,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2020-07-01,1289098,13.19,1458,125.0,33905.0,22.355,57.0,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2020-08-01,1290167,13.17,1574,135.0,46011.0,22.569,61.6,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2020-09-01,1291237,13.45,1636,132.0,49435.0,23.301,54.7,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2020-10-01,1292308,12.85,1574,120.0,42375.0,22.847,55.3,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2020-11-01,1293380,12.86,1651,104.0,35188.0,23.026,54.5,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2020-12-01,1294453,12.56,1776,147.0,30537.0,22.564,59.2,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2021-01-01,1295527,12.63,1835,117.0,27361.0,21.779,55.7,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2021-02-01,1296602,12.06,1800,118.0,26919.0,21.675,56.4,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2021-03-01,1297677,12.05,1810,152.0,34855.0,23.221,53.5,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2021-04-01,1298754,12.15,1969,129.0,49197.0,23.848,56.3,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2021-05-01,1299831,11.74,1976,147.0,86849.0,23.552,62.4,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2021-06-01,1300909,11.69,2101,143.0,130106.0,24.052,64.5,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2021-07-01,1301989,11.43,2076,166.0,172428.0,25.473,67.8,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2021-08-01,1303069,11.11,2299,173.0,211130.0,24.935,69.2,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2021-09-01,1304150,10.8,2273,164.0,207172.0,24.815,69.1,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2021-10-01,1305231,10.41,2324,156.0,209351.0,25.252,67.2,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2021-11-01,1306314,10.45,2299,146.0,160764.0,24.307,66.2,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2021-12-01,1307398,10.59,2369,170.0,140476.0,24.494,65.6,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2022-01-01,1308482,10.61,2402,147.0,102603.0,24.42,60.3,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2022-02-01,1309568,10.48,2561,174.0,109446.0,24.46,58.1,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2022-03-01,1310654,10.01,2415,171.0,111290.0,24.837,64.3,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2022-04-01,1311741,10.01,2208,158.0,123294.0,24.297,65.5,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2022-05-01,1312829,10.38,2356,183.0,179308.0,25.198,64.0,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2022-06-01,1313918,10.53,2533,135.0,260520.0,24.442,65.1,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2022-07-01,1315008,10.44,2594,173.0,325093.0,25.827,70.8,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2022-08-01,1316099,10.19,2494,173.0,334466.0,25.296,72.2,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2022-09-01,1317191,10.04,2452,173.0,315408.0,25.08,73.7,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2022-10-01,1318284,10.37,2391,135.0,252006.0,25.005,69.8,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2022-11-01,1319377,9.99,2550,170.0,192683.0,24.954,66.2,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2022-12-01,1320472,10.03,2514,176.0,159020.0,25.414,,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2023-01-01,1321567,9.95,2638,165.0,100035.0,24.023,64.2,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2023-02-01,1322663,9.83,2647,178.0,107836.0,24.695,63.4,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2023-03-01,1323761,9.72,2724,186.0,118659.0,24.474,62.3,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2023-04-01,1324859,9.87,2632,186.0,149155.0,24.835,69.9,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2023-05-01,1325958,9.82,2682,176.0,196199.0,25.996,71.8,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2023-06-01,1327058,9.66,2442,156.0,229011.0,25.684,70.9,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2023-07-01,1328158,9.63,2483,152.0,322327.0,26.364,68.2,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2023-08-01,1329260,10.18,2414,158.0,377467.0,25.645,72.1,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2023-09-01,1330363,10.26,2428,155.0,283695.0,25.198,70.9,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2023-10-01,1331467,10.44,2470,148.0,264830.0,25.209,69.2,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2023-11-01,1332571,10.61,2676,176.0,195435.0,25.556,70.5,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2023-12-01,1333676,10.27,2555,190.0,142151.0,24.897,66.4,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2024-01-01,1334783,9.67,2691,157.0,112032.0,24.295,66.2,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2024-02-01,1335890,9.75,2513,141.0,101322.0,24.329,63.9,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2024-03-01,1336998,9.78,2538,172.0,121579.0,24.521,63.9,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2024-04-01,1338107,10.05,2614,166.0,148130.0,26.109,61.7,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2024-05-01,1339217,10.07,2688,183.0,220840.0,26.394,68.2,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2024-06-01,1340328,9.92,2786,168.0,296087.0,25.562,69.6,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2024-07-01,1341440,9.78,2793,168.0,360781.0,26.306,70.2,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2024-08-01,1342553,9.76,2720,198.0,413006.0,25.625,76.0,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2024-09-01,1343667,9.51,2727,184.0,345586.0,25.827,75.1,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2024-10-01,1344781,9.62,2875,185.0,293645.0,26.262,73.7,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2024-11-01,1345897,9.64,2754,166.0,200825.0,26.242,69.2,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2024-12-01,1347013,9.35,2602,156.0,145244.0,24.547,68.2,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2025-01-01,1348131,9.57,2564,160.0,108501.0,24.134,63.4,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2025-02-01,1349249,9.91,2449,180.0,109685.0,23.263,63.0,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2025-03-01,1350368,10.3,2547,171.0,109005.0,24.607,62.1,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2025-04-01,1351488,10.16,2684,187.0,155638.0,24.567,67.0,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2025-05-01,1352609,9.99,2774,182.0,204882.0,25.446,69.2,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2025-06-01,1353732,9.69,2828,178.0,295656.0,25.542,68.1,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2025-07-01,1354854,9.4,2735,160.0,363035.0,26.314,72.3,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2025-08-01,1355978,,2796,172.0,430063.0,25.737,73.4,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2025-09-01,1357103,,2875,,,25.677,76.3,True
+TTA-01,Tanger-Assilah,Tanger-Tétouan-Al Hoceïma,2025-10-01,1358229,,2913,,,,73.5,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2019-01-01,80000,12.1,125,12.0,3017.0,8.694,58.1,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2019-02-01,80066,11.84,131,9.0,2819.0,9.263,51.8,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2019-03-01,80133,11.95,131,8.0,2915.0,8.609,58.7,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2019-04-01,80199,11.91,104,6.0,3489.0,9.052,57.9,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2019-05-01,80266,11.89,96,4.0,4967.0,9.581,57.4,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2019-06-01,80332,11.92,121,10.0,6099.0,9.637,59.8,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2019-07-01,80399,11.8,118,7.0,7919.0,9.456,60.6,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2019-08-01,80466,12.22,100,8.0,8989.0,9.545,64.6,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2019-09-01,80532,12.08,111,6.0,7370.0,9.839,63.1,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2019-10-01,80599,11.93,98,16.0,6716.0,9.498,57.9,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2019-11-01,80666,12.08,126,6.0,5078.0,9.961,59.3,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2019-12-01,80733,12.03,120,6.0,3227.0,9.234,54.9,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2020-01-01,80800,11.83,122,6.0,2969.0,9.263,58.3,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2020-02-01,80867,12.19,116,11.0,2846.0,9.6,53.9,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2020-03-01,80934,12.07,81,7.0,366.0,8.601,52.8,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2020-04-01,81001,11.76,79,8.0,446.0,8.571,51.7,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2020-05-01,81068,13.7,81,8.0,591.0,8.824,51.1,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2020-06-01,81136,13.27,98,7.0,782.0,8.871,53.1,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2020-07-01,81203,13.34,91,9.0,1130.0,8.694,53.9,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2020-08-01,81270,13.6,88,10.0,1294.0,9.041,54.6,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2020-09-01,81338,13.87,85,7.0,1493.0,9.019,57.8,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2020-10-01,81405,13.7,106,8.0,1279.0,9.399,55.4,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2020-11-01,81473,13.25,113,6.0,1168.0,9.217,52.7,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2020-12-01,81540,12.58,107,10.0,970.0,9.012,54.2,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2021-01-01,81608,12.39,109,6.0,956.0,8.856,49.0,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2021-02-01,81676,12.52,81,13.0,787.0,8.916,50.9,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2021-03-01,81743,12.77,107,7.0,1158.0,9.115,52.1,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2021-04-01,81811,12.7,107,13.0,1498.0,8.965,54.1,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2021-05-01,81879,12.53,121,7.0,2282.0,9.107,61.9,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2021-06-01,81947,12.38,111,8.0,3480.0,9.759,61.1,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2021-07-01,82015,12.51,116,10.0,4924.0,9.594,63.1,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2021-08-01,82083,12.05,119,6.0,5733.0,9.462,59.8,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2021-09-01,82151,11.98,101,11.0,6735.0,9.907,62.7,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2021-10-01,82219,12.09,114,8.0,5399.0,9.84,63.3,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2021-11-01,82288,11.57,134,10.0,5053.0,9.417,59.8,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2021-12-01,82356,11.72,150,7.0,3850.0,9.705,62.5,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2022-01-01,82424,11.44,128,9.0,3084.0,9.594,55.9,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2022-02-01,82492,11.19,105,13.0,2673.0,9.481,57.1,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2022-03-01,82561,11.64,140,18.0,3394.0,9.753,58.8,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2022-04-01,82629,11.38,138,13.0,4297.0,9.351,60.7,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2022-05-01,82698,11.29,107,7.0,4972.0,9.654,59.4,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2022-06-01,82767,11.28,117,10.0,6442.0,9.583,61.3,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2022-07-01,82835,11.55,111,8.0,7933.0,9.775,64.0,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2022-08-01,82904,11.92,123,12.0,9357.0,10.175,64.3,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2022-09-01,82973,11.51,107,5.0,8100.0,10.311,66.7,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2022-10-01,83041,11.35,132,13.0,7194.0,10.441,66.3,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2022-11-01,83110,11.38,117,7.0,5201.0,9.921,61.2,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2022-12-01,83179,11.02,155,12.0,4297.0,9.617,59.7,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2023-01-01,83248,11.46,126,8.0,4055.0,9.801,62.5,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2023-02-01,83317,11.38,142,13.0,2925.0,9.724,58.8,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2023-03-01,83386,10.95,152,10.0,3570.0,9.631,59.1,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2023-04-01,83456,11.25,148,8.0,4083.0,9.701,61.1,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2023-05-01,83525,11.15,131,12.0,5310.0,9.947,65.9,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2023-06-01,83594,11.34,162,18.0,7509.0,9.953,62.1,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2023-07-01,83664,11.04,158,11.0,9815.0,10.131,69.6,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2023-08-01,83733,11.15,156,11.0,11381.0,10.427,66.5,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2023-09-01,83802,10.64,147,8.0,9882.0,10.515,69.4,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2023-10-01,83872,10.35,164,12.0,7928.0,10.444,72.2,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2023-11-01,83941,10.46,150,4.0,5688.0,10.289,67.4,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2023-12-01,84011,10.14,145,11.0,5028.0,10.335,65.9,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2024-01-01,84081,10.53,163,14.0,3697.0,9.919,62.2,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2024-02-01,84151,10.0,154,11.0,3301.0,10.066,62.5,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2024-03-01,84220,10.27,162,10.0,3709.0,10.029,62.4,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2024-04-01,84290,10.28,199,16.0,5348.0,10.101,65.4,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2024-05-01,84360,10.32,166,7.0,6883.0,10.784,68.1,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2024-06-01,84430,9.69,165,12.0,8312.0,10.347,69.5,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2024-07-01,84500,9.81,171,11.0,11789.0,10.272,69.5,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2024-08-01,84570,10.28,153,10.0,12617.0,10.34,69.1,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2024-09-01,84640,10.23,151,7.0,10619.0,10.225,66.7,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2024-10-01,84711,10.28,147,9.0,9051.0,10.425,69.6,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2024-11-01,84781,10.49,155,12.0,6760.0,10.18,67.7,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2024-12-01,84851,10.08,163,13.0,4995.0,10.027,65.1,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2025-01-01,84922,10.26,150,10.0,3868.0,10.094,65.0,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2025-02-01,84992,10.36,184,8.0,3597.0,10.022,62.9,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2025-03-01,85063,10.38,169,8.0,3919.0,10.087,64.4,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2025-04-01,85133,10.25,178,9.0,4112.0,10.003,63.7,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2025-05-01,85204,10.26,180,18.0,6436.0,10.313,66.0,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2025-06-01,85274,10.69,160,11.0,7462.0,9.833,66.3,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2025-07-01,85345,10.52,163,14.0,9282.0,10.192,72.4,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2025-08-01,85416,,151,11.0,11696.0,9.938,68.2,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2025-09-01,85487,,167,,,10.417,67.9,True
+TTA-02,Fahs-Anjra,Tanger-Tétouan-Al Hoceïma,2025-10-01,85558,,171,,,,68.4,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2019-01-01,600000,13.12,819,58.0,19410.0,11.625,54.6,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2019-02-01,600498,13.09,761,62.0,19471.0,10.608,47.8,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2019-03-01,600996,12.99,777,46.0,17581.0,10.705,53.4,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2019-04-01,601494,12.88,806,45.0,24464.0,11.017,55.4,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2019-05-01,601993,13.18,784,54.0,34404.0,11.117,57.4,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2019-06-01,602493,12.97,746,55.0,37204.0,11.111,59.9,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2019-07-01,602993,12.97,771,62.0,60040.0,11.588,61.2,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2019-08-01,603493,13.26,833,55.0,58033.0,11.484,60.1,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2019-09-01,603993,12.86,805,45.0,55633.0,11.622,60.2,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2019-10-01,604494,12.83,869,76.0,47657.0,11.661,60.9,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2019-11-01,604996,13.07,855,59.0,37510.0,11.62,59.3,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2019-12-01,605498,12.71,823,59.0,26491.0,11.402,57.0,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2020-01-01,606000,12.66,870,39.0,18670.0,11.446,58.4,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2020-02-01,606503,12.56,862,64.0,18620.0,11.123,53.2,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2020-03-01,607006,12.15,515,47.0,2180.0,10.233,43.9,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2020-04-01,607509,12.67,486,52.0,2571.0,9.865,46.7,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2020-05-01,608013,15.53,546,43.0,3685.0,9.656,43.2,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2020-06-01,608518,15.51,568,39.0,5121.0,10.002,49.3,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2020-07-01,609022,15.51,499,38.0,7095.0,10.014,49.6,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2020-08-01,609528,15.62,548,45.0,8025.0,10.39,50.4,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2020-09-01,610033,15.39,584,46.0,7683.0,10.423,49.7,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2020-10-01,610539,15.41,579,42.0,7601.0,10.313,50.3,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2020-11-01,611046,15.42,569,34.0,6439.0,10.62,51.9,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2020-12-01,611553,14.97,554,55.0,4771.0,10.133,43.4,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2021-01-01,612060,15.11,578,48.0,5048.0,10.269,44.0,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2021-02-01,612568,15.29,570,45.0,4970.0,9.749,41.9,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2021-03-01,613076,14.86,557,56.0,6093.0,9.973,50.3,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2021-04-01,613584,15.19,640,54.0,7161.0,10.393,48.3,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2021-05-01,614093,14.8,710,55.0,13063.0,10.867,53.5,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2021-06-01,614603,14.51,717,49.0,23820.0,10.625,55.1,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2021-07-01,615113,13.95,757,61.0,29972.0,11.288,56.9,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2021-08-01,615623,13.79,764,60.0,33276.0,11.412,59.1,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2021-09-01,616134,13.48,763,65.0,42560.0,11.422,64.8,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2021-10-01,616645,13.42,863,59.0,37013.0,11.334,62.6,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2021-11-01,617156,13.22,783,58.0,32466.0,11.238,56.2,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2021-12-01,617668,12.96,857,51.0,26900.0,11.349,58.8,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2022-01-01,618181,12.91,876,70.0,20892.0,11.145,53.2,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2022-02-01,618693,12.46,866,59.0,19452.0,11.262,51.2,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2022-03-01,619207,12.63,883,63.0,22222.0,11.522,58.1,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2022-04-01,619720,12.65,921,76.0,30865.0,11.379,60.3,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2022-05-01,620234,12.43,940,68.0,40673.0,11.694,63.4,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2022-06-01,620749,12.37,865,67.0,44573.0,11.895,61.0,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2022-07-01,621264,12.27,839,59.0,59058.0,11.864,61.5,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2022-08-01,621779,12.29,827,62.0,64884.0,11.572,,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2022-09-01,622295,12.78,817,61.0,62468.0,11.943,62.9,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2022-10-01,622811,13.03,910,69.0,46486.0,11.932,60.4,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2022-11-01,623328,12.67,908,54.0,37961.0,11.834,56.0,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2022-12-01,623845,12.8,806,56.0,26608.0,11.635,56.4,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2023-01-01,624362,12.46,957,57.0,24486.0,11.033,57.9,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2023-02-01,624880,12.81,885,55.0,17735.0,11.048,51.7,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2023-03-01,625399,12.43,897,81.0,20582.0,11.264,57.3,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2023-04-01,625917,12.76,1017,79.0,28609.0,11.685,60.6,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2023-05-01,626437,12.49,947,76.0,37496.0,11.67,63.0,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2023-06-01,626956,11.95,966,65.0,49175.0,11.634,65.1,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2023-07-01,627476,12.0,923,70.0,52563.0,11.999,62.4,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2023-08-01,627997,12.14,820,59.0,60823.0,11.594,59.2,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2023-09-01,628518,12.24,829,67.0,58361.0,11.716,60.6,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2023-10-01,629039,12.68,800,72.0,43473.0,11.311,61.4,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2023-11-01,629561,13.1,816,51.0,36223.0,10.986,55.8,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2023-12-01,630083,12.97,857,89.0,26207.0,11.409,55.8,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2024-01-01,630606,13.01,893,58.0,23033.0,11.311,52.5,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2024-02-01,631129,12.44,967,75.0,20260.0,11.408,59.4,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2024-03-01,631653,12.32,955,65.0,22398.0,11.78,57.8,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2024-04-01,632177,12.46,934,61.0,26875.0,11.449,59.0,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2024-05-01,632701,12.39,947,57.0,40191.0,11.795,62.3,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2024-06-01,633226,12.48,947,73.0,49717.0,11.577,63.3,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2024-07-01,633751,12.22,1021,64.0,64493.0,11.703,63.5,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2024-08-01,634277,12.37,957,67.0,68312.0,12.391,63.8,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2024-09-01,634803,12.09,918,60.0,59692.0,11.687,62.4,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2024-10-01,635330,12.16,861,55.0,47641.0,11.376,,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2024-11-01,635857,12.41,833,66.0,37363.0,11.263,58.3,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2024-12-01,636384,12.75,943,53.0,24384.0,11.159,54.9,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2025-01-01,636912,13.05,861,60.0,20984.0,10.946,56.0,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2025-02-01,637440,12.77,857,55.0,19822.0,10.949,51.8,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2025-03-01,637969,12.77,889,63.0,21879.0,11.418,58.0,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2025-04-01,638498,12.77,877,57.0,26016.0,11.152,55.7,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2025-05-01,639028,12.64,840,70.0,28589.0,10.991,58.4,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2025-06-01,639558,12.45,854,72.0,45948.0,11.693,61.6,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2025-07-01,640089,13.11,908,74.0,50908.0,11.875,62.9,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2025-08-01,640620,,925,69.0,71125.0,11.769,63.7,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2025-09-01,641151,,813,,,11.399,62.2,True
+TTA-03,Tétouan,Tanger-Tétouan-Al Hoceïma,2025-10-01,641683,,935,,,,61.2,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2019-01-01,240000,13.87,298,34.0,26068.0,10.092,54.2,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2019-02-01,240199,13.58,313,23.0,24636.0,9.786,53.4,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2019-03-01,240398,13.72,295,25.0,25498.0,9.372,50.5,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2019-04-01,240598,13.8,291,33.0,33053.0,9.717,56.6,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2019-05-01,240797,13.76,349,20.0,43421.0,10.047,54.5,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2019-06-01,240997,13.62,336,31.0,54258.0,10.422,57.2,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2019-07-01,241197,13.42,309,15.0,69796.0,10.409,61.7,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2019-08-01,241397,13.74,312,25.0,85881.0,10.607,62.0,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2019-09-01,241597,13.92,287,29.0,74288.0,11.002,60.6,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2019-10-01,241798,13.58,297,31.0,57439.0,10.228,60.9,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2019-11-01,241998,13.62,329,28.0,42606.0,10.263,57.3,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2019-12-01,242199,13.55,328,20.0,33343.0,10.216,55.7,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2020-01-01,242400,13.76,326,16.0,25015.0,9.802,54.7,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2020-02-01,242601,13.66,301,17.0,24065.0,9.886,51.2,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2020-03-01,242802,13.92,177,6.0,2288.0,8.011,36.9,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2020-04-01,243004,13.85,176,11.0,2977.0,8.656,38.2,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2020-05-01,243205,17.88,173,18.0,3949.0,8.309,36.4,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2020-06-01,243407,17.77,143,12.0,5041.0,8.828,38.9,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2020-07-01,243609,18.03,163,13.0,6496.0,8.687,46.7,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2020-08-01,243811,18.16,162,16.0,8638.0,9.174,,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2020-09-01,244013,17.85,153,19.0,8856.0,8.83,42.4,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2020-10-01,244216,17.15,175,12.0,8133.0,8.88,41.9,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2020-11-01,244418,17.58,176,16.0,6346.0,8.635,42.6,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2020-12-01,244621,17.16,191,14.0,5595.0,8.707,44.8,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2021-01-01,244824,17.13,189,18.0,5174.0,8.754,41.0,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2021-02-01,245027,16.93,208,13.0,5425.0,8.626,44.4,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2021-03-01,245230,16.59,227,16.0,6873.0,8.863,43.9,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2021-04-01,245434,16.61,224,16.0,10930.0,9.014,47.0,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2021-05-01,245637,16.28,235,22.0,15850.0,9.783,46.2,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2021-06-01,245841,15.82,232,23.0,27101.0,9.468,52.8,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2021-07-01,246045,15.83,270,21.0,35546.0,10.147,54.0,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2021-08-01,246249,15.67,265,28.0,44551.0,10.047,58.8,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2021-09-01,246453,15.0,251,26.0,49373.0,10.289,56.6,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2021-10-01,246658,14.83,295,26.0,43317.0,9.786,56.4,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2021-11-01,246863,14.23,301,19.0,37954.0,9.972,56.3,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2021-12-01,247067,14.42,308,28.0,36570.0,10.138,54.9,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2022-01-01,247272,14.11,315,20.0,23653.0,10.188,53.5,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2022-02-01,247477,13.84,324,22.0,24366.0,9.896,51.8,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2022-03-01,247683,13.96,332,22.0,25422.0,10.172,51.6,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2022-04-01,247888,13.76,338,23.0,30502.0,10.336,59.4,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2022-05-01,248094,13.97,327,26.0,49885.0,10.859,61.6,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2022-06-01,248300,13.41,296,25.0,63427.0,10.388,57.7,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2022-07-01,248506,13.37,360,29.0,75552.0,11.294,63.9,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2022-08-01,248712,13.71,328,28.0,81024.0,10.52,60.3,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2022-09-01,248918,12.92,337,24.0,69046.0,10.489,59.4,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2022-10-01,249124,13.61,358,26.0,57927.0,10.33,62.8,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2022-11-01,249331,13.66,326,29.0,46525.0,10.745,53.9,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2022-12-01,249538,13.51,331,28.0,31846.0,10.304,57.4,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2023-01-01,249745,13.91,317,30.0,24288.0,9.923,53.3,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2023-02-01,249952,13.49,289,25.0,24634.0,10.243,53.2,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2023-03-01,250159,13.8,368,26.0,25483.0,10.165,54.9,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2023-04-01,250367,13.52,349,26.0,32903.0,10.643,57.6,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2023-05-01,250575,13.64,302,30.0,46990.0,10.024,56.3,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2023-06-01,250783,13.25,304,28.0,55478.0,10.381,60.9,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2023-07-01,250991,13.43,332,19.0,72335.0,10.545,62.0,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2023-08-01,251199,13.55,340,29.0,83800.0,10.281,59.8,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2023-09-01,251407,13.55,364,31.0,81817.0,10.904,61.7,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2023-10-01,251616,13.52,353,22.0,63904.0,10.372,62.2,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2023-11-01,251824,13.41,339,22.0,40421.0,10.296,59.6,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2023-12-01,252033,13.49,302,23.0,32509.0,10.435,55.4,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2024-01-01,252242,13.89,296,18.0,23265.0,9.744,49.8,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2024-02-01,252452,13.92,316,28.0,26162.0,9.806,53.7,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2024-03-01,252661,14.19,361,26.0,24594.0,10.053,55.8,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2024-04-01,252871,13.97,332,21.0,34989.0,10.299,56.7,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2024-05-01,253080,13.73,366,26.0,43863.0,10.266,60.0,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2024-06-01,253290,13.61,329,21.0,71571.0,10.496,61.9,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2024-07-01,253500,13.08,360,25.0,80335.0,10.917,62.0,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2024-08-01,253711,13.02,338,25.0,75167.0,10.659,,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2024-09-01,253921,13.52,345,25.0,75005.0,10.255,58.3,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2024-10-01,254132,13.61,317,30.0,63618.0,10.242,60.7,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2024-11-01,254343,13.27,330,34.0,47439.0,10.626,58.1,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2024-12-01,254554,13.7,325,24.0,32103.0,10.173,56.3,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2025-01-01,254765,13.72,320,24.0,25048.0,9.731,50.1,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2025-02-01,254976,13.71,316,23.0,23062.0,9.682,52.4,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2025-03-01,255188,13.9,312,21.0,25103.0,9.875,56.8,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2025-04-01,255399,14.2,319,17.0,28132.0,10.071,53.8,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2025-05-01,255611,13.98,345,25.0,44086.0,10.147,58.6,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2025-06-01,255823,14.27,342,23.0,59633.0,10.228,59.8,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2025-07-01,256035,13.37,316,20.0,75043.0,10.428,63.5,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2025-08-01,256248,,308,29.0,85656.0,10.475,58.6,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2025-09-01,256460,,343,,,10.742,61.9,True
+TTA-04,M'diq-Fnideq,Tanger-Tétouan-Al Hoceïma,2025-10-01,256673,,374,,,,58.2,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2019-01-01,500000,14.06,542,36.0,9224.0,6.695,48.9,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2019-02-01,500415,14.06,542,37.0,7798.0,6.758,52.5,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2019-03-01,500830,14.07,606,33.0,8642.0,6.662,49.5,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2019-04-01,501245,13.88,597,50.0,10865.0,6.8,51.7,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2019-05-01,501661,13.92,606,39.0,15293.0,7.049,58.2,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2019-06-01,502077,14.0,579,45.0,20615.0,6.983,56.3,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2019-07-01,502494,13.3,577,49.0,23033.0,7.225,57.1,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2019-08-01,502911,13.57,632,46.0,29092.0,7.096,,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2019-09-01,503328,13.64,626,47.0,26151.0,7.158,58.9,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2019-10-01,503745,13.25,591,48.0,22159.0,7.172,57.0,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2019-11-01,504163,13.48,553,36.0,13776.0,6.863,56.9,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2019-12-01,504581,13.87,599,41.0,9396.0,6.923,53.0,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2020-01-01,505000,14.25,574,47.0,8882.0,6.814,46.8,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2020-02-01,505419,13.79,638,49.0,10431.0,7.099,53.5,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2020-03-01,505838,13.54,404,55.0,1053.0,6.217,,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2020-04-01,506258,13.25,426,40.0,1236.0,6.3,44.2,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2020-05-01,506678,15.97,420,24.0,1781.0,6.422,46.1,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2020-06-01,507098,15.9,411,33.0,2247.0,6.519,47.8,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2020-07-01,507519,16.29,396,35.0,2819.0,6.334,47.8,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2020-08-01,507940,16.06,483,41.0,3870.0,6.383,51.6,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2020-09-01,508361,16.33,456,36.0,4201.0,6.654,49.7,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2020-10-01,508783,15.76,477,41.0,3323.0,6.603,47.5,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2020-11-01,509205,15.31,463,45.0,2934.0,6.637,54.3,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2020-12-01,509627,15.37,437,31.0,2524.0,6.242,44.3,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2021-01-01,510050,15.47,431,34.0,2181.0,6.176,44.4,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2021-02-01,510473,15.35,451,31.0,2357.0,6.339,41.0,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2021-03-01,510897,15.37,484,44.0,2474.0,6.234,43.8,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2021-04-01,511320,15.37,479,54.0,4129.0,6.213,45.1,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2021-05-01,511745,15.49,517,37.0,5905.0,6.735,50.0,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2021-06-01,512169,14.99,528,44.0,10339.0,6.521,54.7,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2021-07-01,512594,14.68,511,40.0,12067.0,6.784,56.0,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2021-08-01,513019,14.64,535,48.0,15163.0,7.154,57.0,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2021-09-01,513445,14.42,580,37.0,17526.0,7.264,52.6,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2021-10-01,513871,14.35,565,41.0,16713.0,6.756,58.3,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2021-11-01,514297,14.29,563,39.0,12564.0,6.766,50.1,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2021-12-01,514724,14.22,558,48.0,11210.0,6.853,55.4,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2022-01-01,515150,14.25,564,55.0,8677.0,7.01,52.8,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2022-02-01,515578,13.9,673,59.0,8071.0,6.807,53.2,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2022-03-01,516006,13.83,611,36.0,8857.0,6.799,50.4,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2022-04-01,516434,13.37,611,34.0,10074.0,7.061,52.6,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2022-05-01,516862,13.59,645,54.0,14128.0,6.981,54.5,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2022-06-01,517291,13.91,621,46.0,21281.0,7.262,57.7,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2022-07-01,517720,13.55,648,48.0,24427.0,7.046,58.9,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2022-08-01,518149,13.52,700,48.0,29544.0,7.31,56.4,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2022-09-01,518579,13.35,645,48.0,23573.0,6.971,61.0,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2022-10-01,519009,13.2,661,60.0,20518.0,6.948,56.7,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2022-11-01,519440,13.7,600,47.0,14329.0,7.085,53.6,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2022-12-01,519871,13.75,606,40.0,11343.0,6.764,50.2,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2023-01-01,520302,13.83,632,59.0,8916.0,6.738,51.7,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2023-02-01,520734,14.1,683,58.0,9595.0,6.845,51.2,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2023-03-01,521166,13.8,692,59.0,9636.0,7.032,50.2,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2023-04-01,521598,13.26,736,53.0,12443.0,7.158,56.6,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2023-05-01,522031,13.01,698,44.0,15723.0,7.358,58.8,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2023-06-01,522464,13.09,814,41.0,24821.0,7.197,62.5,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2023-07-01,522897,12.99,805,64.0,31072.0,7.534,61.9,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2023-08-01,523331,12.4,763,55.0,32030.0,7.666,64.4,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2023-09-01,523765,12.29,768,45.0,28635.0,7.591,60.7,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2023-10-01,524199,12.48,736,54.0,21750.0,7.491,59.0,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2023-11-01,524634,12.45,808,56.0,16366.0,7.51,59.4,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2023-12-01,525069,12.72,772,47.0,12919.0,7.286,60.2,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2024-01-01,525505,12.15,821,61.0,12090.0,7.283,57.7,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2024-02-01,525941,12.41,811,68.0,9672.0,7.275,56.7,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2024-03-01,526377,12.34,829,76.0,11082.0,7.601,63.1,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2024-04-01,526814,12.01,838,58.0,16494.0,7.377,61.1,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2024-05-01,527251,11.8,861,53.0,19498.0,7.618,63.4,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2024-06-01,527688,11.81,906,65.0,28003.0,7.781,64.1,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2024-07-01,528126,11.72,856,58.0,35561.0,8.087,65.1,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2024-08-01,528564,11.94,854,49.0,38221.0,7.802,62.2,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2024-09-01,529003,11.67,866,53.0,30119.0,7.908,67.3,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2024-10-01,529441,11.76,892,60.0,27650.0,7.993,66.3,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2024-11-01,529881,11.79,833,60.0,17769.0,7.544,61.5,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2024-12-01,530320,11.53,849,62.0,16645.0,7.391,59.3,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2025-01-01,530760,11.79,832,68.0,10424.0,7.28,59.5,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2025-02-01,531200,12.13,847,58.0,10036.0,7.282,54.6,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2025-03-01,531641,12.43,827,50.0,10641.0,7.428,56.5,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2025-04-01,532082,11.99,868,53.0,13036.0,7.439,57.1,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2025-05-01,532523,11.97,770,62.0,20684.0,7.533,64.7,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2025-06-01,532965,12.21,717,47.0,28156.0,7.323,63.5,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2025-07-01,533407,12.07,735,56.0,29974.0,7.464,59.2,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2025-08-01,533850,,767,51.0,30058.0,7.914,60.5,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2025-09-01,534293,,715,,,7.437,61.6,True
+TTA-05,Larache,Tanger-Tétouan-Al Hoceïma,2025-10-01,534736,,723,,,,60.4,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2019-01-01,400000,14.55,458,21.0,14109.0,5.577,50.8,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2019-02-01,400332,14.49,421,39.0,11396.0,5.58,50.6,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2019-03-01,400664,14.63,487,40.0,12683.0,5.915,50.2,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2019-04-01,400996,14.72,494,31.0,17116.0,5.916,51.1,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2019-05-01,401329,14.39,474,30.0,21265.0,5.698,53.9,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2019-06-01,401662,14.33,429,29.0,27126.0,6.193,56.5,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2019-07-01,401995,14.23,451,36.0,33135.0,6.167,57.9,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2019-08-01,402328,14.42,500,37.0,35552.0,6.037,59.7,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2019-09-01,402662,14.6,451,45.0,33753.0,6.214,60.1,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2019-10-01,402996,14.35,470,44.0,27270.0,5.984,54.7,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2019-11-01,403331,14.55,422,37.0,20763.0,5.79,51.6,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2019-12-01,403665,14.28,453,35.0,15059.0,5.941,49.9,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2020-01-01,404000,14.98,460,38.0,10751.0,6.045,55.4,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2020-02-01,404335,14.43,522,23.0,11688.0,6.067,52.4,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2020-03-01,404671,14.25,247,26.0,1187.0,5.001,37.8,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2020-04-01,405006,14.15,264,31.0,1418.0,5.018,34.8,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2020-05-01,405342,17.9,257,30.0,2107.0,5.081,38.6,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2020-06-01,405678,18.02,253,20.0,2571.0,4.99,42.3,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2020-07-01,406015,18.37,284,22.0,4042.0,5.305,43.4,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2020-08-01,406352,18.16,272,20.0,4683.0,5.213,47.1,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2020-09-01,406689,17.87,281,26.0,4791.0,5.309,49.2,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2020-10-01,407026,17.71,282,30.0,4067.0,5.199,41.3,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2020-11-01,407364,17.74,311,27.0,3683.0,5.278,40.5,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2020-12-01,407702,17.69,312,28.0,2986.0,5.208,39.6,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2021-01-01,408040,17.33,304,21.0,2871.0,4.866,43.8,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2021-02-01,408378,17.04,349,26.0,3172.0,5.329,44.8,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2021-03-01,408717,17.17,342,39.0,3734.0,5.439,43.6,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2021-04-01,409056,16.18,398,33.0,6218.0,5.595,47.3,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2021-05-01,409396,16.2,417,27.0,8948.0,5.615,47.6,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2021-06-01,409735,15.64,377,29.0,13118.0,5.961,53.9,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2021-07-01,410075,15.91,399,32.0,19151.0,5.908,53.4,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2021-08-01,410415,15.37,400,32.0,21910.0,5.892,53.4,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2021-09-01,410756,15.24,457,32.0,23469.0,6.106,57.0,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2021-10-01,411096,15.41,436,28.0,22514.0,5.994,54.5,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2021-11-01,411438,14.97,512,35.0,18689.0,5.85,53.9,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2021-12-01,411779,14.63,479,48.0,14938.0,5.581,52.2,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2022-01-01,412120,14.39,455,42.0,11471.0,5.734,52.2,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2022-02-01,412462,14.21,479,47.0,11114.0,5.809,52.7,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2022-03-01,412804,14.52,522,35.0,13447.0,5.794,52.5,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2022-04-01,413147,14.61,507,34.0,15623.0,6.005,54.6,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2022-05-01,413490,14.14,469,41.0,25736.0,6.028,54.7,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2022-06-01,413833,14.41,512,40.0,32751.0,6.33,56.7,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2022-07-01,414176,14.09,518,46.0,42695.0,6.237,61.4,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2022-08-01,414519,14.09,549,32.0,44909.0,6.359,,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2022-09-01,414863,13.79,531,37.0,40925.0,6.203,55.4,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2022-10-01,415207,14.06,473,30.0,27277.0,6.209,55.4,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2022-11-01,415552,14.43,451,37.0,17629.0,5.687,53.1,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2022-12-01,415897,14.4,484,24.0,15426.0,5.81,51.3,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2023-01-01,416242,14.6,470,39.0,13264.0,5.913,54.0,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2023-02-01,416587,14.53,481,34.0,11376.0,5.889,50.2,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2023-03-01,416932,14.37,488,37.0,12521.0,5.774,52.7,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2023-04-01,417278,14.69,472,34.0,15955.0,5.71,50.9,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2023-05-01,417624,14.81,472,32.0,20822.0,5.957,53.2,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2023-06-01,417971,14.82,437,29.0,27683.0,5.992,52.1,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2023-07-01,418318,14.78,476,44.0,32606.0,5.993,56.7,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2023-08-01,418665,15.14,509,24.0,36025.0,6.151,58.0,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2023-09-01,419012,14.82,521,33.0,42103.0,6.364,,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2023-10-01,419360,14.52,534,41.0,31321.0,6.411,57.1,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2023-11-01,419707,14.04,520,35.0,21470.0,6.112,54.7,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2023-12-01,420056,13.77,501,35.0,16222.0,5.971,54.7,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2024-01-01,420404,14.07,470,46.0,12199.0,5.788,51.7,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2024-02-01,420753,14.11,502,45.0,10892.0,5.787,48.3,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2024-03-01,421102,14.46,479,40.0,11692.0,5.774,51.6,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2024-04-01,421451,14.67,431,35.0,13408.0,5.757,49.9,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2024-05-01,421801,14.63,467,24.0,20080.0,5.742,47.2,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2024-06-01,422151,14.8,443,32.0,26034.0,6.082,53.6,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2024-07-01,422501,14.75,465,35.0,36924.0,5.903,58.9,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2024-08-01,422851,14.91,472,28.0,37290.0,5.974,53.3,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2024-09-01,423202,14.62,470,39.0,35664.0,6.078,57.3,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2024-10-01,423553,15.02,493,35.0,27281.0,6.266,59.1,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2024-11-01,423904,14.72,515,30.0,22207.0,5.978,53.9,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2024-12-01,424256,14.57,550,42.0,16785.0,5.845,53.2,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2025-01-01,424608,14.39,484,44.0,13316.0,5.74,48.3,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2025-02-01,424960,14.05,482,31.0,11647.0,5.967,53.5,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2025-03-01,425313,14.44,483,30.0,12988.0,5.414,49.5,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2025-04-01,425666,14.51,529,37.0,15666.0,5.727,52.1,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2025-05-01,426019,14.62,519,41.0,22819.0,6.317,57.4,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2025-06-01,426372,14.57,558,50.0,31088.0,6.297,60.3,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2025-07-01,426726,14.22,501,41.0,34099.0,6.071,57.4,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2025-08-01,427080,,506,30.0,40999.0,6.189,57.9,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2025-09-01,427434,,483,,,6.133,59.0,True
+TTA-06,Al Hoceïma,Tanger-Tétouan-Al Hoceïma,2025-10-01,427789,,527,,,,55.5,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2019-01-01,450000,15.6,484,42.0,7472.0,3.714,50.4,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2019-02-01,450373,15.42,441,35.0,6771.0,3.609,48.1,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2019-03-01,450747,15.59,463,24.0,6359.0,3.709,48.3,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2019-04-01,451121,16.06,454,35.0,8428.0,3.835,44.7,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2019-05-01,451495,15.95,433,40.0,11576.0,4.019,50.1,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2019-06-01,451870,16.06,478,38.0,17344.0,3.864,53.5,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2019-07-01,452244,15.9,463,33.0,21280.0,3.977,56.2,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2019-08-01,452620,15.59,431,34.0,23435.0,3.98,54.8,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2019-09-01,452995,15.7,424,38.0,18412.0,3.892,55.2,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2019-10-01,453371,15.64,388,39.0,16005.0,3.842,53.9,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2019-11-01,453747,16.06,460,34.0,13034.0,3.852,53.5,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2019-12-01,454123,16.3,532,43.0,8829.0,4.004,53.8,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2020-01-01,454500,15.9,526,40.0,8207.0,3.926,48.1,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2020-02-01,454877,15.3,513,42.0,7574.0,3.723,50.1,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2020-03-01,455254,15.15,296,24.0,742.0,3.334,,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2020-04-01,455632,15.03,312,27.0,842.0,3.343,33.3,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2020-05-01,456010,18.57,318,35.0,1402.0,3.432,40.1,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2020-06-01,456388,18.59,295,27.0,1628.0,3.519,44.7,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2020-07-01,456767,18.06,367,27.0,2616.0,3.586,46.9,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2020-08-01,457146,18.4,330,26.0,3317.0,3.652,51.8,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2020-09-01,457525,17.85,327,28.0,3310.0,3.563,45.8,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2020-10-01,457905,17.59,333,40.0,2708.0,3.376,48.9,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2020-11-01,458284,17.96,318,21.0,2228.0,3.465,42.6,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2020-12-01,458665,17.97,333,31.0,1980.0,3.407,41.2,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2021-01-01,459045,17.74,368,31.0,1919.0,3.368,38.0,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2021-02-01,459426,17.62,420,35.0,2429.0,3.678,45.8,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2021-03-01,459807,17.24,390,35.0,2234.0,3.588,42.2,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2021-04-01,460188,16.3,411,36.0,3531.0,3.618,44.1,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2021-05-01,460570,16.86,406,41.0,5053.0,3.678,51.0,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2021-06-01,460952,16.5,453,27.0,8698.0,3.817,53.2,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2021-07-01,461335,16.43,475,38.0,10909.0,3.941,55.3,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2021-08-01,461717,16.35,419,27.0,13080.0,3.799,52.4,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2021-09-01,462100,15.99,454,29.0,13936.0,3.889,53.5,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2021-10-01,462484,16.23,442,40.0,13404.0,3.971,53.3,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2021-11-01,462867,15.84,520,43.0,11665.0,3.738,53.9,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2021-12-01,463251,15.38,527,36.0,10068.0,3.87,54.6,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2022-01-01,463635,15.38,548,41.0,8173.0,3.844,51.8,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2022-02-01,464020,15.04,571,37.0,7048.0,3.864,54.8,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2022-03-01,464405,14.79,511,48.0,8456.0,3.828,52.6,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2022-04-01,464790,15.01,539,40.0,9481.0,3.855,50.3,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2022-05-01,465176,14.72,525,30.0,13484.0,4.031,53.9,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2022-06-01,465562,15.32,457,39.0,16255.0,3.911,57.6,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2022-07-01,465948,15.28,512,46.0,19502.0,4.022,60.1,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2022-08-01,466334,15.52,538,31.0,22898.0,4.162,58.6,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2022-09-01,466721,15.34,445,38.0,22307.0,3.911,55.1,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2022-10-01,467108,15.44,497,40.0,16293.0,4.025,52.5,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2022-11-01,467496,15.44,431,33.0,11412.0,3.786,51.2,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2022-12-01,467884,15.63,442,53.0,8332.0,3.893,52.1,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2023-01-01,468272,16.05,481,37.0,7639.0,3.745,47.5,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2023-02-01,468660,15.99,484,32.0,5958.0,3.697,47.0,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2023-03-01,469049,15.99,484,43.0,6715.0,3.706,47.2,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2023-04-01,469438,15.83,500,45.0,8879.0,3.686,47.5,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2023-05-01,469828,15.85,474,38.0,10868.0,3.847,51.0,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2023-06-01,470217,16.21,525,44.0,18539.0,4.023,54.8,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2023-07-01,470607,15.63,514,40.0,21933.0,3.979,59.1,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2023-08-01,470998,15.51,542,48.0,24054.0,3.966,55.6,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2023-09-01,471388,15.32,536,36.0,22435.0,3.991,,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2023-10-01,471779,15.43,531,35.0,16881.0,4.021,52.6,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2023-11-01,472171,15.32,514,34.0,11643.0,3.96,53.3,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2023-12-01,472563,15.43,551,44.0,9655.0,3.819,54.1,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2024-01-01,472955,15.4,510,45.0,7593.0,3.809,53.9,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2024-02-01,473347,15.03,526,34.0,7734.0,3.886,50.8,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2024-03-01,473740,15.06,547,25.0,8711.0,4.015,52.6,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2024-04-01,474133,15.02,480,27.0,10345.0,3.928,50.3,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2024-05-01,474526,14.93,547,39.0,13813.0,3.861,55.1,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2024-06-01,474919,15.52,543,39.0,19378.0,4.004,56.8,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2024-07-01,475313,14.97,557,42.0,23015.0,4.024,58.5,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2024-08-01,475708,14.88,589,41.0,24584.0,4.09,59.1,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2024-09-01,476102,14.92,540,43.0,23682.0,4.212,58.8,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2024-10-01,476497,14.87,527,45.0,17682.0,3.898,55.3,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2024-11-01,476893,14.75,567,42.0,13735.0,3.834,53.6,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2024-12-01,477288,14.88,559,45.0,9229.0,3.817,55.0,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2025-01-01,477684,15.01,557,48.0,7710.0,3.893,56.3,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2025-02-01,478080,15.04,507,43.0,7300.0,3.831,46.3,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2025-03-01,478477,14.88,551,38.0,7960.0,3.823,46.5,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2025-04-01,478874,15.42,591,62.0,9644.0,4.019,50.7,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2025-05-01,479271,15.44,573,47.0,13897.0,3.809,53.6,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2025-06-01,479669,14.98,513,34.0,17279.0,4.09,57.3,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2025-07-01,480067,14.8,547,41.0,21602.0,3.98,57.4,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2025-08-01,480465,,542,48.0,26039.0,4.106,57.7,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2025-09-01,480863,,540,,,3.901,57.3,True
+TTA-07,Chefchaouen,Tanger-Tétouan-Al Hoceïma,2025-10-01,481262,,527,,,,53.5,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2019-01-01,300000,16.01,299,27.0,1527.0,3.327,47.7,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2019-02-01,300249,15.9,314,24.0,1193.0,3.304,44.8,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2019-03-01,300498,15.88,276,23.0,1419.0,3.2,44.0,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2019-04-01,300747,16.18,266,19.0,1792.0,3.305,49.0,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2019-05-01,300997,15.86,282,28.0,2482.0,3.265,47.9,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2019-06-01,301246,16.51,276,25.0,2794.0,3.282,48.8,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2019-07-01,301496,16.5,272,19.0,4041.0,3.346,51.2,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2019-08-01,301746,16.6,308,27.0,4862.0,3.39,55.3,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2019-09-01,301997,16.05,312,31.0,3978.0,3.563,57.3,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2019-10-01,302247,16.11,313,28.0,3305.0,3.36,50.6,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2019-11-01,302498,16.03,282,16.0,2343.0,3.269,48.1,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2019-12-01,302749,16.21,317,28.0,2017.0,3.24,50.0,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2020-01-01,303000,16.65,259,18.0,1324.0,3.302,40.6,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2020-02-01,303251,16.28,307,25.0,1330.0,3.29,49.7,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2020-03-01,303503,16.72,210,10.0,172.0,2.84,41.3,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2020-04-01,303755,16.39,205,26.0,199.0,2.946,33.9,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2020-05-01,304007,18.45,210,21.0,282.0,2.977,40.6,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2020-06-01,304259,18.39,229,19.0,396.0,3.092,42.8,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2020-07-01,304511,18.67,252,25.0,634.0,3.191,48.5,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2020-08-01,304764,18.31,232,17.0,734.0,3.191,46.4,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2020-09-01,305017,17.35,228,15.0,768.0,3.284,49.4,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2020-10-01,305270,17.86,240,16.0,599.0,3.029,44.8,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2020-11-01,305523,17.54,244,25.0,542.0,3.036,42.4,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2020-12-01,305776,17.91,233,16.0,490.0,3.045,42.3,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2021-01-01,306030,17.71,248,19.0,389.0,3.039,43.0,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2021-02-01,306284,17.44,228,21.0,417.0,3.169,38.8,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2021-03-01,306538,17.44,281,24.0,518.0,3.171,39.9,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2021-04-01,306792,17.67,245,20.0,696.0,3.173,47.8,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2021-05-01,307047,17.05,292,24.0,1021.0,3.214,46.5,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2021-06-01,307301,17.09,301,18.0,1831.0,3.263,49.6,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2021-07-01,307556,16.61,259,23.0,2151.0,3.197,49.8,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2021-08-01,307811,16.85,285,23.0,3143.0,3.445,54.6,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2021-09-01,308067,16.93,322,31.0,2936.0,3.422,56.8,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2021-10-01,308322,16.47,349,25.0,2829.0,3.521,55.0,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2021-11-01,308578,16.23,338,24.0,2690.0,3.405,49.9,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2021-12-01,308834,15.87,322,29.0,2093.0,3.323,47.2,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2022-01-01,309090,15.51,354,21.0,1580.0,3.293,47.3,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2022-02-01,309347,15.67,328,25.0,1503.0,3.325,46.9,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2022-03-01,309603,15.8,355,20.0,1603.0,3.228,,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2022-04-01,309860,15.73,377,28.0,2021.0,3.406,52.2,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2022-05-01,310117,15.81,339,20.0,2590.0,3.393,50.1,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2022-06-01,310374,15.59,344,22.0,3757.0,3.352,56.7,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2022-07-01,310632,15.76,305,27.0,4208.0,3.311,58.5,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2022-08-01,310890,15.76,316,28.0,5411.0,3.496,56.0,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2022-09-01,311147,15.76,345,24.0,4405.0,3.576,56.3,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2022-10-01,311406,15.61,307,24.0,3515.0,3.527,50.9,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2022-11-01,311664,15.88,273,24.0,2657.0,3.361,52.0,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2022-12-01,311922,15.84,301,29.0,1853.0,3.403,47.3,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2023-01-01,312181,15.95,300,29.0,1400.0,3.195,43.6,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2023-02-01,312440,16.18,308,28.0,1305.0,3.241,44.5,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2023-03-01,312699,16.48,318,27.0,1610.0,3.232,46.6,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2023-04-01,312959,16.66,295,15.0,1813.0,3.256,48.1,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2023-05-01,313218,16.04,328,18.0,2595.0,3.32,53.4,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2023-06-01,313478,16.12,324,25.0,3219.0,3.192,49.5,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2023-07-01,313738,15.96,343,24.0,4400.0,3.493,57.1,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2023-08-01,313998,16.32,300,24.0,4517.0,3.377,51.6,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2023-09-01,314259,16.08,322,23.0,4633.0,3.345,56.7,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2023-10-01,314520,16.04,339,33.0,3363.0,3.3,50.4,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2023-11-01,314781,16.07,333,22.0,2451.0,3.303,50.2,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2023-12-01,315042,16.21,274,29.0,1708.0,3.322,45.5,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2024-01-01,315303,16.23,333,30.0,1360.0,3.366,45.9,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2024-02-01,315565,16.61,342,23.0,1301.0,3.127,48.1,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2024-03-01,315826,15.91,314,25.0,1444.0,3.217,49.9,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2024-04-01,316088,16.35,305,23.0,1935.0,3.184,50.1,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2024-05-01,316351,16.03,301,22.0,2347.0,3.33,47.9,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2024-06-01,316613,16.56,314,23.0,3189.0,3.365,52.0,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2024-07-01,316876,16.37,342,28.0,4731.0,3.41,53.4,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2024-08-01,317138,16.23,340,28.0,5234.0,3.474,53.5,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2024-09-01,317402,15.61,311,24.0,4492.0,3.369,51.3,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2024-10-01,317665,15.91,318,29.0,3236.0,3.492,51.7,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2024-11-01,317928,16.08,340,23.0,2456.0,3.37,51.1,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2024-12-01,318192,15.97,347,29.0,2162.0,3.361,45.7,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2025-01-01,318456,15.92,337,28.0,1603.0,3.123,48.3,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2025-02-01,318720,15.96,324,28.0,1279.0,3.17,47.9,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2025-03-01,318985,15.86,302,26.0,1535.0,3.364,48.8,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2025-04-01,319249,16.72,292,22.0,1820.0,3.287,45.1,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2025-05-01,319514,16.15,262,22.0,2076.0,3.066,43.6,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2025-06-01,319779,16.67,243,29.0,2878.0,3.19,48.8,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2025-07-01,320044,16.95,256,21.0,3717.0,3.163,44.5,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2025-08-01,320310,,256,16.0,3252.0,3.282,49.7,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2025-09-01,320576,,267,,,3.181,46.7,True
+TTA-08,Ouezzane,Tanger-Tétouan-Al Hoceïma,2025-10-01,320841,,223,,,,49.1,True
