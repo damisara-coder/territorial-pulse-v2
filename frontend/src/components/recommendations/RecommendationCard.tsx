@@ -1,20 +1,10 @@
-import { getIndicator, getScoreDimension } from "../../lib/indicatorCatalog";
+import { describeEvidence } from "../../lib/analytics";
 import type { Recommendation } from "../../types/contracts";
 import { PriorityBadge } from "../data/PriorityBadge";
 
-/** Champs proposés à la Personne 2 (A3, A4) : affichés seulement s'ils sont présents. */
+/** Champ proposé à la Personne 2 (A3) : affiché seulement s'il est présent. */
 function readSignal(rec: Recommendation): string | null {
   return typeof rec["signal"] === "string" ? rec["signal"] : null;
-}
-
-function readEvidence(rec: Recommendation): string[] {
-  const evidence = rec["evidence"];
-  return Array.isArray(evidence) ? evidence.filter((item): item is string => typeof item === "string") : [];
-}
-
-function evidenceLabel(key: string): string {
-  const indicator = getIndicator(key);
-  return indicator.isUnknown ? getScoreDimension(key).label : indicator.label;
 }
 
 interface RecommendationCardProps {
@@ -23,10 +13,10 @@ interface RecommendationCardProps {
   compact?: boolean;
 }
 
-/** Une recommandation : ce qui est proposé, pourquoi, et les pistes à étudier. */
+/** Une recommandation : ce qui est proposé, pourquoi (règle et valeurs), et les pistes à étudier. */
 export function RecommendationCard({ recommendation, compact = false }: RecommendationCardProps) {
   const signal = readSignal(recommendation);
-  const evidence = readEvidence(recommendation);
+  const evidence = describeEvidence(recommendation.evidence);
 
   return (
     <article className="flex flex-col gap-2">
@@ -41,11 +31,24 @@ export function RecommendationCard({ recommendation, compact = false }: Recommen
         </p>
       )}
       {recommendation.reason && <p className="text-small text-ink-2">{recommendation.reason}</p>}
-      {!compact && evidence.length > 0 && (
+      {!compact && recommendation.rule && (
         <p className="text-small text-ink-2">
-          <span className="text-ink-3">Indicateurs en cause : </span>
-          {evidence.map(evidenceLabel).join(", ")}
+          <span className="text-ink-3">Règle déclenchée : </span>
+          {recommendation.rule}
         </p>
+      )}
+      {!compact && evidence.length > 0 && (
+        <div className="text-small">
+          <p className="text-ink-3">Valeurs qui la justifient</p>
+          <dl className="mt-1 grid gap-x-4 gap-y-0.5 sm:grid-cols-[auto_1fr]">
+            {evidence.map((item) => (
+              <div key={item.label} className="contents">
+                <dt className="text-ink-2">{item.label}</dt>
+                <dd className="font-medium text-ink tabular-nums">{item.value || "—"}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       )}
       {!compact && recommendation.actions.length > 0 && (
         <div className="text-small">
@@ -57,6 +60,7 @@ export function RecommendationCard({ recommendation, compact = false }: Recommen
           </ul>
         </div>
       )}
+      {!compact && recommendation.disclaimer && <p className="text-caption text-ink-3">{recommendation.disclaimer}</p>}
     </article>
   );
 }

@@ -4,11 +4,14 @@ import { Badge } from "../components/ui/Badge";
 import { Panel } from "../components/ui/Panel";
 import { Table, Td, Th } from "../components/ui/Table";
 import { useDataStatus } from "../context/DataStatusContext";
+import { useApiQuery } from "../hooks/useApiQuery";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import { formatCoverage, unavailableCapabilities } from "../lib/analytics";
 import { describeSource } from "../lib/dataNature";
-import { formatDate } from "../lib/format";
-import { INDICATORS } from "../lib/indicatorCatalog";
-import type { HealthResponse, SourceStatus } from "../types/contracts";
+import { formatDate, formatNumber } from "../lib/format";
+import { INDICATORS, getScoreDimension } from "../lib/indicatorCatalog";
+import { endpoints } from "../services/endpoints";
+import type { AnalyticsSummaryResponse, HealthResponse, SourceStatus } from "../types/contracts";
 
 function SourceRow({ label, producer, status }: { label: string; producer: string; status: SourceStatus }) {
   return (
@@ -59,9 +62,137 @@ function Provenance({ health }: { health: HealthResponse }) {
   );
 }
 
+function EngineMethod({ summary }: { summary: AnalyticsSummaryResponse }) {
+  const method = summary.methodology;
+  const meta = summary.engine_meta;
+  if (!method) return null;
+  const weights = Object.entries(method.weights).sort(([, a], [, b]) => b - a);
+  return (
+    <div className="flex flex-col gap-5">
+      <p className="text-body text-ink">
+        Formule : <span className="font-medium">{method.formula}</span>
+      </p>
+      <Table caption="Poids des composantes du Pulse Score">
+        <thead>
+          <tr>
+            <Th>Composante</Th>
+            <Th numeric>Poids</Th>
+            <Th>Données disponibles</Th>
+          </tr>
+        </thead>
+        <tbody>
+          {weights.map(([key, weight]) => {
+            const indicators = method.indicators.filter((indicator) => indicator.component === key);
+            const present = indicators.filter(
+              (indicator) =>
+                !(meta?.missing_indicators ?? []).includes(indicator.key) &&
+                !(indicator.key in (meta?.excluded_indicators ?? {})),
+            );
+            return (
+              <tr key={key}>
+                <Td className="font-medium text-ink">{getScoreDimension(key).label}</Td>
+                <Td numeric>{formatNumber(weight * 100, 0)}&nbsp;%</Td>
+                <Td className="text-ink-2">
+                  {present.length > 0 ? present.map((indicator) => indicator.label).join(", ") : "Aucune : composante non mesurée"}
+                </Td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </Table>
+      <div className="flex max-w-[80ch] flex-col gap-2 text-small text-ink-2">
+        <p>
+          <span className="font-medium text-ink">Normalisation. </span>
+          {method.normalisation}
+        </p>
+        <p>
+          <span className="font-medium text-ink">Valeurs manquantes. </span>
+          {method.missing_values}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function EngineLimits({ summary }: { summary: AnalyticsSummaryResponse }) {
+  const meta = summary.engine_meta;
+  if (!meta) return null;
+  const unavailable = unavailableCapabilities(meta.capabilities);
+  const excluded = Object.entries(meta.excluded_indicators ?? {});
+  const engineLabel = (key: string) => summary.methodology?.indicators.find((i) => i.key === key)?.label ?? key;
+  const quality = meta.data_quality;
+  return (
+    <div className="flex max-w-[80ch] flex-col gap-4 text-small">
+      <p className="text-ink">
+        Données analysées : <span className="font-medium">{meta.data_mode ?? "non précisé"}</span>, période{" "}
+        <span className="font-medium">{meta.latest_period ?? "non précisée"}</span>. Résultats produits le{" "}
+        {formatDate(meta.generated_at) ?? "date non déclarée"}.
+      </p>
+      {meta.index_notice && <p className="text-ink">{meta.index_notice}</p>}
+      {quality && (
+        <p className="text-ink">
+          Complétude des données : <span className="font-medium">{formatCoverage(quality.completeness_rate) ?? "non précisée"}</span>
+          {quality.checks_total ? (
+            <>
+              {" "}; contrôles qualité réussis : <span className="font-medium">{quality.checks_passed} sur {quality.checks_total}</span>
+            </>
+          ) : null}
+          .
+        </p>
+      )}
+      {excluded.length > 0 && (
+        <div>
+          <p className="font-medium text-ink">Indicateurs écartés de l'indice</p>
+          <ul className="mt-1 list-disc pl-5 text-ink-2">
+            {excluded.map(([key, reason]) => (
+              <li key={key}>
+                <span className="font-medium text-ink">{engineLabel(key)}</span> : {reason}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {unavailable.length > 0 && (
+        <div>
+          <p className="font-medium text-ink">Analyses impossibles avec les données actuelles</p>
+          <p className="mt-1 text-ink-2">{unavailable.join(", ")}.</p>
+          {meta.nowcast_unavailable_reason && <p className="mt-1 text-ink-2">{meta.nowcast_unavailable_reason}</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function EngineIndicators({ summary }: { summary: AnalyticsSummaryResponse }) {
+  const indicators = summary.methodology?.indicators ?? [];
+  if (indicators.length === 0) return null;
+  return (
+    <ul className="flex flex-col divide-y divide-line">
+      {indicators.map((indicator) => (
+        <li key={indicator.key} className="flex flex-col gap-1 py-4 first:pt-0 last:pb-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-semibold text-ink">{indicator.label}</span>
+            <Badge>{indicator.kind === "alternative" ? "Source alternative" : "Source officielle"}</Badge>
+            <span className="text-small text-ink-3">{getScoreDimension(indicator.component).label}</span>
+            {(summary.engine_meta?.missing_indicators ?? []).includes(indicator.key) && <Badge tone="fictive">Absent des données</Badge>}
+            {indicator.key in (summary.engine_meta?.excluded_indicators ?? {}) && <Badge tone="fictive">Écarté de l'indice</Badge>}
+          </div>
+          <p className="max-w-[80ch] text-small text-ink">{indicator.interpretation}</p>
+          <p className="max-w-[80ch] text-small text-ink-2">
+            <span className="text-ink-3">Limites : </span>
+            {indicator.limits}
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function MethodologyPage() {
   useDocumentTitle("Méthodologie");
   const { health, nature } = useDataStatus();
+  const summary = useApiQuery(endpoints.analyticsSummary());
+  const engine = summary.data?.available ? summary.data : null;
 
   return (
     <>
@@ -76,6 +207,20 @@ export function MethodologyPage() {
           </AsyncContent>
         </Panel>
 
+        {engine && (
+          <>
+            <Panel
+              title="Méthode de calcul du Pulse Score"
+              description="Méthode appliquée par le module d'analyse, telle qu'il la décrit dans ses résultats."
+            >
+              <EngineMethod summary={engine} />
+            </Panel>
+            <Panel title="Ce que les données permettent aujourd'hui">
+              <EngineLimits summary={engine} />
+            </Panel>
+          </>
+        )}
+
         <Panel title="Lire le Pulse Score">
           <div className="flex max-w-[68ch] flex-col gap-3 text-body text-ink">
             <p>
@@ -85,11 +230,20 @@ export function MethodologyPage() {
             </p>
             <p>
               Le score, ses dimensions, la tendance et les recommandations sont calculés par le module d'analyse.
-              L'interface les affiche sans les recalculer. Les pondérations sont provisoires et seront documentées par
-              l'équipe d'analyse.
+              L'interface les affiche sans les recalculer. Les pondérations sont des choix de modélisation : le
+              « rang possible » indique comment le classement varie quand on les modifie.
             </p>
           </div>
         </Panel>
+
+        {engine && (
+          <Panel
+            title="Indicateurs du module d'analyse"
+            description="Ce que mesure chaque indicateur du moteur, et ses limites."
+          >
+            <EngineIndicators summary={engine} />
+          </Panel>
+        )}
 
         <Panel
           title="Indicateurs et précautions de lecture"

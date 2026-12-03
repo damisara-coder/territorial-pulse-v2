@@ -47,7 +47,7 @@ src/
 │   ├── data/              # badge de nature des données, bandeau, tendance, priorité, provenance
 │   └── recommendations/   # RecommendationCard
 ├── pages/                 # Vue d'ensemble, Territoires, Comparer, Recommandations, Méthodologie, 404
-├── charts/                # (étape suivante) graphiques Recharts
+├── charts/                # ScoreBar, ScoreBreakdown (barres 0–100 sans dépendance) ; Recharts pour les séries temporelles
 └── maps/                  # (étape suivante) carte Leaflet / grille de remplacement
 ```
 

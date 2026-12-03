@@ -10,12 +10,16 @@ import { Badge } from "../components/ui/Badge";
 import { MissingValue } from "../components/ui/MissingValue";
 import { Panel } from "../components/ui/Panel";
 import { Table, Td, Th } from "../components/ui/Table";
+import { ScoreBreakdown } from "../charts/ScoreBreakdown";
+import { TrendLabel } from "../components/data/TrendLabel";
+import { EmptyState } from "../components/states/EmptyState";
+import { formatRankInterval, reliabilityNotice } from "../lib/analytics";
 import { useApiQuery } from "../hooks/useApiQuery";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
-import { formatScore } from "../lib/format";
+import { formatRank, formatScore } from "../lib/format";
 import { formatIndicatorValue, getIndicator, orderIndicatorKeys, presentPriority } from "../lib/indicatorCatalog";
 import { endpoints } from "../services/endpoints";
-import type { IndicatorsResponse, RecommendationsResponse } from "../types/contracts";
+import type { AnalyticsSummaryResponse, DashboardResponse, IndicatorsResponse, RecommendationsResponse } from "../types/contracts";
 
 // ---------------------------------------------------------------- liste des territoires
 
@@ -117,6 +121,70 @@ function IndicatorsTable({ data }: { data: IndicatorsResponse }) {
   );
 }
 
+function PulseScorePanelContent({ data, summary }: { data: DashboardResponse; summary: AnalyticsSummaryResponse | undefined }) {
+  const { analytics, rank } = data;
+  if (analytics === null) {
+    return (
+      <EmptyState
+        title="Aucun résultat d'analyse"
+        message="Le module d'analyse n'a pas produit de score pour ce territoire et cette période."
+      />
+    );
+  }
+  const notice = reliabilityNotice(analytics);
+  const interval = formatRankInterval(rank?.rank_interval);
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1fr_2fr]">
+      <div className="flex flex-col gap-3">
+        <p className="flex items-baseline gap-1.5">
+          <span className="text-figure font-semibold tracking-tight text-pulse-strong">{formatScore(analytics.pulse_score) ?? "—"}</span>
+          <span className="text-small text-ink-2">/ 100</span>
+        </p>
+        <dl className="flex flex-col gap-1.5 text-small">
+          {rank && (
+            <div>
+              <dt className="text-ink-3">Rang</dt>
+              <dd className="text-ink">
+                <span className="font-medium">{formatRank(rank.position)}</span> sur {rank.total}
+                {interval && <span className="text-ink-2"> ({interval})</span>}
+              </dd>
+            </div>
+          )}
+          <div>
+            <dt className="text-ink-3">Tendance</dt>
+            <dd>
+              <TrendLabel trend={analytics.trend} />
+            </dd>
+          </div>
+          {analytics.typology && (
+            <div>
+              <dt className="text-ink-3">Profil</dt>
+              <dd className="font-medium text-ink">{analytics.typology}</dd>
+            </div>
+          )}
+        </dl>
+        {notice && (
+          <p className="font-medium text-small text-fictive-text">
+            <span aria-hidden="true">⚠ </span>
+            {notice}
+          </p>
+        )}
+        {analytics.narrative && <p className="text-small text-ink">{analytics.narrative}</p>}
+      </div>
+      <div>
+        <ScoreBreakdown
+          scores={analytics.scores}
+          weights={summary?.methodology?.weights}
+          territoryName={data.territory.territory_name}
+        />
+        {summary?.methodology?.formula && (
+          <p className="mt-3 text-caption text-ink-3">Formule du module d'analyse : {summary.methodology.formula}</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function RecommendationsList({ data }: { data: RecommendationsResponse }) {
   const sorted = [...data.recommendations].sort(
     (a, b) => presentPriority(a.priority).order - presentPriority(b.priority).order,
@@ -143,6 +211,8 @@ export function TerritoryPage() {
   const { territoryId = "" } = useParams();
   const indicators = useApiQuery(endpoints.indicators(territoryId));
   const recommendations = useApiQuery(endpoints.recommendations(territoryId));
+  const dashboard = useApiQuery(endpoints.dashboard(territoryId));
+  const summary = useApiQuery(endpoints.analyticsSummary());
   const territory = indicators.data?.territory;
   useDocumentTitle(territory?.territory_name ?? "Territoire");
 
@@ -167,6 +237,16 @@ export function TerritoryPage() {
         }
       />
       <div className="flex flex-col gap-6">
+        <Panel
+          title="Pulse Score"
+          description="Score calculé par le module d'analyse, relatif au panel de territoires, et ce qui le compose."
+          actions={<AnalyticsFictiveBadge />}
+        >
+          <AsyncContent result={dashboard} loadingShape="block">
+            {(data) => <PulseScorePanelContent data={data} summary={summary.data} />}
+          </AsyncContent>
+        </Panel>
+
         <Panel
           title="Indicateurs"
           description="Valeurs publiées par les sources officielles et alternatives. « Non mesuré » signifie que la donnée n'existe pas à ce niveau : ce n'est pas zéro."

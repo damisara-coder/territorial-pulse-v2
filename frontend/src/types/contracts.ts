@@ -37,22 +37,34 @@ export interface TerritorialRecord {
   [extra: string]: unknown;
 }
 
-// ---------------------------------------------------------------- contrat B (Personne 2)
+// ---------------------------------------------------------------- contrat B (moteur de la Personne 2)
 
 export interface Trend {
-  /** Valeurs à confirmer avec la Personne 2 (le plan ne montre que « improving »). */
+  /** improving | stable | declining ; une autre valeur est transmise telle quelle. */
   direction: string | null;
+  /** `null` = non calculable (ex. une seule période de données). */
   variation: number | null;
+  variation_12m: number | null;
+  /** Fenêtre de `variation`, ex. « 3 mois ». */
+  window: string | null;
   [extra: string]: unknown;
 }
 
+/** Valeurs qui justifient une recommandation, telles que calculées par le moteur. */
+export type RecommendationEvidence = Record<string, unknown> | unknown[];
+
 export interface Recommendation {
   title: string;
-  /** Valeurs à confirmer avec la Personne 2 (le plan ne montre que « high »). */
+  /** high | medium | low ; une autre valeur est transmise telle quelle. */
   priority: string | null;
   reason: string | null;
   actions: string[];
-  /** Champs proposés et NON validés (signal, evidence) : présents seulement si la Personne 2 les ajoute. */
+  /** Identifiant de la règle déclenchée. */
+  id: string | null;
+  /** Règle explicite, ex. « SI TPI > 65 ET stable ou en hausse sur 12 mois ». */
+  rule: string | null;
+  evidence: RecommendationEvidence | null;
+  disclaimer: string | null;
   [extra: string]: unknown;
 }
 
@@ -63,6 +75,19 @@ export interface AnalyticsResult {
   scores: Record<string, number | null>;
   trend: Trend | null;
   recommendations: Recommendation[];
+  /** Période des résultats, ex. « 2024-01 ». */
+  period: string | null;
+  /** Part du poids de l'indice reposant sur des données mesurées (0–1). */
+  coverage: number | null;
+  /** Couverture suffisante selon le seuil du moteur. */
+  reliable: boolean | null;
+  rank: number | null;
+  /** Rangs possibles selon la sensibilité aux poids, [min, max]. */
+  rank_interval: number[] | null;
+  typology: string | null;
+  /** Synthèse rédigée par le moteur. */
+  narrative: string | null;
+  /** Autres champs du moteur (exposition, priorité d'investissement…), transmis tels quels. */
   [extra: string]: unknown;
 }
 
@@ -104,12 +129,14 @@ export interface TerritoryRef {
   year: number | null;
 }
 
-export type RankMethod = "pulse_score_order";
+/** analytics_rank = rang du moteur ; pulse_score_order = à défaut, tri du score fourni. */
+export type RankMethod = "analytics_rank" | "pulse_score_order";
 
 export interface RankInfo {
   position: number;
   total: number;
   method: RankMethod;
+  rank_interval: number[] | null;
 }
 
 // ---------------------------------------------------------------- réponses
@@ -168,6 +195,7 @@ export interface RankingItem {
   region: string;
   pulse_score: number;
   trend: Trend | null;
+  rank_interval: number[] | null;
 }
 
 export interface RankingResponse {
@@ -206,6 +234,81 @@ export interface RecommendationsResponse extends TerritoryRecommendations {
 
 export interface RecommendationsListResponse {
   items: TerritoryRecommendations[];
+  meta: Meta;
+}
+
+// ---------------------------------------------------------------- résumé du moteur (GET /api/analytics/summary)
+// Structures définies par le moteur de la Personne 2 et transmises telles quelles.
+// Seuls les champs affichés sont typés ; les autres restent accessibles en `unknown`.
+
+export interface EngineDataQuality {
+  completeness_rate: number | null;
+  checks_passed: number | null;
+  checks_total: number | null;
+  dataset_version: string | null;
+  missing: Array<{ territory_name: string | null; indicator: string | null; reason: string | null }>;
+  warnings: string[];
+  [extra: string]: unknown;
+}
+
+export interface EngineMeta {
+  generated_at: string | null;
+  latest_period: string | null;
+  data_mode: string | null;
+  n_periods: number | null;
+  is_synthetic: boolean | null;
+  warning: string | null;
+  /** Avis sur l'indice partiel, ex. « TPI partiel : 55 % du poids… ». */
+  index_notice: string | null;
+  /** Analyses possibles avec les données disponibles. */
+  capabilities: Record<string, boolean>;
+  /** Indicateurs écartés de l'indice et pourquoi. */
+  excluded_indicators: Record<string, string>;
+  missing_indicators: string[];
+  nowcast_unavailable_reason: string | null;
+  data_quality: EngineDataQuality | null;
+  data_warnings: string[];
+  [extra: string]: unknown;
+}
+
+export interface EngineIndicator {
+  key: string;
+  label: string;
+  component: string;
+  direction: string;
+  source: string;
+  kind: string;
+  interpretation: string;
+  limits: string;
+  [extra: string]: unknown;
+}
+
+export interface EngineMethodology {
+  formula: string;
+  weights: Record<string, number>;
+  normalisation: string;
+  missing_values: string;
+  indicators: EngineIndicator[];
+  [extra: string]: unknown;
+}
+
+export interface RegionSummary {
+  regional_tpi: number | null;
+  regional_tpi_change_12m: number | null;
+  top: string | null;
+  bottom: string | null;
+  spread_top_bottom: number | null;
+  n_alerts: number | null;
+  [extra: string]: unknown;
+}
+
+export interface AnalyticsSummaryResponse {
+  /** false si les résultats ne viennent pas du moteur (fixture de développement). */
+  available: boolean;
+  engine_meta: EngineMeta | null;
+  methodology: EngineMethodology | null;
+  region_summary: RegionSummary | null;
+  typology: Record<string, unknown> | null;
   meta: Meta;
 }
 

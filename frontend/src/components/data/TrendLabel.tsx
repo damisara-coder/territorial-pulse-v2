@@ -1,12 +1,15 @@
+import { cn } from "../../lib/cn";
 import { formatSigned } from "../../lib/format";
 import { presentTrend } from "../../lib/indicatorCatalog";
-import { cn } from "../../lib/cn";
 import type { Trend } from "../../types/contracts";
 
-/** Tendance fournie par l'Analytics : flèche + mot + variation signée (jamais la couleur seule). */
+/**
+ * Tendance fournie par le moteur : flèche + mot + variation signée (jamais la couleur seule).
+ * Sans variation chiffrée, affiche « Tendance non calculable » plutôt qu'un faux « Stable ».
+ */
 export function TrendLabel({ trend }: { trend: Trend | null | undefined }) {
-  const { label, symbol, tone } = presentTrend(trend?.direction);
-  const variation = formatSigned(trend?.variation);
+  const { label, symbol, tone, computed } = presentTrend(trend);
+  const variation = computed ? formatSigned(trend?.variation) : null;
   return (
     <span
       className={cn(
@@ -15,7 +18,11 @@ export function TrendLabel({ trend }: { trend: Trend | null | undefined }) {
         tone === "critical" && "text-critical-text",
         tone === "neutral" && "text-ink-2",
       )}
-      title="Tendance calculée par le module d'analyse sur la dernière période disponible."
+      title={
+        computed
+          ? `Tendance calculée par le module d'analyse${trend?.window ? ` sur ${trend.window}` : ""}.`
+          : "Le module d'analyse ne peut pas calculer de tendance : les données ne couvrent qu'une période."
+      }
     >
       <span aria-hidden="true">{symbol}</span>
       <span>{label}</span>

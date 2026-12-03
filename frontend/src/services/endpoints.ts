@@ -9,6 +9,7 @@
  */
 
 import type {
+  AnalyticsSummaryResponse,
   CompareResponse,
   DashboardResponse,
   HealthResponse,
@@ -70,6 +71,9 @@ export function createEndpoints(client: ApiClient) {
     /** GET /api/recommendations?region=&priority= */
     recommendationsList: (params: { region?: string; priority?: string } = {}) =>
       query<RecommendationsListResponse>("/api/recommendations", params),
+
+    /** GET /api/analytics/summary — méthodologie et synthèse du moteur de la Personne 2. */
+    analyticsSummary: () => query<AnalyticsSummaryResponse>("/api/analytics/summary"),
   };
 }
 

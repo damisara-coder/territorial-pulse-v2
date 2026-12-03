@@ -8,15 +8,18 @@ import { PageHeader } from "../components/layout/PageHeader";
 import { RecommendationCard } from "../components/recommendations/RecommendationCard";
 import { AsyncContent } from "../components/states/AsyncContent";
 import { EmptyState } from "../components/states/EmptyState";
+import { Notice } from "../components/ui/Notice";
 import { Panel } from "../components/ui/Panel";
 import { Select } from "../components/ui/Select";
 import { StatTile } from "../components/ui/StatTile";
 import { Table, Td, Th } from "../components/ui/Table";
+import { ScoreBar } from "../charts/ScoreBar";
 import { useApiQuery } from "../hooks/useApiQuery";
+import { formatRankInterval, reliabilityNotice } from "../lib/analytics";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { cn } from "../lib/cn";
-import { formatDate, formatRank, formatScore } from "../lib/format";
-import { formatIndicatorValue, getIndicator, presentPriority } from "../lib/indicatorCatalog";
+import { formatDate, formatNumber, formatRank, formatScore } from "../lib/format";
+import { formatIndicatorValue, getIndicator, presentPriority, presentTrend } from "../lib/indicatorCatalog";
 import { endpoints } from "../services/endpoints";
 import type { DashboardResponse, RankingResponse } from "../types/contracts";
 
@@ -44,9 +47,18 @@ function KpiRow({ data }: { data: DashboardResponse }) {
               {rank && (
                 <span>
                   <span className="font-medium text-ink">{formatRank(rank.position)}</span> sur {rank.total} territoires
+                  {formatRankInterval(rank.rank_interval) && (
+                    <span className="block text-caption text-ink-3">{formatRankInterval(rank.rank_interval)}</span>
+                  )}
                 </span>
               )}
               <TrendLabel trend={analytics.trend} />
+              {reliabilityNotice(analytics) && (
+                <span className="font-medium text-fictive-text">
+                  <span aria-hidden="true">⚠ </span>
+                  {reliabilityNotice(analytics)}
+                </span>
+              )}
             </div>
           )
         }
@@ -80,6 +92,9 @@ function RankingTable({
   selectedId: string | null;
   onSelect: (territoryId: string) => void;
 }) {
+  const hasIntervals = data.items.some((item) => item.rank_interval);
+  // Sans aucune tendance calculée, une colonne répétant « non calculable » n'apporte rien : on le dit une fois.
+  const hasTrends = data.items.some((item) => presentTrend(item.trend).computed);
   return (
     <>
       <Table caption={`Classement des territoires selon le Pulse Score, ${data.year ?? ""}`}>
@@ -89,8 +104,9 @@ function RankingTable({
               Rang
             </Th>
             <Th>Territoire</Th>
-            <Th numeric>Pulse Score</Th>
-            <Th>Tendance</Th>
+            <Th>Pulse Score (sur 100)</Th>
+            {hasIntervals && <Th numeric>Rang possible</Th>}
+            {hasTrends && <Th>Tendance</Th>}
           </tr>
         </thead>
         <tbody>
@@ -110,17 +126,36 @@ function RankingTable({
                     {item.territory_name}
                   </button>
                 </Td>
-                <Td numeric className="font-medium">
-                  {formatScore(item.pulse_score)}
-                </Td>
                 <Td>
-                  <TrendLabel trend={item.trend} />
+                  <ScoreBar value={item.pulse_score} emphasis={selected} />
                 </Td>
+                {hasIntervals && (
+                  <Td numeric className="text-ink-2" title="Rangs possibles selon l'analyse de sensibilité aux poids">
+                    {item.rank_interval && item.rank_interval[0] !== item.rank_interval[1]
+                      ? `${item.rank_interval[0]} à ${item.rank_interval[1]}`
+                      : "stable"}
+                  </Td>
+                )}
+                {hasTrends && (
+                  <Td>
+                    <TrendLabel trend={item.trend} />
+                  </Td>
+                )}
               </tr>
             );
           })}
         </tbody>
       </Table>
+      {!hasTrends && data.items.length > 0 && (
+        <p className="mt-3 text-small text-ink-2">
+          Tendances non calculables : les données ne couvrent qu'une période.
+        </p>
+      )}
+      {data.method === "analytics_rank" && (
+        <p className="mt-3 text-small text-ink-2">
+          Rang calculé par le module d'analyse. « Rang possible » : rangs obtenus en faisant varier les poids de l'indice.
+        </p>
+      )}
       {data.unranked.length > 0 && (
         <p className="mt-3 text-small text-ink-2">
           Sans score, donc non classés : {data.unranked.map((t) => t.territory_name).join(", ")}.
@@ -166,6 +201,9 @@ export function OverviewPage() {
   const [params, setParams] = useSearchParams();
   const territories = useApiQuery(endpoints.territories());
   const ranking = useApiQuery(endpoints.ranking());
+  const summary = useApiQuery(endpoints.analyticsSummary());
+  const engine = summary.data?.available ? summary.data : null;
+  const regionalTpi = engine?.region_summary?.regional_tpi;
 
   const items = territories.data?.items ?? [];
   // Par défaut : le premier territoire de la table de référence du contrat (TNG-01), pas le premier par ordre alphabétique.
@@ -184,6 +222,9 @@ export function OverviewPage() {
           { label: "Région", value: current?.territory.region ?? "—" },
           { label: "Période", value: current?.meta.period ?? "—" },
           { label: "Mise à jour des données", value: formatDate(current?.meta.territorial_data.generated_at) ?? "non déclarée" },
+          ...(regionalTpi !== null && regionalTpi !== undefined
+            ? [{ label: "Pulse Score régional", value: `${formatNumber(regionalTpi, 1)} / 100` }]
+            : []),
         ]}
         actions={
           items.length > 0 &&
@@ -206,6 +247,11 @@ export function OverviewPage() {
       >
         {() => (
           <div className="flex flex-col gap-6">
+            {engine?.engine_meta?.index_notice && (
+              <Notice tone="caution" title="Lecture de l'indice">
+                {engine.engine_meta.index_notice}
+              </Notice>
+            )}
             <AsyncContent result={dashboard} loadingShape="tiles">
               {(data) => <KpiRow data={data} />}
             </AsyncContent>

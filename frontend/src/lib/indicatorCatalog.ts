@@ -3,8 +3,8 @@
  *
  * Indicateurs : libellés, unités et avertissements repris du contrat de données
  * de la Personne 1 (docs/api_contract.md v0.3.0, sections 2 et 2.1).
- * Dimensions de score : libellés PROVISOIRES, à confirmer avec la Personne 2
- * (backend/docs/integration_requests.md, point A9).
+ * Dimensions de score : libellés des composantes du moteur de la Personne 2
+ * (analytics/core/indicators.py, COMPONENTS).
  *
  * Ce fichier ne contient aucune règle de calcul ni de sens « favorable /
  * défavorable » : ces décisions appartiennent au module Analytics.
@@ -127,23 +127,37 @@ const SCORE_DIMENSIONS: Record<string, string> = {
   business: "Dynamisme entrepreneurial",
   tourism: "Activité touristique",
   night_lights: "Luminosité nocturne",
+  web: "Signaux web",
 };
 
 export function getScoreDimension(key: string): ScoreDimension {
   const label = SCORE_DIMENSIONS[key];
-  return { key, label: label ?? key, provisional: true };
+  return { key, label: label ?? key, provisional: label === undefined };
 }
 
 // ---------------------------------------------------------------- tendance et priorité (Analytics)
 
 export interface TrendPresentation {
   label: string;
-  symbol: "↑" | "↓" | "→" | "?";
+  symbol: "↑" | "↓" | "→" | "?" | "–";
   tone: "good" | "critical" | "neutral";
+  /** La tendance a-t-elle réellement été calculée ? */
+  computed: boolean;
 }
 
-/** Valeurs proposées à la Personne 2 (point A6). Une valeur inconnue est affichée telle quelle. */
-export function presentTrend(direction: string | null | undefined): TrendPresentation {
+/**
+ * Tendance fournie par le moteur. Sans variation chiffrée (ex. une seule période de
+ * données), la tendance n'est pas calculable : on ne l'affiche jamais comme « stable ».
+ */
+export function presentTrend(trend: { direction: string | null; variation: number | null } | null | undefined): TrendPresentation {
+  if (!trend || trend.variation === null || trend.variation === undefined) {
+    return { label: "Tendance non calculable", symbol: "–", tone: "neutral", computed: false };
+  }
+  const base = presentDirection(trend.direction);
+  return { ...base, computed: true };
+}
+
+function presentDirection(direction: string | null | undefined): Omit<TrendPresentation, "computed"> {
   switch (direction) {
     case "improving":
       return { label: "En amélioration", symbol: "↑", tone: "good" };
@@ -166,7 +180,7 @@ export interface PriorityPresentation {
   order: number;
 }
 
-/** Valeurs proposées à la Personne 2 (point A7). Une valeur inconnue est affichée telle quelle. */
+/** Valeurs du moteur de la Personne 2. Une valeur inconnue est affichée telle quelle. */
 export function presentPriority(priority: string | null | undefined): PriorityPresentation {
   switch (priority) {
     case "high":

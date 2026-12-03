@@ -13,7 +13,7 @@ describe("endpoints", () => {
   });
   const endpoints = createEndpoints(client);
 
-  it("maps the 9 endpoints of the API contract", () => {
+  it("maps every endpoint of the API contract", () => {
     expect(endpoints.health().key).toBe("/api/health");
     expect(endpoints.regions().key).toBe("/api/regions");
     expect(endpoints.territories({ year: 2024 }).key).toBe("/api/territories?year=2024");
@@ -24,6 +24,7 @@ describe("endpoints", () => {
     expect(endpoints.compare(["TNG-01", "TNG-03"]).key).toBe("/api/compare?ids=TNG-01%2CTNG-03");
     expect(endpoints.recommendations("TNG-05").key).toBe("/api/recommendations/TNG-05");
     expect(endpoints.recommendationsList({ priority: "high" }).key).toBe("/api/recommendations?priority=high");
+    expect(endpoints.analyticsSummary().key).toBe("/api/analytics/summary");
   });
 
   it("encodes path segments", () => {
