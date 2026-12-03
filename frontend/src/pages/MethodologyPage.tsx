@@ -1,0 +1,269 @@
+import { PageHeader } from "../components/layout/PageHeader";
+import { AsyncContent } from "../components/states/AsyncContent";
+import { Badge } from "../components/ui/Badge";
+import { Panel } from "../components/ui/Panel";
+import { Table, Td, Th } from "../components/ui/Table";
+import { useDataStatus } from "../context/DataStatusContext";
+import { useApiQuery } from "../hooks/useApiQuery";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import { formatCoverage, unavailableCapabilities } from "../lib/analytics";
+import { describeSource } from "../lib/dataNature";
+import { formatDate, formatNumber } from "../lib/format";
+import { INDICATORS, getScoreDimension } from "../lib/indicatorCatalog";
+import { endpoints } from "../services/endpoints";
+import type { AnalyticsSummaryResponse, HealthResponse, SourceStatus } from "../types/contracts";
+
+function SourceRow({ label, producer, status }: { label: string; producer: string; status: SourceStatus }) {
+  return (
+    <tr>
+      <Td>
+        <span className="font-medium text-ink">{label}</span>
+        <div className="text-caption text-ink-3">{producer}</div>
+      </Td>
+      <Td>
+        <span className="block first-letter:uppercase">{describeSource(status)}</span>
+        {status.warning && <div className="text-caption text-fictive-text">{status.warning}</div>}
+        {status.error && <div className="text-caption text-critical-text">{status.error}</div>}
+      </Td>
+      <Td>{formatDate(status.generated_at) ?? "non déclarée"}</Td>
+      <Td className="text-caption break-all text-ink-2">{status.file}</Td>
+    </tr>
+  );
+}
+
+function Provenance({ health }: { health: HealthResponse }) {
+  return (
+    <>
+      <Table caption="Provenance des données affichées">
+        <thead>
+          <tr>
+            <Th>Jeu de données</Th>
+            <Th>Nature</Th>
+            <Th>Produit le</Th>
+            <Th>Fichier</Th>
+          </tr>
+        </thead>
+        <tbody>
+          <SourceRow label="Indicateurs territoriaux" producer="Pipeline de données (Personne 1)" status={health.territorial_data} />
+          <SourceRow label="Scores et recommandations" producer="Module d'analyse (Personne 2)" status={health.analytics} />
+        </tbody>
+      </Table>
+      {health.issues.length > 0 && (
+        <div className="mt-4 rounded-control border border-fictive bg-fictive-wash p-3 text-small">
+          <p className="font-medium text-fictive-text">Points d'attention signalés par le serveur</p>
+          <ul className="mt-1 list-disc pl-5 text-ink">
+            {health.issues.map((issue) => (
+              <li key={issue}>{issue}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </>
+  );
+}
+
+function EngineMethod({ summary }: { summary: AnalyticsSummaryResponse }) {
+  const method = summary.methodology;
+  const meta = summary.engine_meta;
+  if (!method) return null;
+  const weights = Object.entries(method.weights).sort(([, a], [, b]) => b - a);
+  return (
+    <div className="flex flex-col gap-5">
+      <p className="text-body text-ink">
+        Formule : <span className="font-medium">{method.formula}</span>
+      </p>
+      <Table caption="Poids des composantes du Pulse Score">
+        <thead>
+          <tr>
+            <Th>Composante</Th>
+            <Th numeric>Poids</Th>
+            <Th>Données disponibles</Th>
+          </tr>
+        </thead>
+        <tbody>
+          {weights.map(([key, weight]) => {
+            const indicators = method.indicators.filter((indicator) => indicator.component === key);
+            const present = indicators.filter(
+              (indicator) =>
+                !(meta?.missing_indicators ?? []).includes(indicator.key) &&
+                !(indicator.key in (meta?.excluded_indicators ?? {})),
+            );
+            return (
+              <tr key={key}>
+                <Td className="font-medium text-ink">{getScoreDimension(key).label}</Td>
+                <Td numeric>{formatNumber(weight * 100, 0)}&nbsp;%</Td>
+                <Td className="text-ink-2">
+                  {present.length > 0 ? present.map((indicator) => indicator.label).join(", ") : "Aucune : composante non mesurée"}
+                </Td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </Table>
+      <div className="flex max-w-[80ch] flex-col gap-2 text-small text-ink-2">
+        <p>
+          <span className="font-medium text-ink">Normalisation. </span>
+          {method.normalisation}
+        </p>
+        <p>
+          <span className="font-medium text-ink">Valeurs manquantes. </span>
+          {method.missing_values}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function EngineLimits({ summary }: { summary: AnalyticsSummaryResponse }) {
+  const meta = summary.engine_meta;
+  if (!meta) return null;
+  const unavailable = unavailableCapabilities(meta.capabilities);
+  const excluded = Object.entries(meta.excluded_indicators ?? {});
+  const engineLabel = (key: string) => summary.methodology?.indicators.find((i) => i.key === key)?.label ?? key;
+  const quality = meta.data_quality;
+  return (
+    <div className="flex max-w-[80ch] flex-col gap-4 text-small">
+      <p className="text-ink">
+        Données analysées : <span className="font-medium">{meta.data_mode ?? "non précisé"}</span>, période{" "}
+        <span className="font-medium">{meta.latest_period ?? "non précisée"}</span>. Résultats produits le{" "}
+        {formatDate(meta.generated_at) ?? "date non déclarée"}.
+      </p>
+      {meta.index_notice && <p className="text-ink">{meta.index_notice}</p>}
+      {quality && (
+        <p className="text-ink">
+          Complétude des données : <span className="font-medium">{formatCoverage(quality.completeness_rate) ?? "non précisée"}</span>
+          {quality.checks_total ? (
+            <>
+              {" "}; contrôles qualité réussis : <span className="font-medium">{quality.checks_passed} sur {quality.checks_total}</span>
+            </>
+          ) : null}
+          .
+        </p>
+      )}
+      {excluded.length > 0 && (
+        <div>
+          <p className="font-medium text-ink">Indicateurs écartés de l'indice</p>
+          <ul className="mt-1 list-disc pl-5 text-ink-2">
+            {excluded.map(([key, reason]) => (
+              <li key={key}>
+                <span className="font-medium text-ink">{engineLabel(key)}</span> : {reason}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {unavailable.length > 0 && (
+        <div>
+          <p className="font-medium text-ink">Analyses impossibles avec les données actuelles</p>
+          <p className="mt-1 text-ink-2">{unavailable.join(", ")}.</p>
+          {meta.nowcast_unavailable_reason && <p className="mt-1 text-ink-2">{meta.nowcast_unavailable_reason}</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function EngineIndicators({ summary }: { summary: AnalyticsSummaryResponse }) {
+  const indicators = summary.methodology?.indicators ?? [];
+  if (indicators.length === 0) return null;
+  return (
+    <ul className="flex flex-col divide-y divide-line">
+      {indicators.map((indicator) => (
+        <li key={indicator.key} className="flex flex-col gap-1 py-4 first:pt-0 last:pb-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-semibold text-ink">{indicator.label}</span>
+            <Badge>{indicator.kind === "alternative" ? "Source alternative" : "Source officielle"}</Badge>
+            <span className="text-small text-ink-3">{getScoreDimension(indicator.component).label}</span>
+            {(summary.engine_meta?.missing_indicators ?? []).includes(indicator.key) && <Badge tone="fictive">Absent des données</Badge>}
+            {indicator.key in (summary.engine_meta?.excluded_indicators ?? {}) && <Badge tone="fictive">Écarté de l'indice</Badge>}
+          </div>
+          <p className="max-w-[80ch] text-small text-ink">{indicator.interpretation}</p>
+          <p className="max-w-[80ch] text-small text-ink-2">
+            <span className="text-ink-3">Limites : </span>
+            {indicator.limits}
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function MethodologyPage() {
+  useDocumentTitle("Méthodologie");
+  const { health, nature } = useDataStatus();
+  const summary = useApiQuery(endpoints.analyticsSummary());
+  const engine = summary.data?.available ? summary.data : null;
+
+  return (
+    <>
+      <PageHeader
+        title="Méthodologie et sources"
+        lead="D'où viennent les chiffres affichés, comment lire le Pulse Score, et les limites de chaque indicateur."
+      />
+      <div className="flex flex-col gap-6">
+        <Panel title="Provenance des données" description={nature?.description}>
+          <AsyncContent result={health} loadingShape="table">
+            {(data) => <Provenance health={data} />}
+          </AsyncContent>
+        </Panel>
+
+        {engine && (
+          <>
+            <Panel
+              title="Méthode de calcul du Pulse Score"
+              description="Méthode appliquée par le module d'analyse, telle qu'il la décrit dans ses résultats."
+            >
+              <EngineMethod summary={engine} />
+            </Panel>
+            <Panel title="Ce que les données permettent aujourd'hui">
+              <EngineLimits summary={engine} />
+            </Panel>
+          </>
+        )}
+
+        <Panel title="Lire le Pulse Score">
+          <div className="flex max-w-[68ch] flex-col gap-3 text-body text-ink">
+            <p>
+              Le Pulse Score résume plusieurs dimensions de l'économie d'un territoire sur une échelle de 0 à 100. Il est{" "}
+              <strong className="font-semibold">relatif au panel</strong> : 100 désigne le territoire le mieux placé parmi
+              ceux étudiés, pas une performance absolue. Ajouter ou retirer un territoire peut donc changer tous les scores.
+            </p>
+            <p>
+              Le score, ses dimensions, la tendance et les recommandations sont calculés par le module d'analyse.
+              L'interface les affiche sans les recalculer. Les pondérations sont des choix de modélisation : le
+              « rang possible » indique comment le classement varie quand on les modifie.
+            </p>
+          </div>
+        </Panel>
+
+        {engine && (
+          <Panel
+            title="Indicateurs du module d'analyse"
+            description="Ce que mesure chaque indicateur du moteur, et ses limites."
+          >
+            <EngineIndicators summary={engine} />
+          </Panel>
+        )}
+
+        <Panel
+          title="Indicateurs et précautions de lecture"
+          footnote="Définitions reprises du contrat de données (docs/api_contract.md, version 0.3.0)."
+        >
+          <ul className="flex flex-col divide-y divide-line">
+            {INDICATORS.map((indicator) => (
+              <li key={indicator.key} className="flex flex-col gap-1 py-4 first:pt-0 last:pb-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-semibold text-ink">{indicator.label}</span>
+                  {indicator.isAlternative && <Badge>Source alternative</Badge>}
+                  {indicator.unit && <span className="text-small text-ink-3">en {indicator.unit}</span>}
+                  {indicator.kind === "percent" && <span className="text-small text-ink-3">en %</span>}
+                </div>
+                {indicator.caveat && <p className="max-w-[80ch] text-small text-ink-2">{indicator.caveat}</p>}
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      </div>
+    </>
+  );
+}

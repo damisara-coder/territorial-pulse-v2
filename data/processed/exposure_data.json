@@ -1,0 +1,246 @@
+{
+  "metadata": {
+    "dataset_version": "0.3.0",
+    "generated_at": "2026-12-01T17:16:11+00:00",
+    "region_scope": [
+      "Tanger-Tétouan-Al Hoceïma"
+    ],
+    "reference_year": 2024,
+    "exposure_keys": [
+      "industrial_employment_share",
+      "large_establishment_employment_share"
+    ],
+    "is_mock": false,
+    "avertissement": "Proxies, pas des mesures d'exposition. Le recensement economique ne dit pas si un etablissement exporte. Valeurs NON normalisees : la normalisation est un choix de modele, elle appartient a analytics."
+  },
+  "channels": {
+    "demande_europeenne": {
+      "libelle": "Demande européenne",
+      "couvert": true,
+      "indicateurs": [
+        "industrial_employment_share",
+        "large_establishment_employment_share"
+      ],
+      "source_id": "HCP-CEE-2024",
+      "note": "Deux mesures complementaires de la dependance a l'industrie exportatrice. Ce sont des PROXIES : le recensement economique ne dit pas si un etablissement exporte."
+    },
+    "tourisme_europeen": {
+      "libelle": "Tourisme européen",
+      "couvert": false,
+      "raison": "Les nuitees ne sont publiees que par destination touristique, et une seule des huit entites y figure. La repartition par nationalite n'existe qu'au niveau national."
+    },
+    "transferts_mre": {
+      "libelle": "Transferts des MRE",
+      "couvert": false,
+      "raison": "Aucun indicateur de migration dans les 29 jeux du portail RGPH 2024 (verifie jeu par jeu). L'Office des Changes publie au niveau national."
+    },
+    "economie_frontaliere": {
+      "libelle": "Économie frontalière",
+      "couvert": false,
+      "raison": "Aucune statistique publique de l'emploi lie au passage de Bab Sebta. Les etudes citees sont ponctuelles, pas une serie par province."
+    },
+    "investissement_public": {
+      "libelle": "Investissement public",
+      "couvert": false,
+      "raison": "Lois de finances et budgets regionaux ne sont pas ventiles par province sous forme exploitable."
+    },
+    "credit_bancaire": {
+      "libelle": "Crédit bancaire",
+      "couvert": false,
+      "raison": "Bank Al-Maghrib publie au niveau regional au mieux. Une valeur unique pour toute la region ne differencie aucune province, donc n'apporte rien a un classement d'exposition."
+    }
+  },
+  "consistency_check": {
+    "indicator": "total_permanent_employment",
+    "sum_of_provinces": 501547.0000000003,
+    "region_value_published": 501547.0,
+    "difference": 2.9103830456733704e-10,
+    "status": "pass"
+  },
+  "territories": [
+    {
+      "territory_id": "TNG-01",
+      "region": "Tanger-Tétouan-Al Hoceïma",
+      "territory_name": "Tanger-Assilah",
+      "year": 2024,
+      "exposure": {
+        "industrial_employment_share": 0.5419,
+        "large_establishment_employment_share": 0.4004
+      },
+      "sources": {
+        "industrial_employment_share": "HCP-CEE-2024",
+        "large_establishment_employment_share": "HCP-CEE-2024"
+      },
+      "exposure_years": {
+        "industrial_employment_share": 2024,
+        "large_establishment_employment_share": 2024
+      },
+      "raw_counts": {
+        "industrial_employment": 163407,
+        "total_permanent_employment": 301551,
+        "large_establishment_employment": 120737
+      }
+    },
+    {
+      "territory_id": "TNG-02",
+      "region": "Tanger-Tétouan-Al Hoceïma",
+      "territory_name": "M'diq-Fnideq",
+      "year": 2024,
+      "exposure": {
+        "industrial_employment_share": 0.119,
+        "large_establishment_employment_share": 0.0456
+      },
+      "sources": {
+        "industrial_employment_share": "HCP-CEE-2024",
+        "large_establishment_employment_share": "HCP-CEE-2024"
+      },
+      "exposure_years": {
+        "industrial_employment_share": 2024,
+        "large_establishment_employment_share": 2024
+      },
+      "raw_counts": {
+        "industrial_employment": 2366,
+        "total_permanent_employment": 19881,
+        "large_establishment_employment": 907
+      }
+    },
+    {
+      "territory_id": "TNG-03",
+      "region": "Tanger-Tétouan-Al Hoceïma",
+      "territory_name": "Tétouan",
+      "year": 2024,
+      "exposure": {
+        "industrial_employment_share": 0.2696,
+        "large_establishment_employment_share": 0.1278
+      },
+      "sources": {
+        "industrial_employment_share": "HCP-CEE-2024",
+        "large_establishment_employment_share": "HCP-CEE-2024"
+      },
+      "exposure_years": {
+        "industrial_employment_share": 2024,
+        "large_establishment_employment_share": 2024
+      },
+      "raw_counts": {
+        "industrial_employment": 14101,
+        "total_permanent_employment": 52300,
+        "large_establishment_employment": 6682
+      }
+    },
+    {
+      "territory_id": "TNG-04",
+      "region": "Tanger-Tétouan-Al Hoceïma",
+      "territory_name": "Fahs-Anjra",
+      "year": 2024,
+      "exposure": {
+        "industrial_employment_share": 0.8512,
+        "large_establishment_employment_share": 0.8031
+      },
+      "sources": {
+        "industrial_employment_share": "HCP-CEE-2024",
+        "large_establishment_employment_share": "HCP-CEE-2024"
+      },
+      "exposure_years": {
+        "industrial_employment_share": 2024,
+        "large_establishment_employment_share": 2024
+      },
+      "raw_counts": {
+        "industrial_employment": 35330,
+        "total_permanent_employment": 41507,
+        "large_establishment_employment": 33334
+      }
+    },
+    {
+      "territory_id": "TNG-05",
+      "region": "Tanger-Tétouan-Al Hoceïma",
+      "territory_name": "Larache",
+      "year": 2024,
+      "exposure": {
+        "industrial_employment_share": 0.3165,
+        "large_establishment_employment_share": 0.2516
+      },
+      "sources": {
+        "industrial_employment_share": "HCP-CEE-2024",
+        "large_establishment_employment_share": "HCP-CEE-2024"
+      },
+      "exposure_years": {
+        "industrial_employment_share": 2024,
+        "large_establishment_employment_share": 2024
+      },
+      "raw_counts": {
+        "industrial_employment": 15795,
+        "total_permanent_employment": 49908,
+        "large_establishment_employment": 12555
+      }
+    },
+    {
+      "territory_id": "TNG-06",
+      "region": "Tanger-Tétouan-Al Hoceïma",
+      "territory_name": "Ouezzane",
+      "year": 2024,
+      "exposure": {
+        "industrial_employment_share": 0.1903,
+        "large_establishment_employment_share": 0.0
+      },
+      "sources": {
+        "industrial_employment_share": "HCP-CEE-2024",
+        "large_establishment_employment_share": "HCP-CEE-2024"
+      },
+      "exposure_years": {
+        "industrial_employment_share": 2024,
+        "large_establishment_employment_share": 2024
+      },
+      "raw_counts": {
+        "industrial_employment": 1595,
+        "total_permanent_employment": 8383,
+        "large_establishment_employment": 0
+      }
+    },
+    {
+      "territory_id": "TNG-07",
+      "region": "Tanger-Tétouan-Al Hoceïma",
+      "territory_name": "Chefchaouen",
+      "year": 2024,
+      "exposure": {
+        "industrial_employment_share": 0.1166,
+        "large_establishment_employment_share": 0.0
+      },
+      "sources": {
+        "industrial_employment_share": "HCP-CEE-2024",
+        "large_establishment_employment_share": "HCP-CEE-2024"
+      },
+      "exposure_years": {
+        "industrial_employment_share": 2024,
+        "large_establishment_employment_share": 2024
+      },
+      "raw_counts": {
+        "industrial_employment": 1295,
+        "total_permanent_employment": 11109,
+        "large_establishment_employment": 0
+      }
+    },
+    {
+      "territory_id": "TNG-08",
+      "region": "Tanger-Tétouan-Al Hoceïma",
+      "territory_name": "Al Hoceïma",
+      "year": 2024,
+      "exposure": {
+        "industrial_employment_share": 0.1322,
+        "large_establishment_employment_share": 0.0
+      },
+      "sources": {
+        "industrial_employment_share": "HCP-CEE-2024",
+        "large_establishment_employment_share": "HCP-CEE-2024"
+      },
+      "exposure_years": {
+        "industrial_employment_share": 2024,
+        "large_establishment_employment_share": 2024
+      },
+      "raw_counts": {
+        "industrial_employment": 2235,
+        "total_permanent_employment": 16908,
+        "large_establishment_employment": 0
+      }
+    }
+  ]
+}

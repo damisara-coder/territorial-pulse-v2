@@ -1,0 +1,247 @@
+{
+  "metadata": {
+    "dataset_version": "0.3.0-mock",
+    "contract_version": "0.3.0",
+    "generated_at": "2026-11-30T22:41:07+00:00",
+    "region_scope": [
+      "Tanger-Tétouan-Al Hoceïma"
+    ],
+    "reference_year": 2024,
+    "territory_count": 8,
+    "indicator_keys": [
+      "unemployment_rate",
+      "population",
+      "establishment_count",
+      "tourism_activity",
+      "night_lights"
+    ],
+    "is_mock": true,
+    "warning": "DONNEES FICTIVES — NE PAS PUBLIER NI PRESENTER COMME UN RESULTAT"
+  },
+  "territories": [
+    {
+      "territory_id": "TNG-01",
+      "region": "Tanger-Tétouan-Al Hoceïma",
+      "territory_name": "Tanger-Assilah",
+      "admin_code": null,
+      "year": 2024,
+      "indicators": {
+        "unemployment_rate": 16.5,
+        "population": 364000,
+        "establishment_count": 6082,
+        "tourism_activity": 1818000,
+        "night_lights": 16.04
+      },
+      "sources": {
+        "unemployment_rate": "MOCK",
+        "population": "MOCK",
+        "establishment_count": "MOCK",
+        "tourism_activity": "MOCK",
+        "night_lights": "MOCK"
+      },
+      "indicator_years": {
+        "unemployment_rate": 2024,
+        "population": 2024,
+        "establishment_count": 2024,
+        "tourism_activity": 2024,
+        "night_lights": 2024
+      }
+    },
+    {
+      "territory_id": "TNG-02",
+      "region": "Tanger-Tétouan-Al Hoceïma",
+      "territory_name": "M'diq-Fnideq",
+      "admin_code": null,
+      "year": 2024,
+      "indicators": {
+        "unemployment_rate": 7.6,
+        "population": 693000,
+        "establishment_count": 24196,
+        "tourism_activity": 1526000,
+        "night_lights": 29.74
+      },
+      "sources": {
+        "unemployment_rate": "MOCK",
+        "population": "MOCK",
+        "establishment_count": "MOCK",
+        "tourism_activity": "MOCK",
+        "night_lights": "MOCK"
+      },
+      "indicator_years": {
+        "unemployment_rate": 2024,
+        "population": 2024,
+        "establishment_count": 2024,
+        "tourism_activity": 2024,
+        "night_lights": 2024
+      }
+    },
+    {
+      "territory_id": "TNG-03",
+      "region": "Tanger-Tétouan-Al Hoceïma",
+      "territory_name": "Tétouan",
+      "admin_code": null,
+      "year": 2024,
+      "indicators": {
+        "unemployment_rate": 20.5,
+        "population": 1388000,
+        "establishment_count": 27874,
+        "tourism_activity": 1830000,
+        "night_lights": 0.57
+      },
+      "sources": {
+        "unemployment_rate": "MOCK",
+        "population": "MOCK",
+        "establishment_count": "MOCK",
+        "tourism_activity": "MOCK",
+        "night_lights": "MOCK"
+      },
+      "indicator_years": {
+        "unemployment_rate": 2024,
+        "population": 2024,
+        "establishment_count": 2024,
+        "tourism_activity": 2024,
+        "night_lights": 2024
+      }
+    },
+    {
+      "territory_id": "TNG-04",
+      "region": "Tanger-Tétouan-Al Hoceïma",
+      "territory_name": "Fahs-Anjra",
+      "admin_code": null,
+      "year": 2024,
+      "indicators": {
+        "unemployment_rate": 7.8,
+        "population": 502000,
+        "establishment_count": 18733,
+        "tourism_activity": null,
+        "night_lights": 10.95
+      },
+      "sources": {
+        "unemployment_rate": "MOCK",
+        "population": "MOCK",
+        "establishment_count": "MOCK",
+        "tourism_activity": null,
+        "night_lights": "MOCK"
+      },
+      "indicator_years": {
+        "unemployment_rate": 2024,
+        "population": 2024,
+        "establishment_count": 2024,
+        "tourism_activity": null,
+        "night_lights": 2024
+      }
+    },
+    {
+      "territory_id": "TNG-05",
+      "region": "Tanger-Tétouan-Al Hoceïma",
+      "territory_name": "Larache",
+      "admin_code": null,
+      "year": 2024,
+      "indicators": {
+        "unemployment_rate": 22.3,
+        "population": 1368000,
+        "establishment_count": 36015,
+        "tourism_activity": 171000,
+        "night_lights": 36.61
+      },
+      "sources": {
+        "unemployment_rate": "MOCK",
+        "population": "MOCK",
+        "establishment_count": "MOCK",
+        "tourism_activity": "MOCK",
+        "night_lights": "MOCK"
+      },
+      "indicator_years": {
+        "unemployment_rate": 2024,
+        "population": 2024,
+        "establishment_count": 2024,
+        "tourism_activity": 2024,
+        "night_lights": 2024
+      }
+    },
+    {
+      "territory_id": "TNG-06",
+      "region": "Tanger-Tétouan-Al Hoceïma",
+      "territory_name": "Ouezzane",
+      "admin_code": null,
+      "year": 2024,
+      "indicators": {
+        "unemployment_rate": 15.3,
+        "population": 1267000,
+        "establishment_count": 42682,
+        "tourism_activity": 72000,
+        "night_lights": 3.72
+      },
+      "sources": {
+        "unemployment_rate": "MOCK",
+        "population": "MOCK",
+        "establishment_count": "MOCK",
+        "tourism_activity": "MOCK",
+        "night_lights": "MOCK"
+      },
+      "indicator_years": {
+        "unemployment_rate": 2024,
+        "population": 2024,
+        "establishment_count": 2024,
+        "tourism_activity": 2024,
+        "night_lights": 2024
+      }
+    },
+    {
+      "territory_id": "TNG-07",
+      "region": "Tanger-Tétouan-Al Hoceïma",
+      "territory_name": "Chefchaouen",
+      "admin_code": null,
+      "year": 2024,
+      "indicators": {
+        "unemployment_rate": 20.1,
+        "population": 890000,
+        "establishment_count": 18744,
+        "tourism_activity": 154000,
+        "night_lights": 38.68
+      },
+      "sources": {
+        "unemployment_rate": "MOCK",
+        "population": "MOCK",
+        "establishment_count": "MOCK",
+        "tourism_activity": "MOCK",
+        "night_lights": "MOCK"
+      },
+      "indicator_years": {
+        "unemployment_rate": 2024,
+        "population": 2024,
+        "establishment_count": 2024,
+        "tourism_activity": 2024,
+        "night_lights": 2024
+      }
+    },
+    {
+      "territory_id": "TNG-08",
+      "region": "Tanger-Tétouan-Al Hoceïma",
+      "territory_name": "Al Hoceïma",
+      "admin_code": null,
+      "year": 2024,
+      "indicators": {
+        "unemployment_rate": 9.6,
+        "population": 520000,
+        "establishment_count": 20144,
+        "tourism_activity": 549000,
+        "night_lights": 39.67
+      },
+      "sources": {
+        "unemployment_rate": "MOCK",
+        "population": "MOCK",
+        "establishment_count": "MOCK",
+        "tourism_activity": "MOCK",
+        "night_lights": "MOCK"
+      },
+      "indicator_years": {
+        "unemployment_rate": 2024,
+        "population": 2024,
+        "establishment_count": 2024,
+        "tourism_activity": 2024,
+        "night_lights": 2024
+      }
+    }
+  ]
+}

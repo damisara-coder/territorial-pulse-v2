@@ -1,0 +1,221 @@
+{
+  "metadata": {
+    "is_mock": true,
+    "warning": "RÉSULTATS ANALYTICS FICTIFS — NE PAS PUBLIER",
+    "producer": "Personne 3 — fixture de développement de l'interface",
+    "purpose": "Valeurs saisies à la main, sans aucune formule. Elles ne reproduisent pas le moteur de la Personne 2 et ne doivent pas servir à le valider.",
+    "generated_at": "2026-12-02",
+    "contract_status": "Provisoire — suit le plan de réalisation (section 5.B). Les résultats sont considérés relatifs à la dernière année des données territoriales."
+  },
+  "results": [
+    {
+      "territory_id": "TNG-01",
+      "pulse_score": 81,
+      "scores": {
+        "employment": 66,
+        "business": 92,
+        "tourism": 95,
+        "night_lights": 100
+      },
+      "trend": {
+        "direction": "improving",
+        "variation": 3.5
+      },
+      "recommendations": [
+        {
+          "title": "Étudier l'écart entre emplois créés et compétences disponibles",
+          "priority": "medium",
+          "reason": "Dynamisme entrepreneurial élevé alors que le score emploi reste intermédiaire (valeurs fictives).",
+          "actions": [
+            "Étudier les besoins de recrutement des entreprises",
+            "Examiner l'offre de formation professionnelle locale"
+          ]
+        }
+      ]
+    },
+    {
+      "territory_id": "TNG-02",
+      "pulse_score": 74,
+      "scores": {
+        "employment": 79,
+        "business": 70,
+        "tourism": 72,
+        "night_lights": 80
+      },
+      "trend": {
+        "direction": "improving",
+        "variation": 2.1
+      },
+      "recommendations": [
+        {
+          "title": "Étudier la saisonnalité de l'activité touristique",
+          "priority": "low",
+          "reason": "Activité touristique élevée, potentiellement concentrée sur une saison (valeurs fictives).",
+          "actions": [
+            "Analyser la répartition mensuelle des nuitées",
+            "Étudier les leviers d'étalement de la saison"
+          ]
+        }
+      ]
+    },
+    {
+      "territory_id": "TNG-03",
+      "pulse_score": 52,
+      "scores": {
+        "employment": 48,
+        "business": 61,
+        "tourism": 45,
+        "night_lights": 55
+      },
+      "trend": {
+        "direction": "stable",
+        "variation": 0.4
+      },
+      "recommendations": [
+        {
+          "title": "Renforcer l'insertion professionnelle",
+          "priority": "high",
+          "reason": "Score emploi faible et en légère dégradation (valeurs fictives).",
+          "actions": [
+            "Étudier les besoins des entreprises",
+            "Proposer des formations adaptées"
+          ]
+        }
+      ]
+    },
+    {
+      "territory_id": "TNG-04",
+      "pulse_score": 58,
+      "scores": {
+        "employment": null,
+        "business": 74,
+        "tourism": null,
+        "night_lights": 38
+      },
+      "trend": {
+        "direction": "improving",
+        "variation": 6.8
+      },
+      "recommendations": [
+        {
+          "title": "Compléter la couverture des données avant interprétation",
+          "priority": "medium",
+          "reason": "Deux dimensions sur quatre sont indisponibles : le score repose sur une couverture partielle (valeurs fictives).",
+          "actions": [
+            "Vérifier la disponibilité de données d'emploi infrarégionales",
+            "Interpréter le score avec prudence"
+          ]
+        }
+      ]
+    },
+    {
+      "territory_id": "TNG-05",
+      "pulse_score": 41,
+      "scores": {
+        "employment": 36,
+        "business": 44,
+        "tourism": 22,
+        "night_lights": 20
+      },
+      "trend": {
+        "direction": "declining",
+        "variation": -1.9
+      },
+      "recommendations": [
+        {
+          "title": "Signaler le territoire pour une analyse approfondie",
+          "priority": "high",
+          "reason": "Plusieurs indicateurs se dégradent simultanément (valeurs fictives).",
+          "actions": [
+            "Examiner l'évolution du tissu d'établissements",
+            "Étudier les causes du recul de l'activité touristique"
+          ]
+        },
+        {
+          "title": "Étudier l'offre et l'accessibilité touristiques",
+          "priority": "medium",
+          "reason": "Activité touristique faible relativement au panel (valeurs fictives).",
+          "actions": [
+            "Étudier l'offre d'hébergement et les services",
+            "Examiner l'accessibilité et la promotion"
+          ]
+        }
+      ]
+    },
+    {
+      "territory_id": "TNG-06",
+      "pulse_score": 37,
+      "scores": {
+        "employment": null,
+        "business": 40,
+        "tourism": 28,
+        "night_lights": 15
+      },
+      "trend": {
+        "direction": "declining",
+        "variation": -3.2
+      },
+      "recommendations": [
+        {
+          "title": "Étudier les programmes d'accompagnement à la création d'entreprises",
+          "priority": "high",
+          "reason": "Dynamisme entrepreneurial faible et en recul (valeurs fictives).",
+          "actions": [
+            "Recenser les dispositifs d'accompagnement existants",
+            "Étudier les freins à la création d'entreprises"
+          ]
+        }
+      ]
+    },
+    {
+      "territory_id": "TNG-07",
+      "pulse_score": 33,
+      "scores": {
+        "employment": null,
+        "business": 38,
+        "tourism": 30,
+        "night_lights": 4
+      },
+      "trend": {
+        "direction": "stable",
+        "variation": 0.8
+      },
+      "recommendations": [
+        {
+          "title": "Étudier le potentiel touristique sous-exploité",
+          "priority": "medium",
+          "reason": "Activité touristique en hausse mais encore faible relativement au panel (valeurs fictives).",
+          "actions": [
+            "Étudier l'offre et l'accessibilité",
+            "Examiner les services et la promotion"
+          ]
+        }
+      ]
+    },
+    {
+      "territory_id": "TNG-08",
+      "pulse_score": 22,
+      "scores": {
+        "employment": null,
+        "business": 25,
+        "tourism": null,
+        "night_lights": 0
+      },
+      "trend": {
+        "direction": "declining",
+        "variation": -0.6
+      },
+      "recommendations": [
+        {
+          "title": "Signaler le territoire pour une analyse approfondie",
+          "priority": "high",
+          "reason": "Score le plus faible du panel fictif, avec une couverture de données partielle (valeurs fictives).",
+          "actions": [
+            "Compléter les données manquantes",
+            "Examiner les indicateurs d'emploi et d'entreprises"
+          ]
+        }
+      ]
+    }
+  ]
+}
