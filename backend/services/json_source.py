@@ -4,17 +4,20 @@ Utilisé à la fois pour les données territoriales (Personne 1) et pour les
 résultats Analytics (Personne 2). Le fichier est relu automatiquement s'il change
 sur le disque : pas besoin de redémarrer le serveur quand un livrable est mis à jour.
 
-Forme de fichier attendue (provisoire, à confirmer avec les Personnes 1 et 2) :
+Formes de fichier acceptées :
 
-    {"metadata": {...}, "<items_key>": [ ... ]}
+    {"metadata": {...}, "<items_key>": [ ... ], ...autres blocs}
+    une liste JSON nue (pas de metadata → nature « undeclared »)
 
-ou une liste JSON nue (dans ce cas, pas de metadata → nature « undeclared »).
+Un producteur qui décrit ses métadonnées autrement (ex. le moteur de la Personne 2,
+bloc `meta` avec `is_synthetic`) fournit une fonction `read_metadata`. Les autres blocs
+de premier niveau sont conservés tels quels dans `Loaded.extras`.
 """
 
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from threading import Lock
 from typing import Any, Callable, Generic, TypeVar
@@ -61,6 +64,8 @@ class Loaded(Generic[T]):
     metadata: DatasetMetadata
     nature: DataNature
     content: T
+    extras: dict[str, Any] = field(default_factory=dict)
+    """Blocs de premier niveau autres que la liste et `metadata`, transmis sans modification."""
 
 
 class JsonSource(Generic[T]):
@@ -70,10 +75,17 @@ class JsonSource(Generic[T]):
     Il lève InvalidDataFileError si le contenu ne respecte pas le contrat.
     """
 
-    def __init__(self, path: Path, items_key: str, parse: Callable[[list[Any]], T]) -> None:
+    def __init__(
+        self,
+        path: Path,
+        items_key: str | tuple[str, ...],
+        parse: Callable[[list[Any]], T],
+        read_metadata: Callable[[dict[str, Any]], DatasetMetadata | None] | None = None,
+    ) -> None:
         self.path = path
-        self.items_key = items_key
+        self.items_keys = (items_key,) if isinstance(items_key, str) else items_key
         self._parse = parse
+        self._read_metadata = read_metadata
         self._lock = Lock()
         self._cache: Loaded[T] | None = None
         self._cache_mtime: float | None = None
@@ -106,15 +118,22 @@ class JsonSource(Generic[T]):
                 {"file": file_label, "line": exc.lineno, "column": exc.colno},
             ) from exc
 
+        items_key = next(
+            (k for k in self.items_keys if isinstance(payload, dict) and isinstance(payload.get(k), list)), None
+        )
+        extras: dict[str, Any] = {}
         if isinstance(payload, list):
             metadata, items = DatasetMetadata(), payload
-        elif isinstance(payload, dict) and isinstance(payload.get(self.items_key), list):
-            metadata = DatasetMetadata.model_validate(payload.get("metadata") or {})
-            items = payload[self.items_key]
+        elif items_key is not None:
+            custom = self._read_metadata(payload) if self._read_metadata else None
+            metadata = custom or DatasetMetadata.model_validate(payload.get("metadata") or {})
+            items = payload[items_key]
+            extras = {k: v for k, v in payload.items() if k not in (items_key, "metadata")}
         else:
             found = sorted(payload.keys()) if isinstance(payload, dict) else type(payload).__name__
+            expected = " ou ".join(f"« {k} »" for k in self.items_keys)
             raise InvalidDataFileError(
-                f"Structure inattendue : une liste ou un objet avec la clé « {self.items_key} » est attendu.",
+                f"Structure inattendue : une liste ou un objet avec la clé {expected} est attendu.",
                 {"file": file_label, "found": found},
             )
 
@@ -122,6 +141,7 @@ class JsonSource(Generic[T]):
             metadata=metadata,
             nature=detect_nature(self.path, metadata),
             content=self._parse(items),
+            extras=extras,
         )
 
     # ------------------------------------------------------------------ statut

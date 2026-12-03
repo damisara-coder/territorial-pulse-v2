@@ -1,7 +1,8 @@
 # Contrat de l'API — Territorial Pulse (PROVISOIRE)
 
 **Responsable :** Personne 3 · **Statut :** provisoire. Données territoriales alignées sur le contrat de la Personne 1
-(`docs/api_contract.md` v0.3.0) ; résultats Analytics encore en attente de validation avec la Personne 2
+(`docs/api_contract.md` v0.3.0) ; résultats Analytics lus dans la sortie du moteur de la Personne 2
+(`outputs/analytics.json`, produit par `python -m analytics.pipeline.run`)
 et de la validation des points listés dans [`integration_requests.md`](integration_requests.md).
 
 Ce document décrit ce que l'API **expose**. Il ne remplace pas le contrat de données de la
@@ -83,20 +84,30 @@ Pour les erreurs `validation_error` produites par FastAPI (type ou bornes d'un p
 | `GET /api/ranking` | `region?: str`, `year?: int`, `limit?: int (1–100)` | `year`, `total`, `method`, `items: [{position, territory_id, territory_name, region, pulse_score, trend}]`, `unranked`, `meta` | 422, 503 |
 | `GET /api/compare` | `ids: str` (2 à 5 ids séparés par des virgules), `year?: int` | `year`, `territories: [{territory, indicators, sources, indicator_years, analytics}]`, `meta` | 404, 422, 503 |
 | `GET /api/recommendations/{territory_id}` | — | `territory`, `pulse_score`, `recommendations`, `meta` | 404, 503 |
+| `GET /api/analytics/summary` *(ajouté)* | — | `available`, `engine_meta`, `methodology`, `region_summary`, `typology` (blocs du moteur transmis tels quels), `meta` | 503 |
 | `GET /api/recommendations` *(ajouté)* | `region?: str`, `priority?: str` | `items: [{territory, pulse_score, recommendations}]`, `meta` | 503 |
 
 ### Règles particulières
 
-- **Classement (`/ranking`, `rank`)** : `method: "pulse_score_order"`, c'est-à-dire un tri
-  décroissant du `pulse_score` fourni par la Personne 2. Ce n'est pas un calcul. Les
+- **Classement (`/ranking`, `rank`)** : `method: "analytics_rank"` quand le moteur fournit un
+  `rank` pour chaque territoire classé : ce rang et son intervalle (`rank_interval`, rangs
+  possibles selon la sensibilité aux poids) sont repris tels quels. À défaut (fixture de
+  développement, panel filtré), `method: "pulse_score_order"` : tri décroissant du
+  `pulse_score` fourni. Ce n'est pas un calcul. Les
   territoires sans `pulse_score` sont listés dans `unranked`, jamais classés derniers.
   En cas d'égalité, les territoires partagent le même rang (1, 2, 2, 4), pour ne pas les
   départager arbitrairement. `total` compte tous les territoires classés, même avec `limit`.
   Le `rank` du dashboard est calculé sur tout le panel de l'année, toutes régions confondues.
   Si la Personne 2 fournit son propre classement, il remplacera ce tri.
-- **Année des résultats Analytics** : le contrat B ne contient pas d'année. En attendant
-  une décision, les résultats sont considérés comme portant sur **la dernière année** des
-  données territoriales. Pour une autre année, `analytics` vaut `null`.
+- **Année des résultats Analytics** : celle déclarée par le moteur (`meta.latest_period`,
+  « 2024 » ou « 2024-06 ») ; à défaut, la dernière année des données territoriales. Pour une
+  autre année, `analytics` vaut `null`. Un écart d'année ou de version des données
+  (`data_quality.dataset_version`) entre le moteur et les données servies est signalé par
+  `/api/health`.
+- **Résultats du moteur** : chaque résultat par territoire est servi tel quel dans `analytics`,
+  y compris les champs propres au moteur (`coverage`, `reliable`, `rank`, `rank_interval`,
+  `typology`, `narrative`, et dans les recommandations `id`, `rule`, `evidence`,
+  `disclaimer`). La nature (`real` / `mock`) vient de `meta.is_synthetic`.
 - **Données territoriales (contrat v0.3.0)** : lues sous la clé `territories`. `territory.admin_code`
   et `indicator_years` sont copiés tels quels, sans conversion de type. `indicator_years[k]` donne
   l'année réelle de la valeur `k`, qui peut être antérieure à `territory.year` (ex. nuitées 2019 pour
@@ -134,9 +145,10 @@ Pour les erreurs `validation_error` produites par FastAPI (type ou bornes d'un p
 
 | Variable | Défaut | Rôle |
 |---|---|---|
-| `TERRITORIAL_DATA_PATH` | `backend/fixtures/dev_territorial_data.json` | Données territoriales |
-| `ANALYTICS_RESULTS_PATH` | `backend/fixtures/dev_analytics_results.json` | Résultats Analytics |
+| `DATA_SOURCE` | `auto` | `auto` : livrables réels si `data/processed/territorial_data.json` ET `outputs/analytics.json` existent, sinon fixtures ; `real` ; `dev` |
+| `TERRITORIAL_DATA_PATH` | selon `DATA_SOURCE` | Données territoriales (prime sur `DATA_SOURCE`) |
+| `ANALYTICS_RESULTS_PATH` | selon `DATA_SOURCE` | Résultats Analytics (prime sur `DATA_SOURCE`) |
 | `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Origines autorisées (frontend Vite) |
 
-Passer aux données réelles = changer `TERRITORIAL_DATA_PATH` vers
-`data/processed/territorial_data.json`, comme prévu par le README du dépôt.
+Les données et les résultats sont choisis ensemble pour ne pas mélanger sans le vouloir des
+indicateurs réels et des analyses fictives.

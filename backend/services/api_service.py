@@ -6,9 +6,9 @@ backend/docs/api_endpoints.md. Il ne fait AUCUN calcul statistique :
 
 - les indicateurs et sources sont copiés tels quels ;
 - les résultats Analytics sont copiés tels quels ;
-- le seul traitement est un tri décroissant du pulse_score fourni
-  (méthode `pulse_score_order`), avec rang de compétition en cas d'égalité
-  (1, 2, 2, 4), pour ne pas départager arbitrairement deux territoires.
+- le classement reprend le rang calculé par le moteur de la Personne 2
+  (méthode `analytics_rank`) ; à défaut seulement, il trie le pulse_score fourni
+  (méthode `pulse_score_order`, rang 1, 2, 2, 4 en cas d'égalité).
 
 Les routes FastAPI ne font qu'appeler ces méthodes : toute la logique est
 testable sans serveur HTTP.
@@ -20,6 +20,7 @@ from functools import lru_cache
 
 from api.schemas.analytics import AnalyticsResult
 from api.schemas.responses import (
+    AnalyticsSummaryResponse,
     CompareItem,
     CompareResponse,
     DashboardResponse,
@@ -29,6 +30,7 @@ from api.schemas.responses import (
     RankInfo,
     RankingItem,
     RankingResponse,
+    RankMethod,
     RecommendationsListResponse,
     RecommendationsResponse,
     RegionsResponse,
@@ -69,13 +71,20 @@ class ApiService:
 
     # ------------------------------------------------------------------ utilitaires
 
+    def _engine_year(self) -> int | None:
+        """Année déclarée par le moteur de la Personne 2 (`meta.latest_period`, ex. « 2024 » ou « 2024-06 »)."""
+        period = self.analytics.engine_meta().get("latest_period")
+        if isinstance(period, str) and len(period) >= 4 and period[:4].isdigit():
+            return int(period[:4])
+        return None
+
     def _analytics_year(self) -> int | None:
         """Année à laquelle se rapportent les résultats Analytics.
 
-        Le contrat B ne contient pas d'année (proposition A5 en attente) : on considère
-        que les résultats portent sur la dernière année des données territoriales.
+        Celle déclarée par le moteur si elle existe ; sinon (fixture de développement),
+        la dernière année des données territoriales.
         """
-        return self.data.latest_year()
+        return self._engine_year() or self.data.latest_year()
 
     def _analytics_for(self, record: TerritorialRecord) -> AnalyticsResult | None:
         if record.year != self._analytics_year():
@@ -92,10 +101,16 @@ class ApiService:
 
     def _ranked(
         self, year: int | None = None, region: str | None = None
-    ) -> tuple[list[RankingItem], list[TerritoryRef]]:
-        """Tri décroissant du pulse_score fourni. Les territoires sans score vont dans `unranked`."""
+    ) -> tuple[list[RankingItem], list[TerritoryRef], RankMethod]:
+        """Classement des territoires ayant un score. Les autres vont dans `unranked`.
+
+        Le rang du moteur est repris tel quel quand chaque territoire classé en a un et que
+        le panel n'est pas restreint (un rang calculé sur tout le panel n'a pas de sens sur
+        un sous-ensemble) ; sinon, tri décroissant du pulse_score fourni.
+        """
         target = year if year is not None else self.data.latest_year()
         panel = self.data.panel(target, region)
+        full_panel = region is None or len(panel) == len(self.data.panel(target))
         results = self.analytics.results_or_empty() if target == self._analytics_year() else {}
 
         scored: list[tuple[float, TerritorialRecord, AnalyticsResult]] = []
@@ -107,11 +122,20 @@ class ApiService:
             else:
                 scored.append((result.pulse_score, record, result))
 
-        scored.sort(key=lambda item: (-item[0], item[1].territory_name))
+        engine_ranks = scored and full_panel and all(r.rank is not None for _, _, r in scored)
+        method: RankMethod = "analytics_rank" if engine_ranks else "pulse_score_order"
+        if method == "analytics_rank":
+            scored.sort(key=lambda item: (item[2].rank, item[1].territory_name))
+        else:
+            scored.sort(key=lambda item: (-item[0], item[1].territory_name))
+
         items: list[RankingItem] = []
         for index, (score, record, result) in enumerate(scored):
             previous = items[-1] if items else None
-            position = previous.position if previous and previous.pulse_score == score else index + 1
+            if method == "analytics_rank" and result.rank is not None:
+                position = result.rank
+            else:
+                position = previous.position if previous and previous.pulse_score == score else index + 1
             items.append(
                 RankingItem(
                     position=position,
@@ -120,9 +144,32 @@ class ApiService:
                     region=record.region,
                     pulse_score=score,
                     trend=result.trend,
+                    rank_interval=result.rank_interval,
                 )
             )
-        return items, unranked
+        return items, unranked, method
+
+    def _engine_consistency_issues(self, data_available: bool, analytics_available: bool) -> list[str]:
+        """Vérifie que les résultats du moteur ont été calculés sur les données servies."""
+        meta = self.analytics.engine_meta()
+        if not (data_available and analytics_available and meta):
+            return []
+        issues: list[str] = []
+        engine_year, data_year = self._engine_year(), self.data.latest_year()
+        if engine_year is not None and engine_year != data_year:
+            issues.append(
+                f"Les résultats d'analyse portent sur {engine_year} mais les données les plus récentes "
+                f"sur {data_year} : ils ne sont affichés que pour {engine_year}."
+            )
+        quality = meta.get("data_quality")
+        engine_version = quality.get("dataset_version") if isinstance(quality, dict) else None
+        data_version = (self.data.loaded().metadata.model_extra or {}).get("dataset_version")
+        if engine_version and data_version and engine_version != data_version:
+            issues.append(
+                f"Résultats d'analyse calculés sur la version {engine_version} des données, alors que la version "
+                f"servie est {data_version} : relancer le moteur d'analyse."
+            )
+        return issues
 
     # ------------------------------------------------------------------ endpoints
 
@@ -147,6 +194,7 @@ class ApiService:
                 issues.append(f"Résultats Analytics pour des territoires absents des données : {', '.join(unknown)}.")
             if missing := sorted(panel_ids - result_ids):
                 issues.append(f"Territoires sans résultat Analytics : {', '.join(missing)}.")
+        issues.extend(self._engine_consistency_issues(data_status.available, analytics_status.available))
         for label, status in (("territoriales", data_status), ("Analytics", analytics_status)):
             if status.available and status.nature == "undeclared":
                 issues.append(f"Données {label} sans « is_mock » déclaré : traitées comme non vérifiées.")
@@ -173,9 +221,11 @@ class ApiService:
 
         rank: RankInfo | None = None
         if analytics is not None and analytics.pulse_score is not None:
-            ranked, _ = self._ranked(record.year)
-            position = next(i.position for i in ranked if i.territory_id == territory_id)
-            rank = RankInfo(position=position, total=len(ranked), method="pulse_score_order")
+            ranked, _, method = self._ranked(record.year)
+            item = next(i for i in ranked if i.territory_id == territory_id)
+            rank = RankInfo(
+                position=item.position, total=len(ranked), method=method, rank_interval=item.rank_interval
+            )
 
         return DashboardResponse(
             territory=_ref(record),
@@ -197,11 +247,11 @@ class ApiService:
 
     def ranking(self, region: str | None = None, year: int | None = None, limit: int | None = None) -> RankingResponse:
         target = year if year is not None else self.data.latest_year()
-        items, unranked = self._ranked(target, region)
+        items, unranked, method = self._ranked(target, region)
         return RankingResponse(
             year=target,
             total=len(items),
-            method="pulse_score_order",
+            method=method,
             items=items[:limit] if limit is not None else items,
             unranked=unranked,
             meta=self._meta(str(target) if target is not None else None, target),
@@ -288,6 +338,26 @@ class ApiService:
             items=items, meta=self._meta(str(year) if year is not None else None, year)
         )
 
+
+    def analytics_summary(self) -> AnalyticsSummaryResponse:
+        """Blocs globaux du moteur de la Personne 2 (méthodologie, synthèse régionale, typologie…).
+
+        Transmis tels quels. Si les résultats ne viennent pas du moteur (fixture), `available` vaut false.
+        """
+        engine = self.analytics.engine_or_empty()
+        blocks = {
+            k: engine.get(k) if isinstance(engine.get(k), dict) else None
+            for k in ("meta", "methodology", "region_summary", "typology")
+        }
+        year = self._analytics_year()
+        return AnalyticsSummaryResponse(
+            available=blocks["meta"] is not None,
+            engine_meta=blocks["meta"],
+            methodology=blocks["methodology"],
+            region_summary=blocks["region_summary"],
+            typology=blocks["typology"],
+            meta=self._meta(str(year) if year is not None else None, year),
+        )
 
 @lru_cache(maxsize=1)
 def get_api_service() -> ApiService:

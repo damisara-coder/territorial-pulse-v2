@@ -10,7 +10,7 @@ sont fictives. Le frontend s'en sert pour afficher le badge « données fictives
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -26,10 +26,10 @@ DataNature = Literal["dev_fixture", "mock", "real", "undeclared"]
 - undeclared  : `is_mock` absent. Jamais présentées comme réelles.
 """
 
-RankMethod = Literal["pulse_score_order"]
-"""Méthode de classement. Pour l'instant : simple tri décroissant du pulse_score
-fourni par la Personne 2 (aucun calcul). Une méthode fournie par l'Analytics
-pourra être ajoutée ici après validation."""
+RankMethod = Literal["analytics_rank", "pulse_score_order"]
+"""Méthode de classement :
+- analytics_rank    : rang calculé par le moteur de la Personne 2 (champ `rank`), repris tel quel ;
+- pulse_score_order : à défaut, tri décroissant du pulse_score fourni (aucun calcul)."""
 
 
 # ---------------------------------------------------------------- meta / statut
@@ -69,6 +69,9 @@ class RankInfo(BaseModel):
     position: int = Field(ge=1)
     total: int = Field(ge=1)
     method: RankMethod
+    rank_interval: list[int] | None = Field(
+        default=None, description="Rangs possibles selon la sensibilité aux poids (moteur de la Personne 2)."
+    )
 
 
 # ---------------------------------------------------------------- endpoints
@@ -136,6 +139,7 @@ class RankingItem(BaseModel):
     region: str
     pulse_score: float
     trend: Trend | None = None
+    rank_interval: list[int] | None = None
 
 
 class RankingResponse(BaseModel):
@@ -179,6 +183,24 @@ class RecommendationsListResponse(BaseModel):
     """Réponse de GET /api/recommendations (endpoint ajouté : tous les territoires)."""
 
     items: list[TerritoryRecommendations]
+    meta: Meta
+
+
+class AnalyticsSummaryResponse(BaseModel):
+    """Blocs globaux du moteur de la Personne 2, transmis tels quels (structure définie par elle).
+
+    `available` vaut false si les résultats ne proviennent pas du moteur (fixture de
+    développement) ou sont indisponibles : les autres champs valent alors null.
+    """
+
+    available: bool
+    engine_meta: dict[str, Any] | None = Field(
+        default=None,
+        description="Bloc `meta` du moteur : période, mode de données, avis sur l'indice partiel, capacités, qualité.",
+    )
+    methodology: dict[str, Any] | None = Field(default=None, description="Formule, poids, normalisation, indicateurs.")
+    region_summary: dict[str, Any] | None = Field(default=None, description="Synthèse régionale du moteur.")
+    typology: dict[str, Any] | None = Field(default=None, description="Profils de territoires calculés par le moteur.")
     meta: Meta
 
 

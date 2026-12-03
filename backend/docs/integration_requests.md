@@ -31,6 +31,21 @@ optionnelle et rétrocompatible.
 
 ## 2. À valider avec la Personne 2 (Analytics)
 
+**État au 2026-12-03 :** la branche `features/analytics-engine` est intégrée. Le backend lit
+`outputs/analytics.json` sans modifier le moteur. Résolus : A1 (fichier JSON), A2
+(`is_synthetic`), A4 (`evidence`, sous forme d'objet), A5 (`meta.latest_period`), A6 et A7
+(valeurs constatées), A8 (poids et couverture), A9 (composantes), A10 (rang fourni).
+
+Points constatés lors de l'intégration, à transmettre à la Personne 2 :
+- `analytics/tests/assistant/` importe `analytics.assistant`, absent de la branche : 2 fichiers
+  de tests ne se chargent pas (les 54 autres tests passent).
+- Avec une seule période, `trend.direction` vaut « stable » alors que `variation` est `null` :
+  l'interface affiche « tendance non calculable ». Une valeur explicite (ex. `null`) serait plus sûre.
+- La règle `high_dynamism` (« stable ou en hausse sur 12 mois ») se déclenche alors que
+  `tpi_change_12m` vaut `null` : une évolution non calculée semble traitée comme satisfaite.
+- A3 (`signal`) reste ouvert : `reason` est affiché à la place.
+
+
 | # | Proposition | Pourquoi | Impact si refusé |
 |---|---|---|---|
 | A1 | Mode de livraison : fichier JSON `{"metadata": {...}, "results": [...]}`, fonctions Python, ou les deux. Nom et emplacement du fichier. | Le backend lit actuellement un fichier. Un second connecteur peut être ajouté sans toucher aux routes. | Aucun : l'adaptateur s'adapte. |

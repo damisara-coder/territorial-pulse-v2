@@ -86,7 +86,8 @@ def test_dashboard(client):
         "night_lights": 2024,
     }
     assert body["analytics"]["pulse_score"] == 81
-    assert body["rank"] == {"position": 1, "total": 8, "method": "pulse_score_order"}
+    # Fixture de développement : pas de rang fourni par un moteur → tri du score, sans intervalle.
+    assert body["rank"] == {"position": 1, "total": 8, "method": "pulse_score_order", "rank_interval": None}
     assert body["indicators"]["population"] == 1068000
     assert_fictive_meta(body)
 
@@ -247,10 +248,11 @@ EXPECTED_PATHS = {
     "/api/compare",
     "/api/recommendations",
     "/api/recommendations/{territory_id}",
+    "/api/analytics/summary",
 }
 
 
-def test_openapi_documents_the_nine_endpoints(client):
+def test_openapi_documents_every_endpoint(client):
     schema = client.get("/openapi.json").json()
     assert set(schema["paths"]) == EXPECTED_PATHS
     for path, operations in schema["paths"].items():
@@ -287,3 +289,13 @@ def test_compare_http_exposes_indicator_years(client):
     years = {t["territory"]["territory_id"]: t["indicator_years"] for t in body["territories"]}
     assert years["TNG-02"]["tourism_activity"] == 2023
     assert years["TNG-04"]["unemployment_rate"] is None
+
+
+# ---------------------------------------------------------------- moteur d'analyse (Personne 2)
+
+
+def test_analytics_summary_with_dev_fixture(client):
+    body = client.get("/api/analytics/summary").json()
+    assert body["available"] is False
+    assert body["engine_meta"] is None and body["methodology"] is None
+    assert_fictive_meta(body)

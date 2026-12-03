@@ -24,7 +24,8 @@ backend/
 │   ├── json_source.py      # lecture JSON + cache + détection de la nature des données
 │   ├── data_service.py     # accès aux données territoriales
 │   ├── analytics_service.py# adaptateur vers les résultats Analytics (seul point de branchement)
-│   └── api_service.py      # assemble les réponses des 9 endpoints (aucun calcul métier)
+│   ├── api_service.py      # assemble les réponses des endpoints (aucun calcul métier)
+│   └── data_checks.py      # contrôles de cohérence non bloquants (années, clés)
 ├── fixtures/               # ⚠️ données FICTIVES de développement (voir fixtures/README.md)
 ├── docs/
 │   ├── api_endpoints.md        # contrat de l'API (provisoire)
@@ -68,14 +69,20 @@ uvicorn main:app --reload --env-file .env    # .env optionnel, voir .env.example
 - ReDoc : <http://localhost:8000/redoc>
 - Contrôle rapide : <http://localhost:8000/api/health>
 
-## Basculer vers les vraies données
+## Données servies
 
-Dans `backend/.env` :
+Par défaut (`DATA_SOURCE=auto`), l'API sert les livrables réels dès qu'ils sont présents dans
+le dépôt : `data/processed/territorial_data.json` (Personne 1) et `outputs/analytics.json`
+(moteur de la Personne 2). Sinon, elle sert les fixtures fictives de `backend/fixtures/`.
+`DATA_SOURCE=dev` force les fixtures ; voir `.env.example`.
 
+Pour régénérer les résultats du moteur après une nouvelle livraison de données
+(depuis la racine du dépôt) :
+
+```bash
+pip install -r analytics/requirements.txt
+python -m analytics.pipeline.run --input data/processed/territorial_data.csv
 ```
-TERRITORIAL_DATA_PATH=data/processed/territorial_data.json
-ANALYTICS_RESULTS_PATH=<fichier fourni par la Personne 2>
-```
 
-Aucun autre changement. Le badge « données fictives » disparaît seulement si le fichier
-déclare `metadata.is_mock: false`.
+La nature affichée (badge « Données réelles » ou « fictives ») vient des fichiers eux-mêmes :
+`metadata.is_mock` pour les données, `meta.is_synthetic` pour les résultats du moteur.

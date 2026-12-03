@@ -17,7 +17,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from api.routes import compare, dashboard, health, indicators, ranking, recommendations, regions, territories
+from api.routes import (
+    analytics,
+    compare,
+    dashboard,
+    health,
+    indicators,
+    ranking,
+    recommendations,
+    regions,
+    territories,
+)
 from api.schemas.responses import ErrorDetail, ErrorResponse
 from core.config import get_settings
 from core.errors import (
@@ -65,6 +75,7 @@ OPENAPI_TAGS = [
     {"name": "Classement", "description": "Classement selon le Pulse Score fourni par l'Analytics."},
     {"name": "Comparaison", "description": "Comparaison de 2 à 5 territoires."},
     {"name": "Recommandations", "description": "Pistes d'action produites par l'Analytics, servies telles quelles."},
+    {"name": "Analyse", "description": "Méthodologie et synthèse du moteur d'analyse de la Personne 2."},
 ]
 
 HTTP_STATUS_BY_ERROR: list[tuple[type[TerritorialPulseError], int]] = [
@@ -97,7 +108,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
-    for module in (health, regions, territories, dashboard, indicators, ranking, compare, recommendations):
+    for module in (health, regions, territories, dashboard, indicators, ranking, compare, recommendations, analytics):
         app.include_router(module.router, prefix=settings.api_prefix)
 
     # ------------------------------------------------------------ erreurs → HTTP (un seul endroit)

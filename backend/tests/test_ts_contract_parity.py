@@ -37,6 +37,7 @@ PAIRS: list[tuple[type[BaseModel], str]] = [
     (responses.CompareResponse, "CompareResponse"),
     (responses.TerritoryRecommendations, "TerritoryRecommendations"),
     (responses.RecommendationsListResponse, "RecommendationsListResponse"),
+    (responses.AnalyticsSummaryResponse, "AnalyticsSummaryResponse"),
 ]
 
 
