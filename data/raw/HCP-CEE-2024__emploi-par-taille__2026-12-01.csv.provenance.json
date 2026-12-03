@@ -1,0 +1,14 @@
+{
+  "source_id": "HCP-CEE-2024",
+  "fichier": "HCP-CEE-2024__emploi-par-taille__2026-12-01.csv",
+  "url": "https://resultats2024.rgphapps.ma/api/v1/chart/data",
+  "parametres": {
+    "dataset_id": 87
+  },
+  "date_telechargement": "2026-12-01",
+  "horodatage_utc": "2026-12-01T17:16:11+00:00",
+  "taille_octets": 6240,
+  "sha256": "b660fecd356267a5213f6efe1ec6edd810363c96cbceeef52e9bcceb12c9c06c",
+  "sha256_canonique": "f4f2c763a75d3f89c070118fcab9a29295aef364e2b7c4c8680f61f8aa4dd713",
+  "methode_acces": "export CSV natif du portail"
+}

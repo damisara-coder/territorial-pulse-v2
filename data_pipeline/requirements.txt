@@ -1,0 +1,29 @@
+# Dependances du pipeline de donnees (perimetre Personne 1)
+#
+# Volontairement minimal : le coeur du pipeline s'appuie sur la bibliotheque
+# standard (csv, json, hashlib, unicodedata). Moins de dependances, moins de
+# risques de version qui casse le jour de la soutenance.
+
+# --- Coeur : extraction et transformation ---
+requests>=2.31,<3
+
+# --- Agregation zonale VIIRS ---
+#
+# NOTE IMPORTANTE : pas de rasterio ni de GDAL ici, volontairement.
+# Sur la machine de developpement, une strategie de controle d'application
+# Windows (WDAC / AppLocker) refuse de charger les DLL de rasterio. C'est une
+# protection systeme, elle ne se contourne pas.
+#
+# tifffile lit le GeoTIFF en Python pur (+ numpy et imagecodecs), et sait ne
+# decoder que les tuiles d'une fenetre — indispensable, le composite VIIRS
+# mondial pesant plusieurs gigaoctets. shapely construit les masques.
+#
+# Si rasterio fonctionne chez toi, il ferait le meme travail ; le code n'en
+# depend simplement pas.
+numpy>=1.26
+tifffile>=2024.1
+imagecodecs>=2024.1
+shapely>=2.0
+
+# --- Tourisme (lecture du classeur data.gov.ma) ---
+openpyxl>=3.1
