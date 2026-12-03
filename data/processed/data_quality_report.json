@@ -1,0 +1,382 @@
+{
+  "generated_at": "2026-12-02T15:15:13+00:00",
+  "pipeline_version": "0.3.0",
+  "dataset_version": "0.3.0",
+  "contract_version": "0.3.0",
+  "coverage": {
+    "territories_expected": 8,
+    "territories_present": 8,
+    "indicators_expected": 5,
+    "cells_expected": 40,
+    "cells_filled": 25,
+    "completeness_rate": 0.625,
+    "by_indicator": {
+      "unemployment_rate": {
+        "remplis": 8,
+        "attendus": 8,
+        "taux": 1.0
+      },
+      "population": {
+        "remplis": 8,
+        "attendus": 8,
+        "taux": 1.0
+      },
+      "establishment_count": {
+        "remplis": 8,
+        "attendus": 8,
+        "taux": 1.0
+      },
+      "tourism_activity": {
+        "remplis": 1,
+        "attendus": 8,
+        "taux": 0.125
+      },
+      "night_lights": {
+        "remplis": 0,
+        "attendus": 8,
+        "taux": 0.0
+      }
+    }
+  },
+  "missing": [
+    {
+      "territory_id": "TNG-01",
+      "territory_name": "Tanger-Assilah",
+      "indicator": "night_lights",
+      "reason": "Chaine d'agregation zonale ecrite et testee, limites administratives en place. Il manque le composite VIIRS lui-meme, dont le telechargement exige un compte EOG. Lancer 'python -m data_pipeline.scripts.extract_viirs' affiche la marche a suivre.",
+      "sources_searched": [
+        "VIIRS-EOG-V22"
+      ],
+      "action": "laisse vide (NaN) — aucune estimation"
+    },
+    {
+      "territory_id": "TNG-02",
+      "territory_name": "M'diq-Fnideq",
+      "indicator": "tourism_activity",
+      "reason": "Territoire absent de la source : les nuitees sont publiees par 'destination touristique' et non par province. Sur les 12 destinations du Maroc listees, une seule appartient a la region. Les publications de l'Observatoire du Tourisme, qui seraient plus completes, exigent un compte.",
+      "sources_searched": [
+        "OBS-TOUR-TBN"
+      ],
+      "action": "laisse vide (NaN) — aucune estimation"
+    },
+    {
+      "territory_id": "TNG-02",
+      "territory_name": "M'diq-Fnideq",
+      "indicator": "night_lights",
+      "reason": "Chaine d'agregation zonale ecrite et testee, limites administratives en place. Il manque le composite VIIRS lui-meme, dont le telechargement exige un compte EOG. Lancer 'python -m data_pipeline.scripts.extract_viirs' affiche la marche a suivre.",
+      "sources_searched": [
+        "VIIRS-EOG-V22"
+      ],
+      "action": "laisse vide (NaN) — aucune estimation"
+    },
+    {
+      "territory_id": "TNG-03",
+      "territory_name": "Tétouan",
+      "indicator": "tourism_activity",
+      "reason": "Territoire absent de la source : les nuitees sont publiees par 'destination touristique' et non par province. Sur les 12 destinations du Maroc listees, une seule appartient a la region. Les publications de l'Observatoire du Tourisme, qui seraient plus completes, exigent un compte.",
+      "sources_searched": [
+        "OBS-TOUR-TBN"
+      ],
+      "action": "laisse vide (NaN) — aucune estimation"
+    },
+    {
+      "territory_id": "TNG-03",
+      "territory_name": "Tétouan",
+      "indicator": "night_lights",
+      "reason": "Chaine d'agregation zonale ecrite et testee, limites administratives en place. Il manque le composite VIIRS lui-meme, dont le telechargement exige un compte EOG. Lancer 'python -m data_pipeline.scripts.extract_viirs' affiche la marche a suivre.",
+      "sources_searched": [
+        "VIIRS-EOG-V22"
+      ],
+      "action": "laisse vide (NaN) — aucune estimation"
+    },
+    {
+      "territory_id": "TNG-04",
+      "territory_name": "Fahs-Anjra",
+      "indicator": "tourism_activity",
+      "reason": "Territoire absent de la source : les nuitees sont publiees par 'destination touristique' et non par province. Sur les 12 destinations du Maroc listees, une seule appartient a la region. Les publications de l'Observatoire du Tourisme, qui seraient plus completes, exigent un compte.",
+      "sources_searched": [
+        "OBS-TOUR-TBN"
+      ],
+      "action": "laisse vide (NaN) — aucune estimation"
+    },
+    {
+      "territory_id": "TNG-04",
+      "territory_name": "Fahs-Anjra",
+      "indicator": "night_lights",
+      "reason": "Chaine d'agregation zonale ecrite et testee, limites administratives en place. Il manque le composite VIIRS lui-meme, dont le telechargement exige un compte EOG. Lancer 'python -m data_pipeline.scripts.extract_viirs' affiche la marche a suivre.",
+      "sources_searched": [
+        "VIIRS-EOG-V22"
+      ],
+      "action": "laisse vide (NaN) — aucune estimation"
+    },
+    {
+      "territory_id": "TNG-05",
+      "territory_name": "Larache",
+      "indicator": "tourism_activity",
+      "reason": "Territoire absent de la source : les nuitees sont publiees par 'destination touristique' et non par province. Sur les 12 destinations du Maroc listees, une seule appartient a la region. Les publications de l'Observatoire du Tourisme, qui seraient plus completes, exigent un compte.",
+      "sources_searched": [
+        "OBS-TOUR-TBN"
+      ],
+      "action": "laisse vide (NaN) — aucune estimation"
+    },
+    {
+      "territory_id": "TNG-05",
+      "territory_name": "Larache",
+      "indicator": "night_lights",
+      "reason": "Chaine d'agregation zonale ecrite et testee, limites administratives en place. Il manque le composite VIIRS lui-meme, dont le telechargement exige un compte EOG. Lancer 'python -m data_pipeline.scripts.extract_viirs' affiche la marche a suivre.",
+      "sources_searched": [
+        "VIIRS-EOG-V22"
+      ],
+      "action": "laisse vide (NaN) — aucune estimation"
+    },
+    {
+      "territory_id": "TNG-06",
+      "territory_name": "Ouezzane",
+      "indicator": "tourism_activity",
+      "reason": "Territoire absent de la source : les nuitees sont publiees par 'destination touristique' et non par province. Sur les 12 destinations du Maroc listees, une seule appartient a la region. Les publications de l'Observatoire du Tourisme, qui seraient plus completes, exigent un compte.",
+      "sources_searched": [
+        "OBS-TOUR-TBN"
+      ],
+      "action": "laisse vide (NaN) — aucune estimation"
+    },
+    {
+      "territory_id": "TNG-06",
+      "territory_name": "Ouezzane",
+      "indicator": "night_lights",
+      "reason": "Chaine d'agregation zonale ecrite et testee, limites administratives en place. Il manque le composite VIIRS lui-meme, dont le telechargement exige un compte EOG. Lancer 'python -m data_pipeline.scripts.extract_viirs' affiche la marche a suivre.",
+      "sources_searched": [
+        "VIIRS-EOG-V22"
+      ],
+      "action": "laisse vide (NaN) — aucune estimation"
+    },
+    {
+      "territory_id": "TNG-07",
+      "territory_name": "Chefchaouen",
+      "indicator": "tourism_activity",
+      "reason": "Territoire absent de la source : les nuitees sont publiees par 'destination touristique' et non par province. Sur les 12 destinations du Maroc listees, une seule appartient a la region. Les publications de l'Observatoire du Tourisme, qui seraient plus completes, exigent un compte.",
+      "sources_searched": [
+        "OBS-TOUR-TBN"
+      ],
+      "action": "laisse vide (NaN) — aucune estimation"
+    },
+    {
+      "territory_id": "TNG-07",
+      "territory_name": "Chefchaouen",
+      "indicator": "night_lights",
+      "reason": "Chaine d'agregation zonale ecrite et testee, limites administratives en place. Il manque le composite VIIRS lui-meme, dont le telechargement exige un compte EOG. Lancer 'python -m data_pipeline.scripts.extract_viirs' affiche la marche a suivre.",
+      "sources_searched": [
+        "VIIRS-EOG-V22"
+      ],
+      "action": "laisse vide (NaN) — aucune estimation"
+    },
+    {
+      "territory_id": "TNG-08",
+      "territory_name": "Al Hoceïma",
+      "indicator": "tourism_activity",
+      "reason": "Territoire absent de la source : les nuitees sont publiees par 'destination touristique' et non par province. Sur les 12 destinations du Maroc listees, une seule appartient a la region. Les publications de l'Observatoire du Tourisme, qui seraient plus completes, exigent un compte.",
+      "sources_searched": [
+        "OBS-TOUR-TBN"
+      ],
+      "action": "laisse vide (NaN) — aucune estimation"
+    },
+    {
+      "territory_id": "TNG-08",
+      "territory_name": "Al Hoceïma",
+      "indicator": "night_lights",
+      "reason": "Chaine d'agregation zonale ecrite et testee, limites administratives en place. Il manque le composite VIIRS lui-meme, dont le telechargement exige un compte EOG. Lancer 'python -m data_pipeline.scripts.extract_viirs' affiche la marche a suivre.",
+      "sources_searched": [
+        "VIIRS-EOG-V22"
+      ],
+      "action": "laisse vide (NaN) — aucune estimation"
+    }
+  ],
+  "duplicates": [],
+  "outliers": [
+    {
+      "territory_id": "TNG-01",
+      "indicator": "population",
+      "value": 1487236,
+      "method": "IQR x1.5",
+      "bounds": [
+        -82148.0,
+        862548.0
+      ],
+      "interpretation": "Ecart statistique sur 8 observations seulement. Peut refleter une realite (metropole) plutot qu'une erreur. A verifier manuellement.",
+      "action": "conserve et marque"
+    },
+    {
+      "territory_id": "TNG-01",
+      "indicator": "establishment_count",
+      "value": 57771,
+      "method": "IQR x1.5",
+      "bounds": [
+        -6718.0,
+        27858.0
+      ],
+      "interpretation": "Ecart statistique sur 8 observations seulement. Peut refleter une realite (metropole) plutot qu'une erreur. A verifier manuellement.",
+      "action": "conserve et marque"
+    }
+  ],
+  "type_violations": [],
+  "range_violations": [],
+  "consistency_checks": [
+    {
+      "indicator": "population",
+      "type": "somme",
+      "sum_of_provinces": 4008655,
+      "region_value_published": 4008655.0,
+      "difference": 0.0,
+      "relative_difference": 0.0,
+      "status": "pass",
+      "comment": "La somme des 8 provinces egale le total regional publie."
+    },
+    {
+      "indicator": "unemployment_rate",
+      "type": "encadrement",
+      "province_min": 15.3,
+      "province_max": 29.6,
+      "region_value_published": 19.6,
+      "status": "pass",
+      "comment": "La valeur regionale est bien comprise entre le minimum et le maximum provincial, comme doit l'etre une moyenne ponderee."
+    },
+    {
+      "indicator": "establishment_count",
+      "type": "somme",
+      "sum_of_provinces": 124653,
+      "region_value_published": 124653.0,
+      "difference": 0.0,
+      "relative_difference": 0.0,
+      "status": "pass",
+      "comment": "La somme des 8 provinces egale le total regional publie."
+    },
+    {
+      "indicator": "tourism_activity",
+      "type": "aucun",
+      "status": "skipped",
+      "comment": "La source ne publie pas de total regional : aucune confrontation possible."
+    }
+  ],
+  "geo_level_mismatches": [
+    {
+      "indicator": "tourism_activity",
+      "requested_level": "province",
+      "available_level": "destination touristique",
+      "action": "valeurs provinciales laissees vides"
+    }
+  ],
+  "sources_used": [
+    "DATAGOV-NUITEES-DEST",
+    "HCP-CEE-2024",
+    "HCP-RGPH-2024-ACT",
+    "HCP-RGPH-2024-POP"
+  ],
+  "checks": [
+    {
+      "id": "C01",
+      "description": "Cle (territory_id, year) unique",
+      "status": "pass"
+    },
+    {
+      "id": "C02",
+      "description": "8 territoires de la region presents",
+      "status": "pass"
+    },
+    {
+      "id": "C03",
+      "description": "Memes cles d'indicateurs partout",
+      "status": "pass"
+    },
+    {
+      "id": "C04",
+      "description": "Types conformes au dictionnaire",
+      "status": "pass"
+    },
+    {
+      "id": "C05",
+      "description": "Domaines de valeurs respectes",
+      "status": "pass"
+    },
+    {
+      "id": "C06",
+      "description": "Toute valeur non nulle a une source et une annee",
+      "status": "pass"
+    },
+    {
+      "id": "C07",
+      "description": "CSV et JSON strictement coherents",
+      "status": "pass"
+    },
+    {
+      "id": "C08",
+      "description": "Aucune donnee fictive hors data/mock/",
+      "status": "pass"
+    }
+  ],
+  "display_guidance": {
+    "unemployment_rate": {
+      "coverage": "8/8",
+      "years_present": [
+        2024
+      ],
+      "blank_means": "non mesure — surtout pas zero",
+      "show_year_required": false,
+      "partial_coverage": false,
+      "notes": [
+        "Taux issu du RECENSEMENT, pas de l'Enquete sur la Main-d'oeuvre (EMO). Les deux mesures officielles different par construction : definition, methode et periode. Nommer la mesure affichee."
+      ]
+    },
+    "population": {
+      "coverage": "8/8",
+      "years_present": [
+        2024
+      ],
+      "blank_means": "non mesure — surtout pas zero",
+      "show_year_required": false,
+      "partial_coverage": false,
+      "notes": [
+        "Population MUNICIPALE. Le RGPH publie aussi une population LEGALE, differente. Ne pas melanger les deux dans un meme ecran."
+      ]
+    },
+    "establishment_count": {
+      "coverage": "8/8",
+      "years_present": [
+        2024
+      ],
+      "blank_means": "non mesure — surtout pas zero",
+      "show_year_required": false,
+      "partial_coverage": false,
+      "notes": [
+        "Etablissements a but lucratif uniquement. Exclut les services publics."
+      ]
+    },
+    "tourism_activity": {
+      "coverage": "1/8",
+      "years_present": [
+        2019
+      ],
+      "blank_means": "non mesure — surtout pas zero",
+      "show_year_required": true,
+      "partial_coverage": true,
+      "notes": [
+        "Etablissements d'hebergement CLASSES uniquement : exclut locations entre particuliers, maisons d'hotes non classees et hebergement informel. Sous-estime structurellement les zones rurales.",
+        "Publie par 'destination touristique', pas par province.",
+        "Couverture partielle : 1 territoire(s) sur 8. Une carte doit distinguer visuellement 'non mesure' de 'faible'.",
+        "Millesime 2019, different de l'annee de reference 2024. L'annee DOIT etre affichee a cote de la valeur."
+      ]
+    },
+    "night_lights": {
+      "coverage": "0/8",
+      "years_present": [],
+      "blank_means": "non mesure — surtout pas zero",
+      "show_year_required": false,
+      "partial_coverage": false,
+      "notes": [
+        "SIGNAL INDIRECT, pas une mesure economique. Sensible a l'eclairage public (decision politique), aux zones portuaires, a la couverture nuageuse et au passage au LED, qui fait baisser la radiance SANS baisse d'activite.",
+        "A lire comme une tendance relative, jamais comme un niveau absolu ni comme un substitut de PIB local."
+      ]
+    }
+  },
+  "warnings": [
+    "night_lights : aucune valeur. Colonne entierement vide dans les livrables."
+  ]
+}

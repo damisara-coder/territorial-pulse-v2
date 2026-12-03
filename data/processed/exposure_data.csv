@@ -1,0 +1,9 @@
+territory_id,region,territory_name,year,industrial_employment_share,large_establishment_employment_share,industrial_employment,large_establishment_employment,total_permanent_employment,src_industrial_employment_share,src_large_establishment_employment_share
+TNG-01,Tanger-Tétouan-Al Hoceïma,Tanger-Assilah,2024,0.5419,0.4004,163407,120737,301551,HCP-CEE-2024,HCP-CEE-2024
+TNG-02,Tanger-Tétouan-Al Hoceïma,M'diq-Fnideq,2024,0.119,0.0456,2366,907,19881,HCP-CEE-2024,HCP-CEE-2024
+TNG-03,Tanger-Tétouan-Al Hoceïma,Tétouan,2024,0.2696,0.1278,14101,6682,52300,HCP-CEE-2024,HCP-CEE-2024
+TNG-04,Tanger-Tétouan-Al Hoceïma,Fahs-Anjra,2024,0.8512,0.8031,35330,33334,41507,HCP-CEE-2024,HCP-CEE-2024
+TNG-05,Tanger-Tétouan-Al Hoceïma,Larache,2024,0.3165,0.2516,15795,12555,49908,HCP-CEE-2024,HCP-CEE-2024
+TNG-06,Tanger-Tétouan-Al Hoceïma,Ouezzane,2024,0.1903,0.0,1595,0,8383,HCP-CEE-2024,HCP-CEE-2024
+TNG-07,Tanger-Tétouan-Al Hoceïma,Chefchaouen,2024,0.1166,0.0,1295,0,11109,HCP-CEE-2024,HCP-CEE-2024
+TNG-08,Tanger-Tétouan-Al Hoceïma,Al Hoceïma,2024,0.1322,0.0,2235,0,16908,HCP-CEE-2024,HCP-CEE-2024
