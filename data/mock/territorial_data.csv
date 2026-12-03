@@ -1,0 +1,9 @@
+territory_id,region,territory_name,admin_code,year,unemployment_rate,population,establishment_count,tourism_activity,night_lights,src_unemployment_rate,src_population,src_establishment_count,src_tourism_activity,src_night_lights,yr_unemployment_rate,yr_population,yr_establishment_count,yr_tourism_activity,yr_night_lights
+TNG-01,Tanger-Tétouan-Al Hoceïma,Tanger-Assilah,,2024,16.5,364000,6082,1818000,16.04,MOCK,MOCK,MOCK,MOCK,MOCK,2024,2024,2024,2024,2024
+TNG-02,Tanger-Tétouan-Al Hoceïma,M'diq-Fnideq,,2024,7.6,693000,24196,1526000,29.74,MOCK,MOCK,MOCK,MOCK,MOCK,2024,2024,2024,2024,2024
+TNG-03,Tanger-Tétouan-Al Hoceïma,Tétouan,,2024,20.5,1388000,27874,1830000,0.57,MOCK,MOCK,MOCK,MOCK,MOCK,2024,2024,2024,2024,2024
+TNG-04,Tanger-Tétouan-Al Hoceïma,Fahs-Anjra,,2024,7.8,502000,18733,,10.95,MOCK,MOCK,MOCK,,MOCK,2024,2024,2024,,2024
+TNG-05,Tanger-Tétouan-Al Hoceïma,Larache,,2024,22.3,1368000,36015,171000,36.61,MOCK,MOCK,MOCK,MOCK,MOCK,2024,2024,2024,2024,2024
+TNG-06,Tanger-Tétouan-Al Hoceïma,Ouezzane,,2024,15.3,1267000,42682,72000,3.72,MOCK,MOCK,MOCK,MOCK,MOCK,2024,2024,2024,2024,2024
+TNG-07,Tanger-Tétouan-Al Hoceïma,Chefchaouen,,2024,20.1,890000,18744,154000,38.68,MOCK,MOCK,MOCK,MOCK,MOCK,2024,2024,2024,2024,2024
+TNG-08,Tanger-Tétouan-Al Hoceïma,Al Hoceïma,,2024,9.6,520000,20144,549000,39.67,MOCK,MOCK,MOCK,MOCK,MOCK,2024,2024,2024,2024,2024

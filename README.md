@@ -63,6 +63,7 @@ territorial-pulse-v2/
 | `data/processed/territorial_data.json` | Version structurée, avec métadonnées |
 | `data/processed/data_quality_report.json` | Couverture, manquants, doublons, valeurs aberrantes |
 | `data/processed/sources_catalog.json` | Résolution `source_id` → URL, date, période, niveau géo. |
+| `data/processed/exposure_data.csv` / `.json` | Expositions aux chocs extérieurs, pour le crash-test. **Fichiers séparés**, sans effet sur le contrat principal. |
 
 Le format exact de chacun est figé dans **[`docs/api_contract.md`](docs/api_contract.md)**.
 
@@ -149,17 +150,81 @@ python -m venv .venv
 source .venv/bin/activate
 
 cp .env.example .env   # puis remplir les valeurs localement
+pip install -r data_pipeline/requirements.txt
 ```
 
-Le pipeline lui-même est construit à l'étape suivante.
+### Lancer le pipeline
+
+```bash
+# Tout : téléchargement, transformation, contrôle qualité
+python -m data_pipeline.scripts.run_pipeline
+
+# Rejouer sans toucher au réseau, à partir de data/raw/
+python -m data_pipeline.scripts.run_pipeline --sans-reseau
+
+# Régénérer les données fictives de data/mock/
+python -m data_pipeline.scripts.make_mock
+
+# Vérifier un composite VIIRS déposé, sans rien calculer
+python -m data_pipeline.scripts.extract_viirs --verifier
+
+# Tests
+python -m data_pipeline.tests.test_geo
+python -m data_pipeline.tests.test_viirs
+```
+
+Le code de sortie vaut `0` si les huit contrôles qualité passent, `1` sinon — utilisable
+tel quel dans une intégration continue.
+
+Les étapes peuvent aussi se lancer séparément : `extract_rgph`, `transform`,
+`quality_report`.
+
+### Ce que fait le pipeline
+
+| Module | Rôle |
+|---|---|
+| `config.py` | Toutes les constantes : territoires, indicateurs, catalogue de sources. Aucune chaîne « magique » ailleurs. |
+| `fetcher.py` | Client HTTP poli : délai entre requêtes, cache local, empreintes SHA-256, arrêt net si un site demande une authentification. |
+| `scripts/extract_rgph.py` | Télécharge les données du portail RGPH et les dépose dans `data/raw/` avec leur fiche de provenance. |
+| `scripts/extract_boundaries.py` | Récupère les limites administratives des 8 provinces (geoBoundaries, ODbL). |
+| `scripts/extract_tourism.py` | Nuitées par destination depuis data.gov.ma (ODbL). |
+| `scripts/extract_exposure.py` | Expositions aux chocs extérieurs (crash-test), fichier séparé. |
+| `scripts/extract_viirs.py` | Agrège la radiance nocturne par territoire. Affiche la marche à suivre si le raster manque. |
+| `geo.py` | Lecture de GeoTIFF par fenêtre et agrégation zonale, sans `rasterio` ni GDAL. |
+| `tests/test_geo.py` | Tests de l'agrégation zonale sur rasters synthétiques. |
+| `tests/test_viirs.py` | Test de bout en bout de l'étape VIIRS, raster compressé inclus. |
+| `scripts/transform.py` | Construit le CSV et le JSON conformes au contrat. Rapproche les noms par clé normalisée. |
+| `scripts/quality_report.py` | Couverture, manquants, doublons, aberrantes, 8 contrôles, additivité provinces/région. |
+| `scripts/make_mock.py` | Génère les données fictives de `data/mock/`. |
 
 ---
 
 ## État d'avancement
 
 - [x] **Étape 0bis** — dépôt initialisé, structure, contrat de données, registre de sources
-- [ ] **Étape 1** — exploration et vérification des sources réelles
-- [ ] **Étape 2** — scripts d'extraction et cache local
-- [ ] **Étape 3** — transformation vers le contrat de données
-- [ ] **Étape 4** — contrôle qualité et `data_quality_report.json`
-- [ ] **Étape 5** — intégration de la source alternative (VIIRS)
+- [x] **Étape 1** — sources vérifiées le 2026-11-30 — 3 indicateurs sur 5 sécurisés au
+      niveau provincial. 3 décisions en attente, voir `docs/api_contract.md` section 8
+- [x] **Étape 2** — extraction, cache local, dépôt tracé dans `data/raw/`
+- [x] **Étape 3** — transformation vers le contrat de données
+- [x] **Étape 4** — contrôle qualité et `data_quality_report.json`
+- [x] **Étape 5** — `unemployment_rate` débloqué par extraction filtrée
+- [~] **Étape 6** — VIIRS : chaîne complète écrite et testée, limites administratives
+      en place. Il manque le composite satellite, qui exige un compte EOG.
+      Lancer `python -m data_pipeline.scripts.extract_viirs` affiche la marche à suivre
+- [~] **Étape 7** — tourisme : source ouverte intégrée, mais 1 territoire sur 8
+      seulement, et en millésime 2019
+
+**État des données réelles au 2026-11-30 : 25 cellules sur 40 (62 %).**
+`unemployment_rate`, `population` et `establishment_count` sont renseignés pour les
+8 territoires et passent les contrôles de cohérence contre le chiffre régional publié.
+Chaque lacune restante est documentée dans `data_quality_report.json`.
+
+> ⚠️ **`tourism_activity` : une seule valeur, et elle date de 2019.** La source publie
+> par « destination touristique », pas par province : sur 12 destinations marocaines,
+> une seule appartient à la région. Et son dernier millésime, 2020, est l'année de la
+> pandémie (−71 %), donc inutilisable. L'interface **doit afficher l'année** portée par
+> `yr_tourism_activity`, et dire qu'une case vide signifie « non mesuré », pas « zéro ».
+
+> ⚠️ Le taux de chômage affiché vient du **recensement**, pas de l'Enquête sur la
+> Main-d'œuvre. Les deux mesures existent, diffèrent nettement, et ne doivent jamais
+> être présentées côte à côte sans préciser laquelle est laquelle.

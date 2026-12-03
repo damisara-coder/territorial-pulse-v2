@@ -68,6 +68,10 @@ data/raw/**
 !data/raw/.gitkeep
 !data/raw/**/.gitkeep
 !data/raw/MANIFEST.md
+# Les fiches de provenance sont minuscules et constituent la preuve de
+# tracabilite exigee par la regle 2 : elles, on les versionne.
+!data/raw/*.provenance.json
+!data/raw/_journal_telechargements.json
 
 # Cache local des téléchargements (RÈGLE 4 : pas de scraping agressif)
 data_pipeline/.cache/
@@ -121,3 +125,10 @@ desktop.ini
 # ------------------------------------------------------------
 *.log
 logs/
+
+# ------------------------------------------------------------
+# 7. Brouillons locaux
+# ------------------------------------------------------------
+# Descriptif de pull request : utile en local, n'a rien a faire
+# dans l'historique du projet.
+PULL_REQUEST.md

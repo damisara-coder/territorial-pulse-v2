@@ -1,0 +1,15 @@
+{
+  "source_id": "DATAGOV-NUITEES-DEST",
+  "fichier": "DATAGOV-NUITEES-DEST__nuitees-par-destination__2026-11-30.xlsx",
+  "url": "https://data.gov.ma/data/fr/dataset/d9ed90a8-96d3-44fe-b2e0-b78fe92344b5/resource/82b24c1a-df0c-49b2-9ce9-34e03833e3f9/download/evolution-nuitees-realisees-etablissements-hebergement-touristique-par-destination.xlsx",
+  "parametres": {
+    "licence": "ODbL",
+    "periode_fichier": "2012-2020"
+  },
+  "date_telechargement": "2026-11-30",
+  "horodatage_utc": "2026-11-30T23:42:55+00:00",
+  "taille_octets": 9681,
+  "sha256": "d2d8df398b23c4a5fa07c84905d5378b7bd7e34ae184d146178bba4b3c08ee18",
+  "sha256_canonique": null,
+  "methode_acces": "export CSV natif du portail"
+}
