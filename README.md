@@ -2,7 +2,7 @@
 
 **Baromètre de l'économie territoriale au Maroc.**
 
-Projet de fin d'études — LSI, Faculté des Sciences et Techniques de Tanger.
+Projet de Datathon.
 MVP centré sur la région **Tanger-Tétouan-Al Hoceïma** (8 préfectures et provinces).
 
 ---
@@ -46,7 +46,7 @@ territorial-pulse-v2/
 ├── frontend/          # Personne 3
 ├── analytics/         # Personne 3
 ├── docs/
-│   ├── api_contract.md    # ⭐ Contrat de données — à lire en premier
+│   ├── api_contract.md    #  Contrat de données — à lire en premier
 │   └── data_sources.md    # Registre de traçabilité des sources
 ├── .env.example       # Variables d'environnement attendues (sans valeurs)
 ├── .gitignore
@@ -79,7 +79,7 @@ Le format exact de chacun est figé dans **[`docs/api_contract.md`](docs/api_con
 4. Si vous avez besoin d'un champ qui n'existe pas dans le contrat : demandez-le, ne le
    créez pas de votre côté.
 
-> ⚠️ **Tout ce qui se trouve dans `data/mock/` est fictif** et ne doit jamais être
+>  **Tout ce qui se trouve dans `data/mock/` est fictif** et ne doit jamais être
 > présenté comme un résultat. Ces fichiers portent `"is_mock": true` dans leurs
 > métadonnées.
 
@@ -219,12 +219,12 @@ Les étapes peuvent aussi se lancer séparément : `extract_rgph`, `transform`,
 8 territoires et passent les contrôles de cohérence contre le chiffre régional publié.
 Chaque lacune restante est documentée dans `data_quality_report.json`.
 
-> ⚠️ **`tourism_activity` : une seule valeur, et elle date de 2019.** La source publie
+>  **`tourism_activity` : une seule valeur, et elle date de 2019.** La source publie
 > par « destination touristique », pas par province : sur 12 destinations marocaines,
 > une seule appartient à la région. Et son dernier millésime, 2020, est l'année de la
 > pandémie (−71 %), donc inutilisable. L'interface **doit afficher l'année** portée par
 > `yr_tourism_activity`, et dire qu'une case vide signifie « non mesuré », pas « zéro ».
 
-> ⚠️ Le taux de chômage affiché vient du **recensement**, pas de l'Enquête sur la
+>  Le taux de chômage affiché vient du **recensement**, pas de l'Enquête sur la
 > Main-d'œuvre. Les deux mesures existent, diffèrent nettement, et ne doivent jamais
 > être présentées côte à côte sans préciser laquelle est laquelle.
