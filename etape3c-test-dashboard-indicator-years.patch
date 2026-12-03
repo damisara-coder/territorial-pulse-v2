@@ -1,0 +1,57 @@
+diff --git a/backend/tests/test_http_api.py b/backend/tests/test_http_api.py
+index 2d2659b..6732d8d 100644
+--- a/backend/tests/test_http_api.py
++++ b/backend/tests/test_http_api.py
+@@ -73,7 +73,18 @@ def test_dashboard(client):
+     response = client.get("/api/dashboard/TNG-01")
+     assert response.status_code == 200
+     body = response.json()
+-    assert set(body) == {"territory", "indicators", "sources", "analytics", "rank", "meta"}
++    assert set(body) == {"territory", "indicators", "sources", "indicator_years", "analytics", "rank", "meta"}
++    assert set(body["territory"]) == {"territory_id", "region", "territory_name", "admin_code", "year"}
++    assert body["territory"]["admin_code"] is None
++    # Une année par indicateur, sur les mêmes clés que les valeurs (contrat de données §3.2).
++    assert set(body["indicator_years"]) == set(body["indicators"])
++    assert body["indicator_years"] == {
++        "unemployment_rate": 2024,
++        "population": 2024,
++        "establishment_count": 2024,
++        "tourism_activity": 2024,
++        "night_lights": 2024,
++    }
+     assert body["analytics"]["pulse_score"] == 81
+     assert body["rank"] == {"position": 1, "total": 8, "method": "pulse_score_order"}
+     assert body["indicators"]["population"] == 1068000
+@@ -84,17 +95,23 @@ def test_dashboard_missing_values_are_null(client):
+     body = client.get("/api/dashboard/TNG-04").json()
+     assert body["indicators"]["unemployment_rate"] is None
+     assert body["sources"]["unemployment_rate"] is None
++    assert body["indicator_years"]["unemployment_rate"] is None  # pas d'année pour une valeur non mesurée
++    assert body["indicator_years"]["establishment_count"] == 2024
+     assert body["analytics"]["scores"]["employment"] is None
+ 
+ 
+ def test_dashboard_previous_year(client):
+     body = client.get("/api/dashboard/TNG-01", params={"year": 2023}).json()
+     assert body["territory"]["year"] == 2023 and body["analytics"] is None and body["rank"] is None
++    assert set(body["indicator_years"].values()) == {2023}  # années de l'enregistrement demandé
+ 
+ 
+ def test_indicators(client):
+     body = client.get("/api/indicators/TNG-06").json()
+     assert [r["year"] for r in body["history"]] == [2023, 2024]
++    for rec in body["history"]:
++        assert {"admin_code", "indicator_years"} <= set(rec)
++        assert set(rec["indicator_years"]) == set(rec["indicators"])
+     assert body["history"][1]["indicators"]["unemployment_rate"] is None
+ 
+ 
+@@ -107,6 +124,8 @@ def test_ranking(client):
+ 
+ def test_compare(client):
+     body = client.get("/api/compare", params={"ids": "TNG-01,TNG-03"}).json()
++    for item in body["territories"]:
++        assert set(item) == {"territory", "indicators", "sources", "indicator_years", "analytics"}
+     assert [t["territory"]["territory_id"] for t in body["territories"]] == ["TNG-01", "TNG-03"]
+     assert body["year"] == 2024
+ 

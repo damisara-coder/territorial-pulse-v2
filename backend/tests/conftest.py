@@ -18,8 +18,10 @@ def record(tid: str = "T-01", year: int = 2024, **overrides: Any) -> dict[str, A
         "region": "Région test",
         "territory_name": f"Territoire {tid}",
         "year": year,
+        "admin_code": None,
         "indicators": {"population": 1000, "unemployment_rate": None},
         "sources": {"population": "MOCK", "unemployment_rate": None},
+        "indicator_years": {"population": year, "unemployment_rate": None},
     }
     base.update(overrides)
     return base

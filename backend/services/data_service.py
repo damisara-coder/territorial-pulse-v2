@@ -77,7 +77,8 @@ class DataService:
     """Point d'accès unique aux données territoriales."""
 
     def __init__(self, path: Path) -> None:
-        self._source: JsonSource[TerritorialDataset] = JsonSource(path, "records", parse_records)
+        # Clé de la liste : « territories » (contrat de données v0.3.0, §3.1).
+        self._source: JsonSource[TerritorialDataset] = JsonSource(path, "territories", parse_records)
 
     # ------------------------------------------------------------------ chargement
 

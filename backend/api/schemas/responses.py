@@ -15,7 +15,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from api.schemas.analytics import AnalyticsResult, Recommendation, Trend
-from api.schemas.territory import TerritorialRecord
+from api.schemas.territory import IndicatorValue, TerritorialRecord
 
 DataNature = Literal["dev_fixture", "mock", "real", "undeclared"]
 """Nature d'un jeu de données, déduite de son bloc `metadata` :
@@ -61,6 +61,7 @@ class TerritoryRef(BaseModel):
     territory_id: str
     region: str
     territory_name: str
+    admin_code: str | None = None
     year: int | None = None
 
 
@@ -103,10 +104,17 @@ class TerritoriesResponse(BaseModel):
     meta: Meta
 
 
+INDICATOR_YEARS_DESCRIPTION = (
+    "Année réelle de chaque valeur, copiée du contrat de données. Peut différer de `territory.year`. "
+    "Vide si le fichier source ne la fournit pas : le millésime est alors inconnu."
+)
+
+
 class DashboardResponse(BaseModel):
     territory: TerritoryRef
-    indicators: dict[str, float | None]
+    indicators: dict[str, IndicatorValue]
     sources: dict[str, str | None]
+    indicator_years: dict[str, int | None] = Field(default_factory=dict, description=INDICATOR_YEARS_DESCRIPTION)
     analytics: AnalyticsResult | None = Field(
         default=None,
         description="Résultat Analytics tel que fourni, ou null s'il n'existe pas pour ce territoire/cette année.",
@@ -143,8 +151,9 @@ class RankingResponse(BaseModel):
 
 class CompareItem(BaseModel):
     territory: TerritoryRef
-    indicators: dict[str, float | None]
+    indicators: dict[str, IndicatorValue]
     sources: dict[str, str | None]
+    indicator_years: dict[str, int | None] = Field(default_factory=dict, description=INDICATOR_YEARS_DESCRIPTION)
     analytics: AnalyticsResult | None = None
 
 

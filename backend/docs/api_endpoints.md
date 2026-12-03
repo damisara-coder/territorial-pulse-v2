@@ -1,6 +1,7 @@
 # Contrat de l'API — Territorial Pulse (PROVISOIRE)
 
-**Responsable :** Personne 3 · **Statut :** provisoire, en attente de `docs/api_contract.md` (Personne 1)
+**Responsable :** Personne 3 · **Statut :** provisoire. Données territoriales alignées sur le contrat de la Personne 1
+(`docs/api_contract.md` v0.3.0) ; résultats Analytics encore en attente de validation avec la Personne 2
 et de la validation des points listés dans [`integration_requests.md`](integration_requests.md).
 
 Ce document décrit ce que l'API **expose**. Il ne remplace pas le contrat de données de la
@@ -77,10 +78,10 @@ Pour les erreurs `validation_error` produites par FastAPI (type ou bornes d'un p
 | `GET /api/health` *(ajouté)* | — | `status` (`ok` / `degraded`), état des deux sources, `issues` | — |
 | `GET /api/regions` | — | `items: [{region, territory_count}]`, `meta` | 503 |
 | `GET /api/territories` | `region?: str`, `year?: int` | `items: [{territory_id, region, territory_name, years_available, latest_year}]`, `meta` | 503 |
-| `GET /api/dashboard/{territory_id}` | `year?: int` (défaut : la plus récente) | `territory`, `indicators`, `sources`, `analytics \| null`, `rank \| null`, `meta` | 404, 503 |
+| `GET /api/dashboard/{territory_id}` | `year?: int` (défaut : la plus récente) | `territory`, `indicators`, `sources`, `indicator_years`, `analytics \| null`, `rank \| null`, `meta` | 404, 503 |
 | `GET /api/indicators/{territory_id}` | — | `territory`, `history: [enregistrements du contrat A]` (années croissantes), `meta` | 404, 503 |
 | `GET /api/ranking` | `region?: str`, `year?: int`, `limit?: int (1–100)` | `year`, `total`, `method`, `items: [{position, territory_id, territory_name, region, pulse_score, trend}]`, `unranked`, `meta` | 422, 503 |
-| `GET /api/compare` | `ids: str` (2 à 5 ids séparés par des virgules), `year?: int` | `year`, `territories: [{territory, indicators, sources, analytics}]`, `meta` | 404, 422, 503 |
+| `GET /api/compare` | `ids: str` (2 à 5 ids séparés par des virgules), `year?: int` | `year`, `territories: [{territory, indicators, sources, indicator_years, analytics}]`, `meta` | 404, 422, 503 |
 | `GET /api/recommendations/{territory_id}` | — | `territory`, `pulse_score`, `recommendations`, `meta` | 404, 503 |
 | `GET /api/recommendations` *(ajouté)* | `region?: str`, `priority?: str` | `items: [{territory, pulse_score, recommendations}]`, `meta` | 503 |
 
@@ -96,6 +97,14 @@ Pour les erreurs `validation_error` produites par FastAPI (type ou bornes d'un p
 - **Année des résultats Analytics** : le contrat B ne contient pas d'année. En attendant
   une décision, les résultats sont considérés comme portant sur **la dernière année** des
   données territoriales. Pour une autre année, `analytics` vaut `null`.
+- **Données territoriales (contrat v0.3.0)** : lues sous la clé `territories`. `territory.admin_code`
+  et `indicator_years` sont copiés tels quels, sans conversion de type. `indicator_years[k]` donne
+  l'année réelle de la valeur `k`, qui peut être antérieure à `territory.year` (ex. nuitées 2019 pour
+  le millésime 2024) : le frontend l'affiche alors à côté de la valeur. S'il est absent du fichier
+  source, il vaut `{}` (millésime inconnu, jamais remplacé par `year`).
+- **Contrôles de cohérence** : `/api/health` signale dans `issues`, sans rien rejeter ni modifier,
+  les écarts aux règles §3.2 du contrat (clés différentes, source ou année pour une valeur non
+  mesurée, valeur mesurée sans année, année postérieure à l'année de référence).
 - **Recommandations** : servies telles quelles. Les champs `signal` et `evidence`, s'ils
   sont ajoutés par la Personne 2, seront transmis sans modification.
 
@@ -103,9 +112,10 @@ Pour les erreurs `validation_error` produites par FastAPI (type ou bornes d'un p
 
 ```json
 {
-  "territory": { "territory_id": "TNG-01", "region": "Tanger-Tetouan-Al Hoceima", "territory_name": "Tanger-Assilah", "year": 2024 },
+  "territory": { "territory_id": "TNG-01", "region": "Tanger-Tétouan-Al Hoceïma", "territory_name": "Tanger-Assilah", "admin_code": null, "year": 2024 },
   "indicators": { "population": 1068000, "unemployment_rate": 11.4, "establishment_count": 14900, "tourism_activity": 1610000, "night_lights": 39.5 },
   "sources": { "population": "MOCK", "unemployment_rate": "MOCK", "establishment_count": "MOCK", "tourism_activity": "MOCK", "night_lights": "MOCK" },
+  "indicator_years": { "population": 2024, "unemployment_rate": 2024, "establishment_count": 2024, "tourism_activity": 2024, "night_lights": 2024 },
   "analytics": {
     "territory_id": "TNG-01",
     "pulse_score": 81,

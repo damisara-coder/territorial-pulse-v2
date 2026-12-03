@@ -50,7 +50,7 @@ def test_health_degraded_when_analytics_missing(tmp_path):
 
 
 def test_health_reports_id_mismatches(write_json):
-    data = write_json("d.json", {"metadata": {"is_mock": True}, "records": [record("A"), record("B")]})
+    data = write_json("d.json", {"metadata": {"is_mock": True}, "territories": [record("A"), record("B")]})
     results = [analytics_result("A", 50), analytics_result("Z", 10)]
     res = write_json("r.json", {"metadata": {"is_mock": True}, "results": results})
     issues = make_service(data, res).health().issues
@@ -59,7 +59,7 @@ def test_health_reports_id_mismatches(write_json):
 
 
 def test_health_flags_undeclared_nature(write_json):
-    data = write_json("d.json", {"records": [record("A")]})
+    data = write_json("d.json", {"territories": [record("A")]})
     res = write_json("r.json", {"metadata": {"is_mock": True}, "results": [analytics_result("A", 50)]})
     assert any("is_mock" in i for i in make_service(data, res).health().issues)
 
@@ -135,7 +135,7 @@ def test_ranking_limit_keeps_total(api):
 
 
 def test_ranking_ties_share_position_and_unscored_are_unranked(write_json):
-    data = write_json("d.json", {"records": [record(t) for t in "ABCD"]})
+    data = write_json("d.json", {"territories": [record(t) for t in "ABCD"]})
     res = write_json(
         "r.json",
         {"results": [analytics_result(t, s) for t, s in (("A", 70), ("B", 70), ("C", 40), ("D", None))]},
@@ -176,7 +176,7 @@ def test_compare_unknown_ids_are_listed(api):
 
 
 def test_compare_year_missing_for_one_territory(write_json):
-    data = write_json("d.json", {"records": [record("A", 2024), record("B", 2023)]})
+    data = write_json("d.json", {"territories": [record("A", 2024), record("B", 2023)]})
     with pytest.raises(YearNotAvailableError) as exc:
         make_service(data).compare("A,B", 2024)
     assert exc.value.details["territory_ids"] == ["B"]

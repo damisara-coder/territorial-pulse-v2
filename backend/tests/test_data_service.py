@@ -19,7 +19,7 @@ def service() -> DataService:
 
 def test_regions(service):
     regions = service.regions()
-    assert [r.region for r in regions] == ["Tanger-Tetouan-Al Hoceima"]
+    assert [r.region for r in regions] == ["Tanger-Tétouan-Al Hoceïma"]
     assert regions[0].territory_count == 8
 
 
@@ -54,7 +54,7 @@ def test_unknown_territory_and_year(service):
 def test_panel_never_borrows_another_year(write_json):
     path = write_json(
         "data.json",
-        {"metadata": {"is_mock": True}, "records": [record("A", 2024), record("B", 2023)]},
+        {"metadata": {"is_mock": True}, "territories": [record("A", 2024), record("B", 2023)]},
     )
     service = DataService(path)
     assert [r.territory_id for r in service.panel()] == ["A"]  # B n'a pas de donnée 2024
@@ -70,14 +70,14 @@ def test_missing_file_is_reported_not_crashing(tmp_path):
 
 
 def test_invalid_record_is_rejected(write_json):
-    path = write_json("bad.json", {"metadata": {}, "records": [record(year="deux-mille")]})
+    path = write_json("bad.json", {"metadata": {}, "territories": [record(year="deux-mille")]})
     with pytest.raises(InvalidDataFileError) as exc:
         DataService(path).dataset()
     assert exc.value.details["invalid_count"] == 1
 
 
 def test_duplicates_are_rejected(write_json):
-    path = write_json("dup.json", {"records": [record("A"), record("A")]})
+    path = write_json("dup.json", {"territories": [record("A"), record("A")]})
     with pytest.raises(InvalidDataFileError) as exc:
         DataService(path).dataset()
     assert exc.value.details["duplicates"] == ["A/2024"]
@@ -93,9 +93,9 @@ def test_unexpected_structure_is_explained(write_json):
 @pytest.mark.parametrize(
     ("payload", "expected"),
     [
-        ({"metadata": {"is_mock": False}, "records": [record()]}, "real"),
-        ({"metadata": {"is_mock": True}, "records": [record()]}, "mock"),
-        ({"metadata": {}, "records": [record()]}, "undeclared"),
+        ({"metadata": {"is_mock": False}, "territories": [record()]}, "real"),
+        ({"metadata": {"is_mock": True}, "territories": [record()]}, "mock"),
+        ({"metadata": {}, "territories": [record()]}, "undeclared"),
         ([record()], "undeclared"),
     ],
 )
@@ -104,6 +104,6 @@ def test_nature_detection_outside_known_folders(write_json, payload, expected):
 
 
 def test_extra_fields_from_person_1_are_preserved(write_json):
-    path = write_json("x.json", {"records": [record(indicator_years={"population": 2024})]})
+    path = write_json("x.json", {"territories": [record(future_field={"x": 1})]})
     rec = DataService(path).record("T-01")
-    assert rec.model_dump()["indicator_years"] == {"population": 2024}
+    assert rec.model_dump()["future_field"] == {"x": 1}

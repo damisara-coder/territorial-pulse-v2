@@ -18,16 +18,16 @@ optionnelle et rétrocompatible.
 
 | # | Proposition | Pourquoi | Impact si refusé |
 |---|---|---|---|
-| D1 | Confirmer la structure de `territorial_data.json` : `{"metadata": {...}, "records": [...]}`. | Le README parle d'une « version structurée, avec métadonnées » sans nommer la clé de la liste. | Une ligne à changer dans `data_service.py` (`items_key`). |
-| D2 | `metadata.is_mock: false` explicite dans `data/processed/`. | Sans ce champ, le backend affiche « nature non déclarée » et ne présente jamais les données comme réelles. | Les vraies données resteraient marquées « non déclarées ». |
-| D3 | `metadata.generated_at` (date de production du livrable). | Afficher la date de mise à jour exigée par le PDF (MVP : « sources et dates visibles »). | La date de mise à jour ne pourra pas être affichée. |
-| D4 | Format des identifiants `territory_id` (le PDF montre `TNG-01`). | Les fixtures utilisent `TNG-01` à `TNG-08` provisoirement. | Aucun : les fixtures seront renommées. |
-| D5 | Forme canonique de `region` : avec ou sans accents ? (« Tanger-Tetouan-Al Hoceima » dans le JSON du PDF, « Tanger-Tétouan-Al Hoceïma » dans le README). | Le filtre `?region=` compare des chaînes exactes. | Aucun si la valeur est stable. |
+| D1 | ✅ **Résolu (contrat v0.3.0)** : clé `territories`, appliquée par le backend. ~~Confirmer la structure de `territorial_data.json`.~~ | Le README parle d'une « version structurée, avec métadonnées » sans nommer la clé de la liste. | Une ligne à changer dans `data_service.py` (`items_key`). |
+| D2 | ✅ **Résolu** : `is_mock: false` présent dans `data/processed/`. | Sans ce champ, le backend affiche « nature non déclarée » et ne présente jamais les données comme réelles. | Les vraies données resteraient marquées « non déclarées ». |
+| D3 | ✅ **Résolu** : `metadata.generated_at` présent. | Afficher la date de mise à jour exigée par le PDF (MVP : « sources et dates visibles »). | La date de mise à jour ne pourra pas être affichée. |
+| D4 | ✅ **Résolu** : table de référence §1.1 ; fixtures réalignées. | Les fixtures utilisent `TNG-01` à `TNG-08` provisoirement. | Aucun : les fixtures seront renommées. |
+| D5 | ✅ **Résolu** : « Tanger-Tétouan-Al Hoceïma », avec accents. ~~Forme canonique de `region` ?~~ (« Tanger-Tetouan-Al Hoceima » dans le JSON du PDF, « Tanger-Tétouan-Al Hoceïma » dans le README). | Le filtre `?region=` compare des chaînes exactes. | Aucun si la valeur est stable. |
 | D6 | `region_id` (optionnel). | Filtrer par identifiant plutôt que par nom. | Le nom continue de servir de clé. |
 | D7 | Fichier GeoJSON des préfectures et provinces, avec une propriété contenant le `territory_id`. Source à choisir en équipe (GADM et OSM sont déjà en piste dans `docs/data_sources.md`), conforme au découpage administratif officiel. | Carte choroplèthe. Le frontend ne trace aucune frontière lui-même. | La carte reste remplacée par la grille classée. |
-| D8 | Forme de `indicator_years` et `missing` (mentionnés dans `docs/data_sources.md`). | Afficher l'année réelle de chaque indicateur (ex. établissements plus anciens) et les lacunes. | Ces champs sont déjà transmis tels quels ; seul leur affichage dépend de leur forme. |
+| D8 | ✅ **`indicator_years` résolu** (contrat §3) et intégré. `missing` vit dans `data_quality_report.json` : voir D10. | Afficher l'année réelle de chaque indicateur (ex. établissements plus anciens) et les lacunes. | Ces champs sont déjà transmis tels quels ; seul leur affichage dépend de leur forme. |
 | D9 | Libellés, unités et limites d'interprétation de chaque indicateur (section 2.1 annoncée dans `api_contract.md`). | Le README demande de les reprendre « telles quelles dans l'interface ». | Le frontend utilisera des libellés provisoires, marqués comme tels. |
-| D10 | Accès à `sources_catalog.json` (`source_id` → URL, date, période). | Afficher des sources cliquables et datées. | Seul le `source_id` sera affiché. |
+| D10 | ⏳ **Proposition en cours d'examen** : exposer `display_guidance`, `missing` et `sources_catalog.json`. Écart constaté : `DATAGOV-NUITEES-DEST` (nuitées) est utilisé dans `territorial_data.json` mais absent du catalogue. ~~Accès à `sources_catalog.json`.~~ | Afficher des sources cliquables et datées. | Seul le `source_id` sera affiché. |
 
 ## 2. À valider avec la Personne 2 (Analytics)
 

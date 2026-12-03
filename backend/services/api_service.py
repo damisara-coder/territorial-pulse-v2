@@ -39,6 +39,7 @@ from api.schemas.responses import (
 from api.schemas.territory import TerritorialRecord
 from core.errors import InvalidParameterError, TerritoryNotFoundError, YearNotAvailableError
 from services.analytics_service import AnalyticsService, get_analytics_service
+from services.data_checks import check_records
 from services.data_service import DataService, get_data_service
 
 COMPARE_MIN = 2
@@ -50,6 +51,7 @@ def _ref(record: TerritorialRecord, with_year: bool = True) -> TerritoryRef:
         territory_id=record.territory_id,
         region=record.region,
         territory_name=record.territory_name,
+        admin_code=record.admin_code,
         year=record.year if with_year else None,
     )
 
@@ -134,6 +136,10 @@ class ApiService:
         if not analytics_status.available:
             issues.append(f"Résultats Analytics indisponibles ({analytics_status.error}).")
 
+        if data_status.available:
+            records = [r for history in self.data.dataset().by_territory.values() for r in history]
+            issues.extend(check_records(records))
+
         if data_status.available and analytics_status.available:
             panel_ids = {r.territory_id for r in self.data.panel()}
             result_ids = set(self.analytics.results_or_empty())
@@ -175,6 +181,7 @@ class ApiService:
             territory=_ref(record),
             indicators=record.indicators,
             sources=record.sources,
+            indicator_years=record.indicator_years,
             analytics=analytics,
             rank=rank,
             meta=self._meta(str(record.year), record.year),
@@ -237,6 +244,7 @@ class ApiService:
                     territory=_ref(r),
                     indicators=r.indicators,
                     sources=r.sources,
+                    indicator_years=r.indicator_years,
                     analytics=self._analytics_for(r),
                 )
                 for r in records

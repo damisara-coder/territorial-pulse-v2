@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+/*
+ * Territorial Pulse — design system
+ * ---------------------------------
+ * Toutes les couleurs de l'interface passent par ces tokens : la palette par
+ * défaut de Tailwind est désactivée (--color-*: initial) pour qu'aucune teinte
+ * hors système ne puisse apparaître.
+ *
+ * Contrastes vérifiés (WCAG 2) : textes ≥ 4,5:1 sur surface et papier,
+ * bordure des contrôles ≥ 3:1. La gamme « pulse » est la gamme séquentielle
+ * (une teinte, du clair au foncé) réservée à l'intensité du Pulse Score.
+ */
+@theme {
+  --color-*: initial;
+
+  /* Surfaces et encres */
+  --color-paper: #f4f6f9;
+  --color-surface: #ffffff;
+  --color-ink: #172033;
+  --color-ink-2: #4d5b70;
+  --color-ink-3: #5f6d82;
+  --color-line: #dce2ea;
+  --color-line-strong: #c3ccd8;
+  --color-control: #7d8ba0;
+
+  /* Marque = Pulse Score : gamme séquentielle bleue (clair → foncé) */
+  --color-pulse-100: #cce3fd;
+  --color-pulse-200: #9dc8f7;
+  --color-pulse-300: #6aabf1;
+  --color-pulse-400: #338ced;
+  --color-pulse-500: #2370cd;
+  --color-pulse-550: #1b64be;
+  --color-pulse-600: #1757ac;
+  --color-pulse-700: #0e3d7e;
+  --color-pulse: #1b64be;
+  --color-pulse-strong: #0f4a96;
+  --color-pulse-wash: #e8f1fc;
+
+  /* Données fictives : jaune d'avertissement, toujours accompagné d'un libellé */
+  --color-fictive: #fbb315;
+  --color-fictive-wash: #fff4d6;
+  --color-fictive-text: #7a4f00;
+
+  /* États (réservés : jamais utilisés comme couleur de série) */
+  --color-critical: #dc3c3d;
+  --color-critical-text: #b42324;
+  --color-critical-wash: #fdeced;
+  --color-serious: #f18a59;
+  --color-good: #0aac23;
+  --color-good-text: #006c10;
+  --color-good-wash: #e6f5e8;
+
+  /* Typographie : IBM Plex Sans (famille avec déclinaison arabe, pour une
+     interface bilingue ultérieure). Échelle modulaire ≈ 1,2. */
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.1rem;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.25rem;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5rem;
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.6rem;
+  --text-title: 1.375rem;
+  --text-title--line-height: 1.8rem;
+  --text-display: 1.875rem;
+  --text-display--line-height: 2.3rem;
+  --text-figure: 2.25rem;
+  --text-figure--line-height: 2.5rem;
+
+  /* Rayons hiérarchisés : contrôles < panneaux */
+  --radius-control: 6px;
+  --radius-panel: 10px;
+
+  --breakpoint-xs: 30rem;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    background-color: var(--color-paper);
+  }
+
+  body {
+    @apply bg-paper font-sans text-body text-ink antialiased;
+    min-height: 100dvh;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-pulse);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-pulse-100);
+  }
+}
+
+/* Hachures à 45° : texture réservée aux données fictives (lisible sans couleur). */
+@utility bg-hatch-fictive {
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--color-fictive) 0 6px,
+    var(--color-fictive-wash) 6px 12px
+  );
+}
+
+/* Valeur non mesurée : soulignement pointillé, jamais confondu avec zéro. */
+@utility underline-missing {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--color-control);
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

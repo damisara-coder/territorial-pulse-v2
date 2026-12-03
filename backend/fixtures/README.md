@@ -29,8 +29,10 @@ présenté comme réel.
 3. Toute capture d'écran faite avec ces données montre le badge « Données fictives ».
 4. Certaines valeurs sont `null` exprès, pour tester l'affichage des données manquantes
    (chômage indisponible au niveau provincial, tourisme non couvert, etc.).
-5. Les identifiants `TNG-01` à `TNG-08` sont provisoires : ils seront remplacés par ceux
-   que la Personne 1 définira.
+5. Format, identifiants (`TNG-01` à `TNG-08`), noms et région suivent le contrat de données
+   v0.3.0 de la Personne 1 (`docs/api_contract.md`, table §1.1). Seules les valeurs sont inventées.
+6. Une valeur porte volontairement un millésime antérieur à l'année de référence
+   (M'diq-Fnideq, nuitées 2024 = valeur de 2023), pour tester l'affichage des millésimes.
 
 ## Régénération
 

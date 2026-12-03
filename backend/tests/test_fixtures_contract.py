@@ -21,7 +21,7 @@ def test_territorial_fixture_validates_and_is_flagged_as_dev_fixture():
 
 def test_territorial_fixture_sources_never_claim_a_real_source():
     payload = json.loads(FIXTURE_TERRITORIAL.read_text(encoding="utf-8"))
-    for rec in payload["records"]:
+    for rec in payload["territories"]:
         for key, value in rec["indicators"].items():
             source = rec["sources"].get(key)
             if value is None:
@@ -32,7 +32,7 @@ def test_territorial_fixture_sources_never_claim_a_real_source():
 
 def test_territorial_fixture_contains_missing_values_on_purpose():
     payload = json.loads(FIXTURE_TERRITORIAL.read_text(encoding="utf-8"))
-    nulls = [r for r in payload["records"] if None in r["indicators"].values()]
+    nulls = [r for r in payload["territories"] if None in r["indicators"].values()]
     assert nulls, "Les fixtures doivent contenir des null pour tester les états « donnée indisponible »"
 
 
