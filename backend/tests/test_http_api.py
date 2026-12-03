@@ -59,28 +59,34 @@ def test_health(client):
 
 def test_regions(client):
     body = client.get("/api/regions").json()
-    assert body["items"] == [
-        {"region": "Tanger-Tetouan-Al Hoceima", "territory_count": 8}]
+    assert body["items"] == [{"region": "Tanger-Tétouan-Al Hoceïma", "territory_count": 8}]
     assert_fictive_meta(body)
 
 
 def test_territories_with_filters(client):
     assert len(client.get("/api/territories").json()["items"]) == 8
-    assert client.get("/api/territories",
-                      params={"region": "Inconnue"}).json()["items"] == []
-    assert client.get("/api/territories",
-                      params={"year": 2023}).json()["meta"]["period"] == "2023"
+    assert client.get("/api/territories", params={"region": "Inconnue"}).json()["items"] == []
+    assert client.get("/api/territories", params={"year": 2023}).json()["meta"]["period"] == "2023"
 
 
 def test_dashboard(client):
     response = client.get("/api/dashboard/TNG-01")
     assert response.status_code == 200
     body = response.json()
-    assert set(body) == {"territory", "indicators",
-                         "sources", "analytics", "rank", "meta"}
+    assert set(body) == {"territory", "indicators", "sources", "indicator_years", "analytics", "rank", "meta"}
+    assert set(body["territory"]) == {"territory_id", "region", "territory_name", "admin_code", "year"}
+    assert body["territory"]["admin_code"] is None
+    # Une année par indicateur, sur les mêmes clés que les valeurs (contrat de données §3.2).
+    assert set(body["indicator_years"]) == set(body["indicators"])
+    assert body["indicator_years"] == {
+        "unemployment_rate": 2024,
+        "population": 2024,
+        "establishment_count": 2024,
+        "tourism_activity": 2024,
+        "night_lights": 2024,
+    }
     assert body["analytics"]["pulse_score"] == 81
-    assert body["rank"] == {"position": 1,
-                            "total": 8, "method": "pulse_score_order"}
+    assert body["rank"] == {"position": 1, "total": 8, "method": "pulse_score_order"}
     assert body["indicators"]["population"] == 1068000
     assert_fictive_meta(body)
 
@@ -89,17 +95,23 @@ def test_dashboard_missing_values_are_null(client):
     body = client.get("/api/dashboard/TNG-04").json()
     assert body["indicators"]["unemployment_rate"] is None
     assert body["sources"]["unemployment_rate"] is None
+    assert body["indicator_years"]["unemployment_rate"] is None  # pas d'année pour une valeur non mesurée
+    assert body["indicator_years"]["establishment_count"] == 2024
     assert body["analytics"]["scores"]["employment"] is None
 
 
 def test_dashboard_previous_year(client):
     body = client.get("/api/dashboard/TNG-01", params={"year": 2023}).json()
     assert body["territory"]["year"] == 2023 and body["analytics"] is None and body["rank"] is None
+    assert set(body["indicator_years"].values()) == {2023}  # années de l'enregistrement demandé
 
 
 def test_indicators(client):
     body = client.get("/api/indicators/TNG-06").json()
     assert [r["year"] for r in body["history"]] == [2023, 2024]
+    for rec in body["history"]:
+        assert {"admin_code", "indicator_years"} <= set(rec)
+        assert set(rec["indicator_years"]) == set(rec["indicators"])
     assert body["history"][1]["indicators"]["unemployment_rate"] is None
 
 
@@ -112,24 +124,22 @@ def test_ranking(client):
 
 def test_compare(client):
     body = client.get("/api/compare", params={"ids": "TNG-01,TNG-03"}).json()
-    assert [t["territory"]["territory_id"]
-            for t in body["territories"]] == ["TNG-01", "TNG-03"]
+    for item in body["territories"]:
+        assert set(item) == {"territory", "indicators", "sources", "indicator_years", "analytics"}
+    assert [t["territory"]["territory_id"] for t in body["territories"]] == ["TNG-01", "TNG-03"]
     assert body["year"] == 2024
 
 
 def test_recommendations_for_territory(client):
     body = client.get("/api/recommendations/TNG-05").json()
     assert body["pulse_score"] == 41
-    assert {"title", "priority", "reason", "actions"} <= set(
-        body["recommendations"][0])
+    assert {"title", "priority", "reason", "actions"} <= set(body["recommendations"][0])
 
 
 def test_recommendations_list(client):
-    body = client.get("/api/recommendations",
-                      params={"priority": "high"}).json()
+    body = client.get("/api/recommendations", params={"priority": "high"}).json()
     assert body["items"]
-    assert all(r["priority"] == "high" for item in body["items"]
-               for r in item["recommendations"])
+    assert all(r["priority"] == "high" for item in body["items"] for r in item["recommendations"])
 
 
 # ---------------------------------------------------------------- erreurs
@@ -141,20 +151,17 @@ def test_unknown_territory(client):
 
 
 def test_unknown_year(client):
-    error = assert_error(client.get("/api/dashboard/TNG-01",
-                         params={"year": 1999}), 404, "year_not_available")
+    error = assert_error(client.get("/api/dashboard/TNG-01", params={"year": 1999}), 404, "year_not_available")
     assert error["details"]["years_available"] == [2023, 2024]
 
 
 @pytest.mark.parametrize("ids", ["TNG-01", "TNG-01,TNG-01", "TNG-01,TNG-02,TNG-03,TNG-04,TNG-05,TNG-06"])
 def test_compare_invalid_count_or_duplicates(client, ids):
-    assert_error(client.get("/api/compare",
-                 params={"ids": ids}), 422, "validation_error")
+    assert_error(client.get("/api/compare", params={"ids": ids}), 422, "validation_error")
 
 
 def test_compare_unknown_ids(client):
-    error = assert_error(client.get(
-        "/api/compare", params={"ids": "TNG-01,XXX-99"}), 404, "territory_not_found")
+    error = assert_error(client.get("/api/compare", params={"ids": "TNG-01,XXX-99"}), 404, "territory_not_found")
     assert error["details"]["unknown_ids"] == ["XXX-99"]
 
 
@@ -184,10 +191,8 @@ def test_data_file_unavailable(client, tmp_path):
 
 
 def test_data_file_invalid(client, write_json):
-    use_service(make_service(data_path=write_json(
-        "bad.json", {"records": [record(year="x")]})))
-    error = assert_error(client.get("/api/territories"),
-                         503, "invalid_data_file")
+    use_service(make_service(data_path=write_json("bad.json", {"territories": [record(year="x")]})))
+    error = assert_error(client.get("/api/territories"), 503, "invalid_data_file")
     assert error["details"]["invalid_count"] == 1
 
 
@@ -204,8 +209,7 @@ def test_unexpected_error_is_hidden(tmp_path):
             raise RuntimeError("détail interne à ne pas exposer")
 
     healthy = make_service()
-    app.dependency_overrides[get_api_service] = lambda: Broken(
-        healthy.data, healthy.analytics)
+    app.dependency_overrides[get_api_service] = lambda: Broken(healthy.data, healthy.analytics)
     with TestClient(app, raise_server_exceptions=False) as client:
         error = assert_error(client.get("/api/regions"), 500, "internal_error")
     app.dependency_overrides.clear()
@@ -216,13 +220,10 @@ def test_unexpected_error_is_hidden(tmp_path):
 
 
 def test_fields_not_yet_in_contract_pass_through_http(client, write_json):
-    rec = {"title": "T", "priority": "high", "reason": "R",
-           "actions": [], "signal": "S", "evidence": ["x"]}
-    data = write_json("d.json", {"metadata": {"is_mock": True}, "records": [
-                      record("A"), record("B")]})
+    rec = {"title": "T", "priority": "high", "reason": "R", "actions": [], "signal": "S", "evidence": ["x"]}
+    data = write_json("d.json", {"metadata": {"is_mock": True}, "territories": [record("A"), record("B")]})
     results = [analytics_result("A", 50, recommendations=[rec])]
-    res = write_json(
-        "r.json", {"metadata": {"is_mock": True}, "results": results})
+    res = write_json("r.json", {"metadata": {"is_mock": True}, "results": results})
     use_service(make_service(data, res))
     body = client.get("/api/recommendations/A").json()
     assert body["recommendations"][0]["signal"] == "S"
@@ -230,8 +231,7 @@ def test_fields_not_yet_in_contract_pass_through_http(client, write_json):
 
 
 def test_cors_allows_vite_dev_server(client):
-    response = client.get(
-        "/api/health", headers={"Origin": "http://localhost:5173"})
+    response = client.get("/api/health", headers={"Origin": "http://localhost:5173"})
     assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
 
 
@@ -269,3 +269,21 @@ def test_openapi_documents_unique_error_format(client):
 
 def test_swagger_ui_is_served(client):
     assert client.get("/docs").status_code == 200
+
+
+# ---------------------------------------------------------------- contrat de données v0.3.0
+
+
+def test_dashboard_http_exposes_indicator_years_and_admin_code(client):
+    body = client.get("/api/dashboard/TNG-02").json()
+    assert body["territory"]["admin_code"] is None
+    assert body["indicator_years"]["tourism_activity"] == 2023
+    assert body["indicator_years"]["population"] == 2024
+    assert isinstance(body["indicators"]["population"], int)
+
+
+def test_compare_http_exposes_indicator_years(client):
+    body = client.get("/api/compare", params={"ids": "TNG-02,TNG-04"}).json()
+    years = {t["territory"]["territory_id"]: t["indicator_years"] for t in body["territories"]}
+    assert years["TNG-02"]["tourism_activity"] == 2023
+    assert years["TNG-04"]["unemployment_rate"] is None
