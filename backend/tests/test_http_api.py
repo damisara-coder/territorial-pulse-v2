@@ -249,6 +249,7 @@ EXPECTED_PATHS = {
     "/api/recommendations",
     "/api/recommendations/{territory_id}",
     "/api/analytics/summary",
+    "/api/geo/territories",
 }
 
 
@@ -298,4 +299,11 @@ def test_analytics_summary_with_dev_fixture(client):
     body = client.get("/api/analytics/summary").json()
     assert body["available"] is False
     assert body["engine_meta"] is None and body["methodology"] is None
+    assert_fictive_meta(body)
+
+
+def test_geo_endpoint_answers_even_without_boundaries(client):
+    body = client.get("/api/geo/territories").json()
+    assert isinstance(body["available"], bool)
+    assert body["available"] or body["reason"]
     assert_fictive_meta(body)

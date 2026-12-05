@@ -302,6 +302,25 @@ export interface RegionSummary {
   [extra: string]: unknown;
 }
 
+export interface StressScenario {
+  label: string;
+  story: string;
+  positive: boolean;
+  shocks: Record<string, number>;
+  [extra: string]: unknown;
+}
+
+/** Crash-test géopolitique du moteur. Les expositions sont mesurées ou des hypothèses d'analyste. */
+export interface StressTest {
+  method: string;
+  headline: string | null;
+  measured_finding: string | null;
+  scenarios: Record<string, StressScenario>;
+  channels: Record<string, { label: string; detail: string; [extra: string]: unknown }>;
+  calibration: Record<string, { status: string; source: string | null; note: string; [extra: string]: unknown }>;
+  [extra: string]: unknown;
+}
+
 export interface AnalyticsSummaryResponse {
   /** false si les résultats ne viennent pas du moteur (fixture de développement). */
   available: boolean;
@@ -309,6 +328,50 @@ export interface AnalyticsSummaryResponse {
   methodology: EngineMethodology | null;
   region_summary: RegionSummary | null;
   typology: Record<string, unknown> | null;
+  stress_test: StressTest | null;
+  meta: Meta;
+}
+
+// ---------------------------------------------------------------- géographie (GET /api/geo/territories)
+
+/** Bloc de provenance du GeoJSON de la Personne 1 (licence, millésime, avertissement). */
+export interface GeoSource {
+  source_id?: string;
+  licence?: string;
+  millesime?: string;
+  source_amont?: string;
+  source_amont_url?: string;
+  /** Mention à afficher avec la carte (ex. « © contributeurs OpenStreetMap »). */
+  attribution?: string;
+  avertissement?: string;
+  date_telechargement?: string;
+  [extra: string]: unknown;
+}
+
+/** Province voisine hors périmètre : repère visuel, sans données. */
+export interface ContextFeature {
+  type: "Feature";
+  properties: { iso_3166_2?: string; source_name?: string; [extra: string]: unknown };
+  geometry: { type: "Polygon" | "MultiPolygon"; coordinates: unknown };
+}
+
+export interface TerritoryFeature {
+  type: "Feature";
+  properties: { territory_id: string; territory_name?: string; shapeName?: string; [extra: string]: unknown };
+  geometry: { type: "Polygon" | "MultiPolygon"; coordinates: unknown };
+}
+
+export interface GeoResponse {
+  /** false seulement si aucun fichier de limites n'est lisible sur le serveur. */
+  available: boolean;
+  file: string | null;
+  /** pipeline : extraction geoBoundaries de la Personne 1 ; reference : limites versionnées (OpenStreetMap). */
+  origin: "pipeline" | "reference" | null;
+  source: GeoSource | null;
+  geojson: { type: "FeatureCollection"; features: TerritoryFeature[] } | null;
+  context: { type: "FeatureCollection"; features: ContextFeature[] } | null;
+  unmatched_territory_ids: string[];
+  reason: string | null;
   meta: Meta;
 }
 

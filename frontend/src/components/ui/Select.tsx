@@ -19,7 +19,7 @@ export function Select({ label, options, showLabel = true, className, ...props }
       </label>
       <select
         id={id}
-        className="min-w-48 rounded-control border border-control bg-surface px-3 py-1.5 text-small text-ink"
+        className="min-w-48 rounded-control border border-control bg-surface-2 px-3 py-1.5 text-small text-ink transition-colors hover:border-ink-3"
         {...props}
       >
         {options.map((option) => (

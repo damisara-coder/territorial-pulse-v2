@@ -24,6 +24,7 @@ from api.schemas.responses import (
     CompareItem,
     CompareResponse,
     DashboardResponse,
+    GeoResponse,
     HealthResponse,
     IndicatorsResponse,
     Meta,
@@ -43,6 +44,7 @@ from core.errors import InvalidParameterError, TerritoryNotFoundError, YearNotAv
 from services.analytics_service import AnalyticsService, get_analytics_service
 from services.data_checks import check_records
 from services.data_service import DataService, get_data_service
+from services.geo_service import GeoService, get_geo_service
 
 COMPARE_MIN = 2
 COMPARE_MAX = 5
@@ -65,9 +67,10 @@ def _period(years: list[int]) -> str | None:
 
 
 class ApiService:
-    def __init__(self, data: DataService, analytics: AnalyticsService) -> None:
+    def __init__(self, data: DataService, analytics: AnalyticsService, geo: GeoService | None = None) -> None:
         self.data = data
         self.analytics = analytics
+        self.geo = geo if geo is not None else GeoService(None)
 
     # ------------------------------------------------------------------ utilitaires
 
@@ -347,7 +350,7 @@ class ApiService:
         engine = self.analytics.engine_or_empty()
         blocks = {
             k: engine.get(k) if isinstance(engine.get(k), dict) else None
-            for k in ("meta", "methodology", "region_summary", "typology")
+            for k in ("meta", "methodology", "region_summary", "typology", "stress_test")
         }
         year = self._analytics_year()
         return AnalyticsSummaryResponse(
@@ -356,9 +359,29 @@ class ApiService:
             methodology=blocks["methodology"],
             region_summary=blocks["region_summary"],
             typology=blocks["typology"],
+            stress_test=blocks["stress_test"],
             meta=self._meta(str(year) if year is not None else None, year),
+        )
+
+    def geo_territories(self) -> GeoResponse:
+        """Limites des territoires, avec la liste des territoires des données sans polygone."""
+        result = self.geo.boundaries()
+        latest = self.data.latest_year()
+        meta = self._meta(str(latest) if latest is not None else None, latest)
+        if not result["available"]:
+            return GeoResponse(available=False, file=result.get("file"), reason=result["reason"], meta=meta)
+        data_ids = {r.territory_id for r in self.data.panel()}
+        return GeoResponse(
+            available=True,
+            file=result["file"],
+            origin=result["origin"],
+            source=result["source"],
+            geojson=result["geojson"],
+            context=result["context"],
+            unmatched_territory_ids=sorted(data_ids - result["territory_ids"]),
+            meta=meta,
         )
 
 @lru_cache(maxsize=1)
 def get_api_service() -> ApiService:
-    return ApiService(get_data_service(), get_analytics_service())
+    return ApiService(get_data_service(), get_analytics_service(), get_geo_service())

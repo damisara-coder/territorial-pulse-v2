@@ -31,6 +31,13 @@ DEFAULT_ANALYTICS_RESULTS_PATH = "backend/fixtures/dev_analytics_results.json"
 # Livrables réels : données de la Personne 1, résultats du moteur de la Personne 2.
 REAL_TERRITORIAL_DATA_PATH = "data/processed/territorial_data.json"
 REAL_ANALYTICS_RESULTS_PATH = "outputs/analytics.json"
+# Limites des territoires produites par la Personne 1
+# (python -m data_pipeline.scripts.extract_boundaries) ; le plus récent est utilisé.
+BOUNDARIES_GLOB = "data/raw/GEOBOUNDARIES-MAR-ADM2__limites-provinces__*.geojson"
+# Limites de référence versionnées (OpenStreetMap via morocco-map, ODbL), utilisées quand
+# l'extraction de la Personne 1 n'a pas été lancée sur la machine.
+# Construites par backend/scripts/build_reference_boundaries.py.
+REFERENCE_BOUNDARIES_PATH = "backend/reference/geo/tta_provinces.geojson"
 DEFAULT_CORS_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
 
 
@@ -48,6 +55,9 @@ class Settings:
 
     analytics_results_path: Path
     """Fichier JSON des résultats Analytics (Personne 2, ou fixture de dev)."""
+
+    boundaries_path: Path | None = None
+    """GeoJSON des limites (BOUNDARIES_PATH) ; None = recherche du plus récent fichier de la Personne 1."""
 
     cors_origins: list[str] = field(default_factory=list)
     app_name: str = "Territorial Pulse API"
@@ -72,6 +82,7 @@ def get_settings() -> Settings:
     return Settings(
         territorial_data_path=_resolve(os.getenv("TERRITORIAL_DATA_PATH", data_default)),
         analytics_results_path=_resolve(os.getenv("ANALYTICS_RESULTS_PATH", analytics_default)),
+        boundaries_path=_resolve(os.environ["BOUNDARIES_PATH"]) if os.getenv("BOUNDARIES_PATH") else None,
         cors_origins=[
             origin.strip()
             for origin in os.getenv("CORS_ORIGINS", DEFAULT_CORS_ORIGINS).split(",")

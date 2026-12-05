@@ -5,10 +5,10 @@ import { cn } from "../../lib/cn";
 export type BadgeTone = "neutral" | "pulse" | "critical" | "serious" | "good" | "fictive";
 
 const TONES: Record<BadgeTone, string> = {
-  neutral: "border-line-strong bg-paper text-ink-2",
+  neutral: "border-line-strong bg-surface-2 text-ink-2",
   pulse: "border-pulse-200 bg-pulse-wash text-pulse-strong",
   critical: "border-critical/40 bg-critical-wash text-critical-text",
-  serious: "border-serious/50 bg-fictive-wash text-fictive-text",
+  serious: "border-serious/60 bg-fictive-wash text-fictive-text",
   good: "border-good/40 bg-good-wash text-good-text",
   fictive: "border-fictive bg-fictive-wash text-fictive-text",
 };

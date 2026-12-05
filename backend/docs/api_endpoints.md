@@ -84,8 +84,9 @@ Pour les erreurs `validation_error` produites par FastAPI (type ou bornes d'un p
 | `GET /api/ranking` | `region?: str`, `year?: int`, `limit?: int (1–100)` | `year`, `total`, `method`, `items: [{position, territory_id, territory_name, region, pulse_score, trend}]`, `unranked`, `meta` | 422, 503 |
 | `GET /api/compare` | `ids: str` (2 à 5 ids séparés par des virgules), `year?: int` | `year`, `territories: [{territory, indicators, sources, indicator_years, analytics}]`, `meta` | 404, 422, 503 |
 | `GET /api/recommendations/{territory_id}` | — | `territory`, `pulse_score`, `recommendations`, `meta` | 404, 503 |
-| `GET /api/analytics/summary` *(ajouté)* | — | `available`, `engine_meta`, `methodology`, `region_summary`, `typology` (blocs du moteur transmis tels quels), `meta` | 503 |
+| `GET /api/analytics/summary` *(ajouté)* | — | `available`, `engine_meta`, `methodology`, `region_summary`, `typology`, `stress_test` (blocs du moteur transmis tels quels), `meta` | 503 |
 | `GET /api/recommendations` *(ajouté)* | `region?: str`, `priority?: str` | `items: [{territory, pulse_score, recommendations}]`, `meta` | 503 |
+| `GET /api/geo/territories` *(ajouté)* | — | `available`, `file`, `origin` (`pipeline` / `reference`), `source`, `geojson` (FeatureCollection, `properties.territory_id`), `context` (provinces voisines ou `null`), `unmatched_territory_ids`, `reason`, `meta` | 503 (fichier de limites illisible) |
 
 ### Règles particulières
 
@@ -116,6 +117,16 @@ Pour les erreurs `validation_error` produites par FastAPI (type ou bornes d'un p
 - **Contrôles de cohérence** : `/api/health` signale dans `issues`, sans rien rejeter ni modifier,
   les écarts aux règles §3.2 du contrat (clés différentes, source ou année pour une valeur non
   mesurée, valeur mesurée sans année, année postérieure à l'année de référence).
+- **Limites administratives (`/geo/territories`)** : `BOUNDARIES_PATH` s'il est défini ; sinon le
+  fichier produit par le script de la Personne 1 (`python -m data_pipeline.scripts.extract_boundaries`),
+  le plus récent de `data/raw/GEOBOUNDARIES-MAR-ADM2__limites-provinces__*.geojson`
+  (`origin: "pipeline"`) ; sinon le fichier versionné `backend/reference/geo/tta_provinces.geojson`
+  (OpenStreetMap, ODbL, `origin: "reference"`, voir `backend/reference/geo/README.md`).
+  Géométries transmises sans modification ; le bloc `metadata` du fichier (source, licence,
+  attribution, contrôles) est servi dans `source`. `context` contient les provinces voisines
+  quand le fichier les fournit. Si aucun fichier n'est lisible : `available: false`,
+  `geojson: null` et `reason` (le frontend affiche alors une grille). `unmatched_territory_ids`
+  liste les territoires servis sans géométrie.
 - **Recommandations** : servies telles quelles. Les champs `signal` et `evidence`, s'ils
   sont ajoutés par la Personne 2, seront transmis sans modification.
 
@@ -148,6 +159,7 @@ Pour les erreurs `validation_error` produites par FastAPI (type ou bornes d'un p
 | `DATA_SOURCE` | `auto` | `auto` : livrables réels si `data/processed/territorial_data.json` ET `outputs/analytics.json` existent, sinon fixtures ; `real` ; `dev` |
 | `TERRITORIAL_DATA_PATH` | selon `DATA_SOURCE` | Données territoriales (prime sur `DATA_SOURCE`) |
 | `ANALYTICS_RESULTS_PATH` | selon `DATA_SOURCE` | Résultats Analytics (prime sur `DATA_SOURCE`) |
+| `BOUNDARIES_PATH` | extraction de la Personne 1, sinon `backend/reference/geo/tta_provinces.geojson` | Limites administratives pour la carte |
 | `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Origines autorisées (frontend Vite) |
 
 Les données et les résultats sont choisis ensemble pour ne pas mélanger sans le vouloir des

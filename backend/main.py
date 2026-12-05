@@ -21,6 +21,7 @@ from api.routes import (
     analytics,
     compare,
     dashboard,
+    geo,
     health,
     indicators,
     ranking,
@@ -76,6 +77,7 @@ OPENAPI_TAGS = [
     {"name": "Comparaison", "description": "Comparaison de 2 à 5 territoires."},
     {"name": "Recommandations", "description": "Pistes d'action produites par l'Analytics, servies telles quelles."},
     {"name": "Analyse", "description": "Méthodologie et synthèse du moteur d'analyse de la Personne 2."},
+    {"name": "Géographie", "description": "Limites des territoires produites par la Personne 1."},
 ]
 
 HTTP_STATUS_BY_ERROR: list[tuple[type[TerritorialPulseError], int]] = [
@@ -108,7 +110,8 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
-    for module in (health, regions, territories, dashboard, indicators, ranking, compare, recommendations, analytics):
+    routers = (health, regions, territories, dashboard, indicators, ranking, compare, recommendations, analytics, geo)
+    for module in routers:
         app.include_router(module.router, prefix=settings.api_prefix)
 
     # ------------------------------------------------------------ erreurs → HTTP (un seul endroit)

@@ -160,6 +160,7 @@ def test_summary_passes_engine_blocks_through(write_json):
     assert summary.methodology == document["methodology"]
     assert summary.region_summary == document["region_summary"]
     assert summary.typology == document["typology"]
+    assert summary.stress_test is None  # absent du document : jamais inventé
     assert summary.meta.period == "2024"
 
 
@@ -231,6 +232,7 @@ def test_real_summary_matches_engine(real_api, engine_output):
     assert summary["engine_meta"] == engine_output["meta"]
     assert summary["methodology"] == engine_output["methodology"]
     assert summary["region_summary"] == engine_output["region_summary"]
+    assert summary["stress_test"] == engine_output["stress_test"]
 
 
 @needs_real

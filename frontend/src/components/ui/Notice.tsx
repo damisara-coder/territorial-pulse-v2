@@ -7,7 +7,7 @@ export function Notice({ tone = "info", title, children }: { tone?: "info" | "ca
   return (
     <div
       className={cn(
-        "rounded-panel border px-4 py-3 text-small",
+        "animate-rise rounded-panel border px-4 py-3 text-small",
         tone === "info" ? "border-pulse-200 bg-pulse-wash" : "border-fictive bg-fictive-wash",
       )}
     >

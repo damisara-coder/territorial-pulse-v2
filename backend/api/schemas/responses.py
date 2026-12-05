@@ -201,6 +201,38 @@ class AnalyticsSummaryResponse(BaseModel):
     methodology: dict[str, Any] | None = Field(default=None, description="Formule, poids, normalisation, indicateurs.")
     region_summary: dict[str, Any] | None = Field(default=None, description="Synthèse régionale du moteur.")
     typology: dict[str, Any] | None = Field(default=None, description="Profils de territoires calculés par le moteur.")
+    stress_test: dict[str, Any] | None = Field(
+        default=None,
+        description="Crash-test géopolitique : scénarios, canaux, statut mesuré/hypothèse des expositions.",
+    )
+    meta: Meta
+
+
+class GeoResponse(BaseModel):
+    """Limites des territoires, transmises telles quelles.
+
+    Source : l'extraction geoBoundaries de la Personne 1 si elle existe sur la machine,
+    sinon les limites de référence versionnées (OpenStreetMap). `available` ne vaut false
+    que si aucun fichier n'est lisible : le frontend affiche alors une grille de remplacement.
+    """
+
+    available: bool
+    file: str | None = Field(default=None, description="Fichier lu, relatif à la racine du dépôt.")
+    origin: Literal["pipeline", "reference"] | None = Field(
+        default=None,
+        description="pipeline : extraction de la Personne 1 (ou BOUNDARIES_PATH) ; reference : limites versionnées.",
+    )
+    source: dict[str, Any] | None = Field(
+        default=None, description="Bloc `metadata` du GeoJSON : licence, millésime, avertissement, source amont."
+    )
+    geojson: dict[str, Any] | None = Field(default=None, description="FeatureCollection, polygones non modifiés.")
+    context: dict[str, Any] | None = Field(
+        default=None, description="Provinces voisines hors périmètre (repère visuel, sans données), si le fichier en fournit."
+    )
+    unmatched_territory_ids: list[str] = Field(
+        default_factory=list, description="Territoires des données sans polygone correspondant."
+    )
+    reason: str | None = Field(default=None, description="Pourquoi la carte est indisponible.")
     meta: Meta
 
 

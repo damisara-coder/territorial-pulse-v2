@@ -25,10 +25,18 @@ describe("endpoints", () => {
     expect(endpoints.recommendations("TNG-05").key).toBe("/api/recommendations/TNG-05");
     expect(endpoints.recommendationsList({ priority: "high" }).key).toBe("/api/recommendations?priority=high");
     expect(endpoints.analyticsSummary().key).toBe("/api/analytics/summary");
+    expect(endpoints.geoTerritories().key).toBe("/api/geo/territories");
+    expect(endpoints.panel(["TNG-01", "TNG-02"]).key).toBe("panel:TNG-01,TNG-02");
   });
 
   it("encodes path segments", () => {
     expect(endpoints.dashboard("A/B C").key).toBe("/api/dashboard/A%2FB%20C");
+  });
+
+  it("loads the panel from the existing dashboard endpoint", async () => {
+    calls.length = 0;
+    await endpoints.panel(["TNG-01", "TNG-02"]).run();
+    expect(calls).toEqual(["/api/dashboard/TNG-01", "/api/dashboard/TNG-02"]);
   });
 
   it("calls the same URL as its cache key", async () => {

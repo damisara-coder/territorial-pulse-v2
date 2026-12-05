@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 
 import { cn } from "../../lib/cn";
 
@@ -11,16 +11,16 @@ interface PanelProps {
   footnote?: ReactNode;
   children: ReactNode;
   className?: string;
+  /** Ordre d'apparition (animation d'entrée échelonnée). */
+  delay?: number;
 }
 
-/** Bloc de contenu titré. Bordure fine, pas d'ombre : la hiérarchie vient de la typographie. */
-export function Panel({ title, description, actions, footnote, children, className }: PanelProps) {
+/** Bloc de contenu titré, sur une surface légèrement translucide. */
+export function Panel({ title, description, actions, footnote, children, className, delay = 0 }: PanelProps) {
   const titleId = useId();
+  const style: CSSProperties = { animationDelay: `${delay * 70}ms` };
   return (
-    <section
-      aria-labelledby={title ? titleId : undefined}
-      className={cn("rounded-panel border border-line bg-surface", className)}
-    >
+    <section aria-labelledby={title ? titleId : undefined} className={cn("card animate-rise", className)} style={style}>
       {(title || actions) && (
         <header className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5">
           <div className="max-w-[68ch]">
@@ -31,7 +31,7 @@ export function Panel({ title, description, actions, footnote, children, classNa
             )}
             {description && <p className="mt-1 text-small text-ink-2">{description}</p>}
           </div>
-          {actions && <div className="flex items-center gap-2">{actions}</div>}
+          {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </header>
       )}
       <div className="px-5 py-5">{children}</div>

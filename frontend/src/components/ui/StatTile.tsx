@@ -24,8 +24,8 @@ export function StatTile({ label, labelAside, value, unit, context, footnote, pr
   return (
     <div
       className={cn(
-        "flex flex-col gap-2 rounded-panel border bg-surface p-5",
-        primary ? "border-pulse-200 border-l-4 border-l-pulse" : "border-line",
+        "card flex flex-col gap-2 p-5",
+        primary && "border-pulse-200 shadow-[inset_3px_0_0_var(--color-pulse)]",
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">

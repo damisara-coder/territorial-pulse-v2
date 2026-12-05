@@ -12,6 +12,7 @@ import type {
   AnalyticsSummaryResponse,
   CompareResponse,
   DashboardResponse,
+  GeoResponse,
   HealthResponse,
   IndicatorsResponse,
   RankingResponse,
@@ -74,6 +75,22 @@ export function createEndpoints(client: ApiClient) {
 
     /** GET /api/analytics/summary — méthodologie et synthèse du moteur de la Personne 2. */
     analyticsSummary: () => query<AnalyticsSummaryResponse>("/api/analytics/summary"),
+
+    /** GET /api/geo/territories — limites des territoires (Personne 1), si produites. */
+    geoTerritories: () => query<GeoResponse>("/api/geo/territories"),
+
+    /**
+     * Panel complet : GET /api/dashboard/{id} pour chaque territoire, en parallèle.
+     * Composition côté client des endpoints existants (aucun nouvel endpoint), mise en
+     * cache comme une seule requête.
+     */
+    panel: (territoryIds: readonly string[]): ApiQuery<DashboardResponse[]> => ({
+      key: `panel:${territoryIds.join(",")}`,
+      run: (signal) =>
+        Promise.all(
+          territoryIds.map((id) => client.get<DashboardResponse>(`/api/dashboard/${segment(id)}`, { signal })),
+        ),
+    }),
   };
 }
 
