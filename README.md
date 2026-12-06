@@ -123,17 +123,7 @@ Ces règles ne sont pas négociables et s'appliquent à tout code du périmètre
 
 ---
 
-## Branches
 
-| Branche | Rôle |
-|---|---|
-| `main` | Stable. Rien n'y est poussé directement. |
-| `dev` | Intégration des trois périmètres. |
-| `feature/data-pipeline` | Travail de la Personne 1. |
-
-Flux : `feature/*` → `dev` → `main`.
-
----
 
 ## Mise en route (périmètre data)
 
@@ -149,17 +139,3 @@ python -m venv .venv
 source .venv/bin/activate
 
 cp .env.example .env   # puis remplir les valeurs localement
-```
-
-Le pipeline lui-même est construit à l'étape suivante.
-
----
-
-## État d'avancement
-
-- [x] **Étape 0bis** — dépôt initialisé, structure, contrat de données, registre de sources
-- [ ] **Étape 1** — exploration et vérification des sources réelles
-- [ ] **Étape 2** — scripts d'extraction et cache local
-- [ ] **Étape 3** — transformation vers le contrat de données
-- [ ] **Étape 4** — contrôle qualité et `data_quality_report.json`
-- [ ] **Étape 5** — intégration de la source alternative (VIIRS)
