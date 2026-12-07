@@ -1,0 +1,169 @@
+diff --git a/analytics/pipeline/run.py b/analytics/pipeline/run.py
+index 68f0c9d..d04161d 100644
+--- a/analytics/pipeline/run.py
++++ b/analytics/pipeline/run.py
+@@ -207,7 +207,14 @@ def run(panel: pd.DataFrame, warnings: list[str] | None = None, policy: dict | N
+             "formula": "TPI = " + " + ".join(f"{w:.2f}·{COMPONENTS[c]['letter']}" for c, w in model.weights.items()),
+             "weights": model.weights,
+             "normalisation": "Transformations (par habitant, log, désaisonnalisation) puis min-max sur bornes robustes P2–P98 calculées sur tout le panel (comparables dans le temps et entre territoires).",
+-            "missing_values": f"Dernière valeur connue reportée au plus 3 mois (signalée 'stale') ; chômage remplacé par son nowcast ; TPI calculé sur les composantes disponibles, couverture minimale {MIN_COVERAGE:.0%}.",
++            "missing_values": (
++                f"Dernière valeur connue reportée au plus 3 mois (signalée 'stale') ; chômage remplacé par son nowcast ; "
++                f"TPI calculé sur les composantes disponibles, couverture minimale {MIN_COVERAGE:.0%}."
++                if time_series else
++                "Aucune valeur estimée, interpolée ou remplacée par zéro : une valeur absente reste vide. Un indicateur "
++                "mesuré dans moins de la moitié des territoires est écarté de l'indice, et le TPI est calculé sur les "
++                "composantes mesurées (part du poids publiée)."
++            ),
+             "indicators": registry_as_dict(),
+         },
+         "region_summary": {
+diff --git a/frontend/src/pages/MethodologyPage.tsx b/frontend/src/pages/MethodologyPage.tsx
+index 9bfe224..295fc0c 100644
+--- a/frontend/src/pages/MethodologyPage.tsx
++++ b/frontend/src/pages/MethodologyPage.tsx
+@@ -1,3 +1,5 @@
++import type { ReactNode } from "react";
++
+ import { PageHeader } from "../components/layout/PageHeader";
+ import { AsyncContent } from "../components/states/AsyncContent";
+ import { Badge } from "../components/ui/Badge";
+@@ -11,7 +13,7 @@ import { describeSource } from "../lib/dataNature";
+ import { formatDate, formatNumber } from "../lib/format";
+ import { INDICATORS, getScoreDimension } from "../lib/indicatorCatalog";
+ import { endpoints } from "../services/endpoints";
+-import type { AnalyticsSummaryResponse, HealthResponse, SourceStatus } from "../types/contracts";
++import type { AnalyticsSummaryResponse, EngineIndicator, HealthResponse, SourceStatus } from "../types/contracts";
+ 
+ function SourceRow({ label, producer, status }: { label: string; producer: string; status: SourceStatus }) {
+   return (
+@@ -163,28 +165,82 @@ function EngineLimits({ summary }: { summary: AnalyticsSummaryResponse }) {
+   );
+ }
+ 
++/** Pourquoi un indicateur prévu par la méthode n'a pas de donnée pour l'instant. */
++const PENDING_REASON: Record<string, string> = {
++  night_lights:
++    "Le composite satellite VIIRS exige un compte gratuit (Earth Observation Group). La chaîne de calcul par province est déjà écrite et testée : il reste à télécharger le fichier.",
++  search_interest:
++    "Google Trends ne publie pas d'indice par province, au mieux par région : non collecté pour cette version.",
++  job_offers: "Aucune source publique agrégée par province n'a pu être collectée dans le délai du datathon.",
++  business_creations:
++    "Les créations d'entreprises (OMPIC) ne sont pas publiées par province : le stock d'établissements (HCP, 2024) est utilisé à la place.",
++};
++
++function IndicatorRow({ indicator, note }: { indicator: EngineIndicator; note?: ReactNode }) {
++  return (
++    <li className="flex flex-col gap-1 py-4 first:pt-0 last:pb-0">
++      <div className="flex flex-wrap items-center gap-2">
++        <span className="font-semibold text-ink">{indicator.label}</span>
++        <Badge>{indicator.kind === "alternative" ? "Source alternative" : "Source officielle"}</Badge>
++        <span className="text-small text-ink-3">{getScoreDimension(indicator.component).label}</span>
++      </div>
++      <p className="max-w-[80ch] text-small text-ink">{indicator.interpretation}</p>
++      <p className="max-w-[80ch] text-small text-ink-2">
++        <span className="text-ink-3">Limites : </span>
++        {indicator.limits}
++      </p>
++      {note}
++    </li>
++  );
++}
++
+ function EngineIndicators({ summary }: { summary: AnalyticsSummaryResponse }) {
+   const indicators = summary.methodology?.indicators ?? [];
+   if (indicators.length === 0) return null;
++  const missing = summary.engine_meta?.missing_indicators ?? [];
++  const excluded = summary.engine_meta?.excluded_indicators ?? {};
++  const used = indicators.filter((i) => !missing.includes(i.key) && !(i.key in excluded));
++  const pending = indicators.filter((i) => missing.includes(i.key) || i.key in excluded);
+   return (
+-    <ul className="flex flex-col divide-y divide-line">
+-      {indicators.map((indicator) => (
+-        <li key={indicator.key} className="flex flex-col gap-1 py-4 first:pt-0 last:pb-0">
+-          <div className="flex flex-wrap items-center gap-2">
+-            <span className="font-semibold text-ink">{indicator.label}</span>
+-            <Badge>{indicator.kind === "alternative" ? "Source alternative" : "Source officielle"}</Badge>
+-            <span className="text-small text-ink-3">{getScoreDimension(indicator.component).label}</span>
+-            {(summary.engine_meta?.missing_indicators ?? []).includes(indicator.key) && <Badge tone="fictive">Absent des données</Badge>}
+-            {indicator.key in (summary.engine_meta?.excluded_indicators ?? {}) && <Badge tone="fictive">Écarté de l'indice</Badge>}
+-          </div>
+-          <p className="max-w-[80ch] text-small text-ink">{indicator.interpretation}</p>
+-          <p className="max-w-[80ch] text-small text-ink-2">
+-            <span className="text-ink-3">Limites : </span>
+-            {indicator.limits}
++    <div className="flex flex-col gap-6">
++      <div>
++        <p className="mb-3 flex flex-wrap items-center gap-2 font-medium text-ink">
++          Utilisés dans l'indice <Badge tone="good">{used.length} indicateurs mesurés</Badge>
++        </p>
++        <ul className="flex flex-col divide-y divide-line">
++          {used.map((indicator) => (
++            <IndicatorRow key={indicator.key} indicator={indicator} />
++          ))}
++        </ul>
++      </div>
++      {pending.length > 0 && (
++        <div>
++          <p className="flex flex-wrap items-center gap-2 font-medium text-ink">
++            Prévus par la méthode, en attente de données <Badge>{pending.length} indicateurs</Badge>
++          </p>
++          <p className="mt-1 mb-3 max-w-[80ch] text-small text-ink-2">
++            Le moteur est prêt à les intégrer : il suffit de les ajouter au jeu de données. En attendant, ils ne
++            sont ni estimés ni remplacés par zéro, et l'indice est calculé sur les composantes mesurées.
+           </p>
+-        </li>
+-      ))}
+-    </ul>
++          <ul className="flex flex-col divide-y divide-line">
++            {pending.map((indicator) => (
++              <IndicatorRow
++                key={indicator.key}
++                indicator={indicator}
++                note={
++                  <p className="max-w-[80ch] text-small text-ink-2">
++                    <span className="text-ink-3">Statut : </span>
++                    {indicator.key in excluded
++                      ? `mesuré pour trop peu de territoires, écarté de l'indice (${(excluded[indicator.key] ?? "").replace(/\.$/, "")})`
++                      : (PENDING_REASON[indicator.key] ?? "non collecté pour cette version.")}
++                  </p>
++                }
++              />
++            ))}
++          </ul>
++        </div>
++      )}
++    </div>
+   );
+ }
+ 
+@@ -239,7 +295,7 @@ export function MethodologyPage() {
+         {engine && (
+           <Panel
+             title="Indicateurs du module d'analyse"
+-            description="Ce que mesure chaque indicateur du moteur, et ses limites."
++            description="Ce que mesure chaque indicateur, ses limites, et s'il est déjà alimenté par des données réelles."
+           >
+             <EngineIndicators summary={engine} />
+           </Panel>
+diff --git a/outputs/analytics.json b/outputs/analytics.json
+index 4b457d7..281d28d 100644
+--- a/outputs/analytics.json
++++ b/outputs/analytics.json
+@@ -1,6 +1,6 @@
+ {
+   "meta": {
+-    "generated_at": "2026-12-03T21:28:22+00:00",
++    "generated_at": "2026-12-07T15:03:58+00:00",
+     "latest_period": "2024",
+     "data_mode": "photographie annuelle (1 période)",
+     "n_periods": 1,
+@@ -253,7 +253,7 @@
+       "web": 0.1
+     },
+     "normalisation": "Transformations (par habitant, log, désaisonnalisation) puis min-max sur bornes robustes P2–P98 calculées sur tout le panel (comparables dans le temps et entre territoires).",
+-    "missing_values": "Dernière valeur connue reportée au plus 3 mois (signalée 'stale') ; chômage remplacé par son nowcast ; TPI calculé sur les composantes disponibles, couverture minimale 60%.",
++    "missing_values": "Aucune valeur estimée, interpolée ou remplacée par zéro : une valeur absente reste vide. Un indicateur mesuré dans moins de la moitié des territoires est écarté de l'indice, et le TPI est calculé sur les composantes mesurées (part du poids publiée).",
+     "indicators": [
+       {
+         "key": "unemployment_rate",
