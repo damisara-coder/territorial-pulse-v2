@@ -1,4 +1,3 @@
-"""The engine on P1's real deliverable (one-year snapshot, 2024): what runs, what is refused, and why."""
 import json
 from pathlib import Path
 
