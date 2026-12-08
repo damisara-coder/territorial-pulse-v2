@@ -10,31 +10,31 @@
         "prob_bottom3": 0.0
       },
       "TNG-02": {
-        "rank_median": 6,
-        "rank_p05": 2,
-        "rank_p95": 7,
-        "prob_top3": 0.089,
-        "prob_bottom3": 0.553
-      },
-      "TNG-03": {
         "rank_median": 3,
         "rank_p05": 2,
+        "rank_p95": 6,
+        "prob_top3": 0.744,
+        "prob_bottom3": 0.12
+      },
+      "TNG-03": {
+        "rank_median": 4,
+        "rank_p05": 3,
         "rank_p95": 5,
-        "prob_top3": 0.532,
-        "prob_bottom3": 0.0
+        "prob_top3": 0.226,
+        "prob_bottom3": 0.022
       },
       "TNG-04": {
-        "rank_median": 4,
-        "rank_p05": 2,
-        "rank_p95": 5,
-        "prob_top3": 0.468,
-        "prob_bottom3": 0.02
-      },
-      "TNG-05": {
         "rank_median": 2,
         "rank_p05": 2,
-        "rank_p95": 4,
-        "prob_top3": 0.807,
+        "rank_p95": 5,
+        "prob_top3": 0.772,
+        "prob_bottom3": 0.002
+      },
+      "TNG-05": {
+        "rank_median": 4,
+        "rank_p05": 3,
+        "rank_p95": 5,
+        "prob_top3": 0.21,
         "prob_bottom3": 0.0
       },
       "TNG-06": {
@@ -45,18 +45,18 @@
         "prob_bottom3": 1.0
       },
       "TNG-07": {
-        "rank_median": 5,
-        "rank_p05": 3,
+        "rank_median": 6,
+        "rank_p05": 4,
         "rank_p95": 7,
-        "prob_top3": 0.103,
-        "prob_bottom3": 0.447
+        "prob_top3": 0.049,
+        "prob_bottom3": 0.857
       },
       "TNG-08": {
         "rank_median": 7,
         "rank_p05": 6,
         "rank_p95": 7,
         "prob_top3": 0.0,
-        "prob_bottom3": 0.98
+        "prob_bottom3": 0.999
       }
     },
     "methods": {
@@ -78,27 +78,27 @@
           "night_lights": 0.2,
           "web": 0.2
         },
-        "spearman_vs_current": 0.976
+        "spearman_vs_current": 0.952
       },
       "pca": {
         "weights": {
-          "employment": 0.5,
-          "business": 0.5,
+          "employment": 0.023,
+          "business": 0.492,
           "tourism": 0.0,
-          "night_lights": 0.0,
+          "night_lights": 0.486,
           "web": 0.0
         },
-        "spearman_vs_current": 0.976
+        "spearman_vs_current": 0.857
       },
       "entropy": {
         "weights": {
-          "employment": 0.487,
-          "business": 0.513,
+          "employment": 0.288,
+          "business": 0.303,
           "tourism": 0.0,
-          "night_lights": 0.0,
+          "night_lights": 0.408,
           "web": 0.0
         },
-        "spearman_vs_current": 0.929
+        "spearman_vs_current": 0.952
       }
     },
     "summary": "3/8 territoires gardent un rang stable (±1) quels que soient les poids tirés."
