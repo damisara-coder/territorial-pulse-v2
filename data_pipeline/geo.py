@@ -85,6 +85,37 @@ def enveloppe(geometries: dict[str, object], marge: float = 0.0) -> tuple[float,
 # ---------------------------------------------------------------------------
 
 
+class LectureFenetreIndisponible(RuntimeError):
+    """La lecture par fenetre ne peut pas fonctionner sur cette machine."""
+
+
+def fenetre_disponible() -> tuple[bool, str]:
+    """Dit si la lecture par fenetre d'un GeoTIFF est possible ici.
+
+    ``tifffile.imread(selection=...)`` ne decode que les tuiles voulues, mais
+    il s'appuie pour cela sur ``zarr`` et ``numcodecs``. Sur la machine de
+    developpement, la meme strategie de controle d'application Windows qui
+    bloque ``rasterio`` bloque desormais une DLL de ``numcodecs``.
+
+    Ce n'est pas contournable et ce n'est pas un defaut d'installation : une
+    protection systeme ne se desactive pas pour faire passer un pipeline.
+    On le detecte et on le dit, plutot que de planter au milieu d'un calcul.
+
+    La voie Earth Engine n'est pas concernee : elle ne lit qu'un CSV.
+    """
+    try:
+        import numcodecs  # noqa: F401
+        import zarr  # noqa: F401
+    except ImportError as exc:
+        return False, (
+            f"lecture par fenetre indisponible ({getattr(exc, 'name', exc)} "
+            "ne se charge pas). Sur Windows, une strategie de controle "
+            "d'application peut bloquer ses DLL. La voie Earth Engine "
+            "(extract_viirs_gee) n'est pas concernee."
+        )
+    return True, ""
+
+
 class FenetreRaster:
     """Un morceau de raster, avec les coordonnees de chaque pixel."""
 
@@ -102,6 +133,10 @@ def lire_fenetre(chemin: Path, bbox: tuple[float, float, float, float]) -> Fenet
     cas des composites VIIRS.
     """
     import tifffile
+
+    possible, raison = fenetre_disponible()
+    if not possible:
+        raise LectureFenetreIndisponible(raison)
 
     ouest, sud, est, nord = bbox
 

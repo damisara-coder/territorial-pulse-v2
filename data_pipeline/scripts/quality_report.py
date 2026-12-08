@@ -35,10 +35,12 @@ RAISONS_MANQUANTES: dict[str, str] = {
         "l'Observatoire du Tourisme, qui seraient plus completes, exigent un compte."
     ),
     "night_lights": (
-        "Chaine d'agregation zonale ecrite et testee, limites administratives "
-        "en place. Il manque le composite VIIRS lui-meme, dont le "
-        "telechargement exige un compte EOG. Lancer "
-        "'python -m data_pipeline.scripts.extract_viirs' affiche la marche a suivre."
+        "L'Earth Observation Group reserve ses composites aux abonnes payants "
+        "depuis le 1er juin 2026. La voie retenue passe desormais par Google "
+        "Earth Engine, qui heberge le meme produit : lancer le script "
+        "data_pipeline/earthengine/viirs_zonal.js dans leur editeur, puis "
+        "'python -m data_pipeline.scripts.extract_viirs_gee'. En attente de "
+        "l'export."
     ),
 }
 
@@ -70,6 +72,16 @@ PRECAUTIONS: dict[str, list[str]] = {
         "passage au LED, qui fait baisser la radiance SANS baisse d'activite.",
         "A lire comme une tendance relative, jamais comme un niveau absolu ni comme "
         "un substitut de PIB local.",
+        "C'est une MOYENNE par unite de surface, donc une DENSITE d'eclairage, pas "
+        "une quantite. Un petit territoire tres urbain (M'diq-Fnideq, 1 475 pixels) "
+        "sort aussi haut qu'une grande prefecture (Tanger-Assilah, 6 113 pixels), et "
+        "une province etendue dont la ville est noyee dans la campagne sort bas "
+        "(Tetouan, 11 310 pixels). Ne pas lire ce classement comme un classement de "
+        "poids economique.",
+        "Mesure sur les 8 territoires : la moyenne correle a +0,45 avec la "
+        "population, le total (moyenne x pixels) a +0,88. Pour une lecture en "
+        "'masse economique', c'est le total qu'il faudrait, et il se recalcule a "
+        "partir du nombre de pixels conserve dans la fiche de provenance.",
     ],
 }
 
@@ -266,7 +278,7 @@ def verifier_types_et_domaines(territoires: list[dict]) -> tuple[list[dict], lis
 
 def valeur_regionale(extraction: dict) -> float | None:
     """Valeur publiee pour la region entiere (ligne ou la province est vide)."""
-    chemin = dernier_fichier(extraction["source_id"])
+    chemin = dernier_fichier(extraction["source_id"], extraction.get("file_glob"))
     if chemin is None:
         return None
     colonne_province = extraction["columns"]["province"]

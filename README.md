@@ -165,12 +165,16 @@ python -m data_pipeline.scripts.run_pipeline --sans-reseau
 # Régénérer les données fictives de data/mock/
 python -m data_pipeline.scripts.make_mock
 
-# Vérifier un composite VIIRS déposé, sans rien calculer
+# Reprendre un export Earth Engine déposé dans data/raw/
+python -m data_pipeline.scripts.extract_viirs_gee
+
+# Vérifier un composite VIIRS local, sans rien calculer (voie alternative)
 python -m data_pipeline.scripts.extract_viirs --verifier
 
 # Tests
 python -m data_pipeline.tests.test_geo
 python -m data_pipeline.tests.test_viirs
+python -m data_pipeline.tests.test_viirs_gee
 ```
 
 Le code de sortie vaut `0` si les huit contrôles qualité passent, `1` sinon — utilisable
@@ -189,7 +193,9 @@ Les étapes peuvent aussi se lancer séparément : `extract_rgph`, `transform`,
 | `scripts/extract_boundaries.py` | Récupère les limites administratives des 8 provinces (geoBoundaries, ODbL). |
 | `scripts/extract_tourism.py` | Nuitées par destination depuis data.gov.ma (ODbL). |
 | `scripts/extract_exposure.py` | Expositions aux chocs extérieurs (crash-test), fichier séparé. |
-| `scripts/extract_viirs.py` | Agrège la radiance nocturne par territoire. Affiche la marche à suivre si le raster manque. |
+| `earthengine/viirs_zonal.js` | Script Earth Engine autonome : les 8 polygones sont dedans, rien à téléverser. |
+| `scripts/extract_viirs_gee.py` | Reprend l'export Earth Engine et le met au format du pipeline. |
+| `scripts/extract_viirs.py` | Voie locale, conservée : agrège un composite GeoTIFF si tu en obtiens un. |
 | `geo.py` | Lecture de GeoTIFF par fenêtre et agrégation zonale, sans `rasterio` ni GDAL. |
 | `tests/test_geo.py` | Tests de l'agrégation zonale sur rasters synthétiques. |
 | `tests/test_viirs.py` | Test de bout en bout de l'étape VIIRS, raster compressé inclus. |
@@ -208,16 +214,25 @@ Les étapes peuvent aussi se lancer séparément : `extract_rgph`, `transform`,
 - [x] **Étape 3** — transformation vers le contrat de données
 - [x] **Étape 4** — contrôle qualité et `data_quality_report.json`
 - [x] **Étape 5** — `unemployment_rate` débloqué par extraction filtrée
-- [~] **Étape 6** — VIIRS : chaîne complète écrite et testée, limites administratives
-      en place. Il manque le composite satellite, qui exige un compte EOG.
-      Lancer `python -m data_pipeline.scripts.extract_viirs` affiche la marche à suivre
+- [x] **Étape 6** — VIIRS : **intégré le 2026-12-08, 8 territoires sur 8**, via Google
+      Earth Engine. La décision Q5 du 2026-12-03, qui l'abandonnait faute d'accès, est
+      levée : EOG avait bien fermé l'accès gratuit, mais l'enregistrement Earth Engine
+      a été validé depuis. L'exigence « au moins une source alternative réellement
+      exploitée » est satisfaite
 - [~] **Étape 7** — tourisme : source ouverte intégrée, mais 1 territoire sur 8
       seulement, et en millésime 2019
 
-**État des données réelles au 2026-11-30 : 25 cellules sur 40 (62 %).**
-`unemployment_rate`, `population` et `establishment_count` sont renseignés pour les
-8 territoires et passent les contrôles de cohérence contre le chiffre régional publié.
-Chaque lacune restante est documentée dans `data_quality_report.json`.
+**État des données réelles au 2026-12-08 : 33 cellules sur 40 (82 %).**
+`unemployment_rate`, `population`, `establishment_count` et `night_lights` sont
+renseignés pour les 8 territoires. Les trois premiers passent les contrôles de
+cohérence contre le chiffre régional publié. Seul `tourism_activity` reste partiel,
+et sa lacune est documentée dans `data_quality_report.json`.
+
+> ⚠️ **`night_lights` est une densité, pas une quantité.** C'est une radiance moyenne
+> par unité de surface : un petit territoire très urbain sort haut, une province
+> étendue dont la ville est noyée dans la campagne sort bas. Sur les 8 territoires, la
+> moyenne corrèle à +0,45 avec la population, le total à +0,88. À présenter comme une
+> intensité d'urbanisation, jamais comme un classement de poids économique.
 
 > ⚠️ **`tourism_activity` : une seule valeur, et elle date de 2019.** La source publie
 > par « destination touristique », pas par province : sur 12 destinations marocaines,
