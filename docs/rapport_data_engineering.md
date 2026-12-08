@@ -16,7 +16,7 @@ L'objectif était de remplacer les données fictives du prototype par des **donn
 
 | | |
 |---|---|
-| Commits | 10 |
+| Commits | 16 |
 | Fichiers versionnés | 50 |
 | Code Python | ~3 485 lignes |
 | Documentation | ~1 486 lignes |
@@ -26,7 +26,7 @@ L'objectif était de remplacer les données fictives du prototype par des **donn
 
 ### Taux de remplissage réel
 
-**25 cellules sur 40, soit 62 %** du dataset principal.
+**33 cellules sur 40, soit 82 %** du dataset principal.
 
 | Indicateur | Couverture | Millésime | Statut |
 |---|---|---|---|
@@ -34,7 +34,7 @@ L'objectif était de remplacer les données fictives du prototype par des **donn
 | `unemployment_rate` | 8/8 | 2024 | ✅ complet |
 | `establishment_count` | 8/8 | 2024 | ✅ complet |
 | `tourism_activity` | 1/8 | 2019 | ⚠️ partiel, assumé |
-| `night_lights` | 0/8 | — | ⛔ en attente d'un compte |
+| `night_lights` | 8/8 | 2023 | ✅ complet, via Google Earth Engine |
 
 Un second jeu, séparé, alimente le crash-test géopolitique : **2 indicateurs d'exposition sur 8/8 territoires**.
 
@@ -287,7 +287,7 @@ Le raster de test porte un **dégradé d'ouest en est**. C'est délibéré : si 
 | `HCP-CEE-2024` | HCP | `establishment_count`, expositions | Libre |
 | `DATAGOV-NUITEES-DEST` | data.gov.ma | `tourism_activity` | Libre, ODbL |
 | `GEOBOUNDARIES-MAR-ADM2` | geoBoundaries | Limites administratives | Libre, ODbL |
-| `VIIRS-EOG-V22` | Colorado School of Mines | `night_lights` | **Compte requis** |
+| `VIIRS-GEE-V22` | Google Earth Engine / NOAA | `night_lights` | Compte gratuit, recherche et enseignement |
 
 ### 5.2 La découverte structurante
 
@@ -527,7 +527,7 @@ Elles sont listées ici sans atténuation, parce qu'un jury les trouvera de tout
 
 | Limite | Portée |
 |---|---|
-| `night_lights` vide | 0/8 territoires. Chaîne complète écrite et testée, il manque le fichier satellite. |
+| `night_lights` est une **densité** | Radiance moyenne par unité de surface, pas une quantité. Corrèle à +0,45 avec la population, contre +0,88 pour le total. À présenter comme une intensité d'urbanisation. |
 | `tourism_activity` à 1/8 et en 2019 | Un seul territoire renseigné, avec cinq ans de décalage. |
 | `admin_code` vaut `null` | Le portail identifie les zones par un chemin textuel, pas par un code officiel. |
 | Limites administratives de 2017 | Issues d'OpenStreetMap, elles peuvent différer à la marge des limites officielles du HCP (2024). La radiance agrégée près d'une frontière provinciale est donc approximative. |
@@ -539,9 +539,18 @@ Elles sont listées ici sans atténuation, parce qu'un jury les trouvera de tout
 
 ## 13. Ce qui reste à faire
 
-1. **Déposer le composite VIIRS** dans `data/raw/` après création d'un compte gratuit. La commande `python -m data_pipeline.scripts.extract_viirs` affiche la marche à suivre exacte, et `--verifier` contrôle le fichier avant tout calcul.
-2. **Retenter `bds-tanger.hcp.ma`.** C'est la seule piste qui donnerait le tourisme à la maille provinciale, et peut-être un ou deux canaux d'exposition supplémentaires. Son indisponibilité ressemble à une panne, pas à une fermeture.
+Une seule lacune subsiste, et elle ne dépend pas de nous.
+
+1. **Retenter `bds-tanger.hcp.ma`.** C'est la seule piste qui donnerait le tourisme à la maille provinciale, et peut-être un ou deux canaux d'exposition supplémentaires. Le serveur est injoignable depuis le début du projet — le DNS résout, la connexion expire. Ça ressemble à une panne, pas à une fermeture.
+2. **Rafraîchir la radiance nocturne** quand un millésime plus récent que 2023 sera publié. Il suffit de changer l'année dans le script Earth Engine et de relancer : trois minutes.
 3. **Étendre aux autres régions** une fois le MVP validé. L'architecture le permet : changer la région dans la configuration suffit, tout le reste est générique.
+
+> **Et une piste d'amélioration, pas une lacune.** `night_lights` est aujourd'hui une
+> radiance *moyenne*, donc une densité. Ajouter le *total* (moyenne × pixels) donnerait
+> une lecture en masse économique, bien mieux corrélée à la population (+0,88 contre
+> +0,45). Le nombre de pixels est déjà conservé dans la fiche de provenance, donc le
+> calcul ne demande aucun nouvel export — seulement un champ de plus au contrat, à
+> annoncer avant d'être ajouté.
 
 ---
 
@@ -581,9 +590,15 @@ Les trois doivent sortir en code `0`.
 | `a27c070` | Consignes d'affichage lisibles par le code |
 | `7fa0f0c` | Exclusion du brouillon de pull request |
 | `2fe7112` | Expositions aux chocs extérieurs |
+| `0404c3c` | Rapport complet du périmètre |
+| `670eb76` | Correction de l'URL d'inscription EOG, qui renvoyait 404 |
+| `df66e62` | Bascule de la radiance nocturne sur Google Earth Engine |
+| `5bf4474` | Dégradation propre quand la lecture de raster est bloquée |
+| `997804b` | Décision Q5 : abandon de `night_lights` pour le MVP |
+| *(à venir)* | `night_lights` intégré, 8/8 — Q5 levée |
 
 ---
 
 ## 16. En une phrase
 
-Un pipeline reproductible qui produit **25 cellules de données réelles sur 40**, dont chaque valeur est traçable jusqu'à son fichier source et chaque absence est expliquée — et qui s'est arrêté six fois plutôt que de forcer l'accès à une donnée.
+Un pipeline reproductible qui produit **33 cellules de données réelles sur 40**, dont chaque valeur est traçable jusqu'à son fichier source et chaque absence est expliquée — et qui s'est arrêté six fois plutôt que de forcer l'accès à une donnée.

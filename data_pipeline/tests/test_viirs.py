@@ -64,6 +64,13 @@ def main() -> int:
     print("TEST — chaine VIIRS de bout en bout (raster synthetique)")
     print("=" * 72)
 
+    possible, raison = geo.fenetre_disponible()
+    if not possible:
+        print(f"  SAUTE  {raison}")
+        print("-" * 72)
+        print("Test saute : la voie raster locale ne peut pas tourner ici.")
+        return 0
+
     limites_reelles = sorted(
         config.RAW_DIR.glob(f"{config.BOUNDARIES_SOURCE_ID}__*.geojson")
     )

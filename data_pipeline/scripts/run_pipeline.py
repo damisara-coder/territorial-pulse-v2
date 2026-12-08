@@ -20,18 +20,18 @@ from . import extract_rgph, quality_report, transform
 
 
 def etape_viirs() -> None:
-    """Agregation VIIRS. Facultative : elle depend d'un raster et de
-    bibliotheques geospatiales qui peuvent ne pas etre installees."""
-    # L'import des bibliotheques geospatiales est tardif, a l'interieur du
-    # script : le try doit donc englober l'appel, pas seulement l'import du
-    # module.
-    try:
-        from . import extract_viirs
-        extract_viirs.main()
-    except ImportError as exc:
-        print(">>> VIIRS saute : bibliotheque geospatiale absente "
-              f"({getattr(exc, 'name', exc)}).")
-        print("    Pour l'installer : pip install -r data_pipeline/requirements.txt")
+    """Radiance nocturne, via l'export Earth Engine.
+
+    La voie retenue depuis que l'Earth Observation Group a ferme le
+    telechargement direct aux non-abonnes (1er juin 2026) : le calcul zonal
+    se fait chez eux, on ne reprend qu'un CSV de huit lignes.
+
+    Le script `extract_viirs` reste dans le depot pour l'autre voie, celle
+    qui part d'un composite GeoTIFF local : il est teste et fonctionnel, mais
+    il suppose d'avoir obtenu le fichier par un autre moyen.
+    """
+    from . import extract_viirs_gee
+    extract_viirs_gee.main()
 
 
 def main() -> int:

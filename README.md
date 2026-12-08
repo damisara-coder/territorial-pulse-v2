@@ -1,230 +1,149 @@
 # Territorial Pulse
 
-**Baromètre de l'économie territoriale au Maroc.**
+**Baromètre de l'économie territoriale au Maroc — Région Tanger-Tétouan-Al Hoceïma (8 préfectures et provinces).**
 
-Projet de fin d'études — LSI, Faculté des Sciences et Techniques de Tanger.
-MVP centré sur la région **Tanger-Tétouan-Al Hoceïma** (8 préfectures et provinces).
+Territorial Pulse croise des statistiques publiques officielles (HCP, Observatoire du Tourisme) avec un signal satellitaire d'activité nocturne (NASA/NOAA VIIRS via Google Earth Engine) pour produire un jeu de données territorial traçable, un indice composite (TPI), une typologie des provinces, un simulateur de chocs géopolitiques et une interface cartographique interactive.
 
----
-
-## Objectif
-
-Produire, à partir de **sources publiques réelles**, un jeu de données territorial
-annuel traçable et contrôlé qualité, exposé par une API et visualisé dans une interface
-cartographique.
-
-L'objectif technique du périmètre data est volontairement austère : **ne jamais publier
-une valeur dont on ne peut pas dire d'où elle vient**. Une donnée manquante assumée vaut
-mieux qu'une estimation silencieuse.
+> **Principe directeur :** aucune valeur n'est inventée ou interpolée en silence. Chaque chiffre publié est traçable jusqu'à son fichier source, son URL, sa date et son empreinte SHA-256 ; toute donnée introuvable reste vide et documentée.
 
 ---
 
-## Équipe et périmètres
+## 📊 Jeu de données — Livrables principaux
 
-| Personne | Périmètre | Dossiers |
+> [!IMPORTANT]
+> **Classeur maître prêt à consulter :** [`data/processed/territorial_pulse_jeu_de_donnees.xlsx`](data/processed/territorial_pulse_jeu_de_donnees.xlsx)  
+> Réunit toutes les données réelles collectées, les formules de contrôle, le dictionnaire, la traçabilité SHA-256 et le rapport qualité dans un fichier Excel unique.
+
+| Livrable | Format | Contenu |
 |---|---|---|
-| **Personne 1** — Data Engineering | Collecte, nettoyage, contrôle qualité, contrat de données | `data/`, `data_pipeline/`, `docs/` |
-| **Personne 2** — Backend / API | Exposition des données produites | `backend/` |
-| **Personne 3** — Frontend / Analytics | Visualisation, analyses | `frontend/`, `analytics/` |
+| [**`data/processed/territorial_pulse_jeu_de_donnees.xlsx`**](data/processed/territorial_pulse_jeu_de_donnees.xlsx) | **Excel (`.xlsx`, 8 onglets)** | **Jeu de données consolidé** : `01_Vue_Ensemble` (KPI), `02_Donnees_Territoriales`, `03_Expositions_Crash_Test`, `04_VIIRS_et_Ratios`, `05_Referentiel_Territoires`, `06_Dictionnaire_Donnees`, `07_Sources_et_Tracabilite`, `08_Controle_Qualite` |
+| [`data/processed/territorial_data.csv`](data/processed/territorial_data.csv) / [`.json`](data/processed/territorial_data.json) | CSV & JSON | Jeu principal conforme au contrat (8 territoires × 20 colonnes, `82,5 %` rempli) |
+| [`data/processed/exposure_data.csv`](data/processed/exposure_data.csv) / [`.json`](data/processed/exposure_data.json) | CSV & JSON | Expositions sectorielles pour le crash-test géopolitique (`8/8` territoires) |
+| [`data/processed/data_quality_report.json`](data/processed/data_quality_report.json) | JSON | Couverture, valeurs manquantes documentées, 8 contrôles (`C01`–`C08`) et consignes d'affichage |
+| [`data/processed/sources_catalog.json`](data/processed/sources_catalog.json) | JSON | Catalogue complet de provenance (`source_id` → URL, période, licence, SHA-256) |
 
-Les dossiers `frontend/`, `backend/` et `analytics/` sont créés **vides** (un `.gitkeep`
-pour que Git les suive) et appartiennent à leurs propriétaires respectifs.
+Documentation associée : [`docs/api_contract.md`](docs/api_contract.md) · [`docs/data_sources.md`](docs/data_sources.md) · [`docs/rapport_data_engineering.md`](docs/rapport_data_engineering.md)
 
 ---
 
-## Structure du dépôt
+## Architecture du projet
 
 ```
 territorial-pulse-v2/
 ├── data/
-│   ├── raw/          # Fichiers sources tels que téléchargés — NON versionné (volumineux)
-│   ├── processed/     # Livrables du pipeline — versionné
-│   └── mock/          # Données FICTIVES de test — versionné, clairement marqué
-├── data_pipeline/
-│   └── scripts/       # Scripts d'extraction, transformation, contrôle qualité
-├── backend/           # Personne 2
-├── frontend/          # Personne 3
-├── analytics/         # Personne 3
-├── docs/
-│   ├── api_contract.md    # ⭐ Contrat de données — à lire en premier
-│   └── data_sources.md    # Registre de traçabilité des sources
-├── .env.example       # Variables d'environnement attendues (sans valeurs)
-├── .gitignore
-└── README.md
+│   ├── raw/                  # Fiches de provenance (.provenance.json) et journal des téléchargements
+│   ├── processed/            # Livrables réels (CSV, JSON, Excel, rapport qualité, catalogue)
+│   └── mock/                 # Données fictives de démonstration (strictement séparées)
+├── data_pipeline/            # Pipeline ETL reproductible, agrégation zonale, contrôles qualité & export Excel
+├── analytics/                # Moteur d'analyse (TPI, typologie K-Means, crash-test, optimisation budgétaire)
+├── outputs/                  # Sorties JSON précalculées consommées par l'API
+├── backend/                  # API REST FastAPI + Pydantic v2 + limites géographiques de référence
+├── frontend/                 # Application web React 19 + TypeScript + Vite + Tailwind + D3
+└── docs/                     # Contrat de données, registre des sources et rapport méthodologique
 ```
 
 ---
 
-## Livrables du pipeline
+## Données réelles & Couverture
 
-| Fichier | Contenu |
-|---|---|
-| `data/processed/territorial_data.csv` | Version aplatie, une ligne par (territoire, année) |
-| `data/processed/territorial_data.json` | Version structurée, avec métadonnées |
-| `data/processed/data_quality_report.json` | Couverture, manquants, doublons, valeurs aberrantes |
-| `data/processed/sources_catalog.json` | Résolution `source_id` → URL, date, période, niveau géo. |
-| `data/processed/exposure_data.csv` / `.json` | Expositions aux chocs extérieurs, pour le crash-test. **Fichiers séparés**, sans effet sur le contrat principal. |
+Périmètre : **8 territoires** (`TNG-01` à `TNG-08`), année de référence **2024**.
+Taux de remplissage actuel : **33 cellules sur 40 (82,5 %)**, **8/8 contrôles qualité automatiques réussis (`C01`–`C08`)**.
 
-Le format exact de chacun est figé dans **[`docs/api_contract.md`](docs/api_contract.md)**.
+### 1. Jeu principal (`data/processed/territorial_data.*`)
 
----
+| Indicateur | Source | Couverture | Millésime | Contrôle régional |
+|---|---|---|---|---|
+| `unemployment_rate` — Taux de chômage | `HCP-RGPH-2024-ACT` | **8/8 (100 %)** | 2024 | Encadré (`15,3 %` ≤ `19,6 %` ≤ `29,6 %`) |
+| `population` — Population municipale | `HCP-RGPH-2024-POP` | **8/8 (100 %)** | 2024 | Somme exacte (`4 008 655 = 4 008 655`) |
+| `establishment_count` — Établissements à but lucratif | `HCP-CEE-2024` | **8/8 (100 %)** | 2024 | Somme exacte (`124 653 = 124 653`) |
+| `night_lights` — Radiance nocturne moyenne (VIIRS) | `VIIRS-GEE-V22` | **8/8 (100 %)** | 2023 | Calcul zonal GEE (`94 604` pixels) |
+| `tourism_activity` — Nuitées (EHTC classés) | `OBS-TOUR-MANUEL` | **1/8 (12,5 %)** | 2024 | Tanger-Assilah (`1 772 044`, TDB p. 7) |
 
-## Pour mes coéquipières — comment vous brancher
+### 2. Jeu d'expositions géopolitiques (`data/processed/exposure_data.*`)
 
-1. Lisez **[`docs/api_contract.md`](docs/api_contract.md)**. C'est la seule source de
-   vérité sur le format.
-2. Développez dès maintenant contre `data/mock/`, qui respecte le contrat à 100 %.
-3. Quand les données réelles arrivent dans `data/processed/`, vous ne changez **qu'un
-   chemin de fichier**. Aucune autre adaptation.
-4. Si vous avez besoin d'un champ qui n'existe pas dans le contrat : demandez-le, ne le
-   créez pas de votre côté.
+Alimente le module de **crash-test géopolitique** (`8/8` territoires, 2024, `HCP-CEE-2024`) :
+* `industrial_employment_share` & `large_establishment_employment_share` (établissements de 200+ salariés) pour calibrer le canal **Demande européenne** (ex. Fahs-Anjra : `85,1 %` industriel / `80,3 %` en 200+ salariés ; Tanger-Assilah : `54,2 %` / `40,0 %`).
+* Somme de l'emploi permanent des 8 provinces : **`501 547`** (écart `0` avec le total régional HCP).
 
-> ⚠️ **Tout ce qui se trouve dans `data/mock/` est fictif** et ne doit jamais être
-> présenté comme un résultat. Ces fichiers portent `"is_mock": true` dans leurs
-> métadonnées.
+### Précautions d'interprétation
 
----
-
-## Indicateurs du MVP
-
-5 indicateurs, plafond fixé à 6.
-
-| Indicateur | Nature |
-|---|---|
-| Taux de chômage | Statistique officielle |
-| Population | Statistique officielle |
-| Nombre d'établissements économiques | Statistique officielle |
-| Activité touristique (nuitées) | Statistique officielle |
-| Radiance nocturne (VIIRS) | **Source alternative** — signal indirect |
-
-Les limites d'interprétation de la source alternative sont écrites dans
-[`docs/api_contract.md`](docs/api_contract.md), section 2.1. Elles sont à reprendre
-telles quelles dans l'interface : un indicateur satellite présenté sans réserve est
-trompeur.
+* **Chômage RGPH ≠ EMO :** les taux proviennent du recensement RGPH 2024 (descendant à la province), et non de l'enquête trimestrielle EMO (BIT, nationale/régionale).
+* **Population municipale ≠ population légale :** le jeu retient uniformément la population municipale (`4 008 655` dans la région).
+* **VIIRS (`night_lights`) :** signal indirect (moyenne par unité de surface en 2023). La moyenne corrèle à `+0,45` avec la population, tandis que la masse lumineuse totale (`moyenne × pixels`) corrèle à `+0,88`.
+* **Tourisme (`tourism_activity`) :** couvre uniquement les établissements classés (EHTC) et exclut les destinations à cheval sur plusieurs provinces (ex. Tamuda Bay). Une case vide signifie *non mesuré*, jamais *zéro*.
 
 ---
 
-## Règles de travail sur les données
+## Moteur analytique & Application
 
-Ces règles ne sont pas négociables et s'appliquent à tout code du périmètre data.
-
-1. **Aucune valeur inventée.** Donnée introuvable → champ vide (`NaN`), lacune documentée.
-2. **Toute valeur est traçable** : source, URL, date de téléchargement, période, niveau
-   géographique, fichier d'origine.
-3. **Aucun contournement de protection.** Si un site bloque le téléchargement
-   automatique, le pipeline demande un dépôt manuel dans `data/raw/`.
-4. **Pas de scraping agressif** : délais entre requêtes, cache local, `robots.txt`
-   respecté, conditions d'utilisation consignées.
-5. **Aucune suppression silencieuse.** Doublons, manquants et valeurs aberrantes sont
-   signalés dans `data_quality_report.json`.
-6. **Aucun secret ni gros fichier brut dans Git.** `.env` et `.gitignore`.
-7. **Les données de test restent dans `data/mock/`**, clairement marquées fictives.
-8. **Les données alternatives sont des signaux indirects.** Leurs limites sont écrites,
-   pas sous-entendues.
+* **Indice Territorial Pulse (TPI) :** agrégation normalisée des composantes mesurées (`emploi`, `dynamisme entrepreneurial`, `luminosité nocturne`), accompagnée d'une analyse de sensibilité des poids (corrélation de Spearman et intervalle de rang par province).
+* **Typologie & Aide à la décision :** clustering K-Means des profils territoriaux, système expert à règles explicites avec preuves chiffrées, optimiseur de budget (frontière efficacité ↔ équité) et simulateur de chocs géopolitiques (7 scénarios).
+* **API & Carte interactive :** backend FastAPI exposant les endpoints `/api/*` + frontend React/TypeScript avec carte choroplèthe des 8 provinces ([`backend/reference/geo/tta_provinces.geojson`](backend/reference/geo/tta_provinces.geojson)), comparateur multi-provinces et fiches territoriales.
+* **Séries temporelles :** les modules nécessitant un historique mensuel (nowcasting du chômage, explications SHAP et détection d'anomalies) sont désactivés sur la photographie annuelle réelle et démontrés séparément sur `data/mock/`.
 
 ---
 
-## Branches
+## Démarrage rapide
 
-| Branche | Rôle |
-|---|---|
-| `main` | Stable. Rien n'y est poussé directement. |
-| `dev` | Intégration des trois périmètres. |
-| `feature/data-pipeline` | Travail de la Personne 1. |
-
-Flux : `feature/*` → `dev` → `main`.
-
----
-
-## Mise en route (périmètre data)
+### 1. Pipeline de données & Export Excel
 
 ```bash
-git clone https://github.com/damisara-coder/territorial-pulse-v2.git
-cd territorial-pulse-v2
-git checkout feature/data-pipeline
-
 python -m venv .venv
-# Windows
-.venv\Scripts\activate
-# macOS / Linux
-source .venv/bin/activate
-
-cp .env.example .env   # puis remplir les valeurs localement
+# Windows : .venv\Scripts\activate  |  macOS / Linux : source .venv/bin/activate
 pip install -r data_pipeline/requirements.txt
-```
 
-### Lancer le pipeline
-
-```bash
-# Tout : téléchargement, transformation, contrôle qualité
+# Extraction complète, transformation et contrôle qualité (exit 0 si C01–C08 passent)
 python -m data_pipeline.scripts.run_pipeline
 
-# Rejouer sans toucher au réseau, à partir de data/raw/
+# Rejouer en local sans requête réseau à partir de data/raw/
 python -m data_pipeline.scripts.run_pipeline --sans-reseau
 
-# Régénérer les données fictives de data/mock/
-python -m data_pipeline.scripts.make_mock
-
-# Vérifier un composite VIIRS déposé, sans rien calculer
-python -m data_pipeline.scripts.extract_viirs --verifier
-
-# Tests
-python -m data_pipeline.tests.test_geo
-python -m data_pipeline.tests.test_viirs
+# Générer / mettre à jour le classeur Excel consolidé
+python -m data_pipeline.scripts.export_excel
 ```
 
-Le code de sortie vaut `0` si les huit contrôles qualité passent, `1` sinon — utilisable
-tel quel dans une intégration continue.
+### 2. Moteur d'analyse
 
-Les étapes peuvent aussi se lancer séparément : `extract_rgph`, `transform`,
-`quality_report`.
+```bash
+pip install -r analytics/requirements.txt
+python -m analytics.pipeline.run --input data/processed/territorial_data.csv
+```
 
-### Ce que fait le pipeline
+### 3. API Backend & Interface Frontend
 
-| Module | Rôle |
-|---|---|
-| `config.py` | Toutes les constantes : territoires, indicateurs, catalogue de sources. Aucune chaîne « magique » ailleurs. |
-| `fetcher.py` | Client HTTP poli : délai entre requêtes, cache local, empreintes SHA-256, arrêt net si un site demande une authentification. |
-| `scripts/extract_rgph.py` | Télécharge les données du portail RGPH et les dépose dans `data/raw/` avec leur fiche de provenance. |
-| `scripts/extract_boundaries.py` | Récupère les limites administratives des 8 provinces (geoBoundaries, ODbL). |
-| `scripts/extract_tourism.py` | Nuitées par destination depuis data.gov.ma (ODbL). |
-| `scripts/extract_exposure.py` | Expositions aux chocs extérieurs (crash-test), fichier séparé. |
-| `scripts/extract_viirs.py` | Agrège la radiance nocturne par territoire. Affiche la marche à suivre si le raster manque. |
-| `geo.py` | Lecture de GeoTIFF par fenêtre et agrégation zonale, sans `rasterio` ni GDAL. |
-| `tests/test_geo.py` | Tests de l'agrégation zonale sur rasters synthétiques. |
-| `tests/test_viirs.py` | Test de bout en bout de l'étape VIIRS, raster compressé inclus. |
-| `scripts/transform.py` | Construit le CSV et le JSON conformes au contrat. Rapproche les noms par clé normalisée. |
-| `scripts/quality_report.py` | Couverture, manquants, doublons, aberrantes, 8 contrôles, additivité provinces/région. |
-| `scripts/make_mock.py` | Génère les données fictives de `data/mock/`. |
+```bash
+# Terminal 1 — API FastAPI (http://127.0.0.1:8000)
+cd backend
+pip install -r requirements.txt
+uvicorn main:app --reload
+
+# Terminal 2 — Frontend React (http://localhost:5173)
+cd frontend
+npm install
+npm run dev
+```
+
+### 4. Tests
+
+```bash
+# Pipeline de données
+python -m data_pipeline.tests.test_export_excel
+python -m data_pipeline.tests.test_tourism_manuel
+python -m data_pipeline.tests.test_viirs_gee
+python -m data_pipeline.tests.test_geo
+python -m data_pipeline.tests.test_viirs
+
+# Analytics, Backend & Frontend
+pytest analytics/tests
+cd backend && pytest
+cd frontend && npm test
+```
 
 ---
 
-## État d'avancement
+## Règles de gouvernance des données
 
-- [x] **Étape 0bis** — dépôt initialisé, structure, contrat de données, registre de sources
-- [x] **Étape 1** — sources vérifiées le 2026-11-30 — 3 indicateurs sur 5 sécurisés au
-      niveau provincial. 3 décisions en attente, voir `docs/api_contract.md` section 8
-- [x] **Étape 2** — extraction, cache local, dépôt tracé dans `data/raw/`
-- [x] **Étape 3** — transformation vers le contrat de données
-- [x] **Étape 4** — contrôle qualité et `data_quality_report.json`
-- [x] **Étape 5** — `unemployment_rate` débloqué par extraction filtrée
-- [~] **Étape 6** — VIIRS : chaîne complète écrite et testée, limites administratives
-      en place. Il manque le composite satellite, qui exige un compte EOG.
-      Lancer `python -m data_pipeline.scripts.extract_viirs` affiche la marche à suivre
-- [~] **Étape 7** — tourisme : source ouverte intégrée, mais 1 territoire sur 8
-      seulement, et en millésime 2019
-
-**État des données réelles au 2026-11-30 : 25 cellules sur 40 (62 %).**
-`unemployment_rate`, `population` et `establishment_count` sont renseignés pour les
-8 territoires et passent les contrôles de cohérence contre le chiffre régional publié.
-Chaque lacune restante est documentée dans `data_quality_report.json`.
-
-> ⚠️ **`tourism_activity` : une seule valeur, et elle date de 2019.** La source publie
-> par « destination touristique », pas par province : sur 12 destinations marocaines,
-> une seule appartient à la région. Et son dernier millésime, 2020, est l'année de la
-> pandémie (−71 %), donc inutilisable. L'interface **doit afficher l'année** portée par
-> `yr_tourism_activity`, et dire qu'une case vide signifie « non mesuré », pas « zéro ».
-
-> ⚠️ Le taux de chômage affiché vient du **recensement**, pas de l'Enquête sur la
-> Main-d'œuvre. Les deux mesures existent, diffèrent nettement, et ne doivent jamais
-> être présentées côte à côte sans préciser laquelle est laquelle.
+1. **Aucune valeur inventée :** une donnée absente reste vide (`null` / `NaN`), jamais `0`.
+2. **Traçabilité intégrale :** chaque valeur non nulle porte son `source_id`, son millésime et une fiche de provenance SHA-256.
+3. **Accès respectueux des sources :** respect de `robots.txt`, temporisation entre requêtes, cache local, et aucun contournement d'authentification.
+4. **Séparation stricte réel / fictif :** aucune donnée de `data/mock/` ne figure dans `data/processed/` ni dans les livrables réels.

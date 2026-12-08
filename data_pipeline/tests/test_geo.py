@@ -152,9 +152,21 @@ def test_limites_reelles() -> None:
 
 
 def main() -> int:
+    from ..geo import fenetre_disponible
+
     print("=" * 72)
     print("TESTS — agregation zonale")
     print("=" * 72)
+
+    possible, raison = fenetre_disponible()
+    if not possible:
+        # On ne fait pas echouer une suite pour une protection systeme qu'on
+        # ne doit pas contourner. On le dit clairement et on saute.
+        print(f"  SAUTE  {raison}")
+        print("-" * 72)
+        print("Tests sautes : la voie raster locale ne peut pas tourner ici.")
+        return 0
+
     with tempfile.TemporaryDirectory() as tmp:
         dossier = Path(tmp)
         test_lecture_fenetre(dossier)
