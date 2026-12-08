@@ -8,6 +8,24 @@ Territorial Pulse croise des statistiques publiques officielles (HCP, Observatoi
 
 ---
 
+## 📊 Jeu de données — Livrables principaux
+
+> [!IMPORTANT]
+> **Classeur maître prêt à consulter :** [`data/processed/territorial_pulse_jeu_de_donnees.xlsx`](data/processed/territorial_pulse_jeu_de_donnees.xlsx)  
+> Réunit toutes les données réelles collectées, les formules de contrôle, le dictionnaire, la traçabilité SHA-256 et le rapport qualité dans un fichier Excel unique.
+
+| Livrable | Format | Contenu |
+|---|---|---|
+| [**`data/processed/territorial_pulse_jeu_de_donnees.xlsx`**](data/processed/territorial_pulse_jeu_de_donnees.xlsx) | **Excel (`.xlsx`, 8 onglets)** | **Jeu de données consolidé** : `01_Vue_Ensemble` (KPI), `02_Donnees_Territoriales`, `03_Expositions_Crash_Test`, `04_VIIRS_et_Ratios`, `05_Referentiel_Territoires`, `06_Dictionnaire_Donnees`, `07_Sources_et_Tracabilite`, `08_Controle_Qualite` |
+| [`data/processed/territorial_data.csv`](data/processed/territorial_data.csv) / [`.json`](data/processed/territorial_data.json) | CSV & JSON | Jeu principal conforme au contrat (8 territoires × 20 colonnes, `82,5 %` rempli) |
+| [`data/processed/exposure_data.csv`](data/processed/exposure_data.csv) / [`.json`](data/processed/exposure_data.json) | CSV & JSON | Expositions sectorielles pour le crash-test géopolitique (`8/8` territoires) |
+| [`data/processed/data_quality_report.json`](data/processed/data_quality_report.json) | JSON | Couverture, valeurs manquantes documentées, 8 contrôles (`C01`–`C08`) et consignes d'affichage |
+| [`data/processed/sources_catalog.json`](data/processed/sources_catalog.json) | JSON | Catalogue complet de provenance (`source_id` → URL, période, licence, SHA-256) |
+
+Documentation associée : [`docs/api_contract.md`](docs/api_contract.md) · [`docs/data_sources.md`](docs/data_sources.md) · [`docs/rapport_data_engineering.md`](docs/rapport_data_engineering.md)
+
+---
+
 ## Architecture du projet
 
 ```
@@ -53,21 +71,6 @@ Alimente le module de **crash-test géopolitique** (`8/8` territoires, 2024, `HC
 * **Population municipale ≠ population légale :** le jeu retient uniformément la population municipale (`4 008 655` dans la région).
 * **VIIRS (`night_lights`) :** signal indirect (moyenne par unité de surface en 2023). La moyenne corrèle à `+0,45` avec la population, tandis que la masse lumineuse totale (`moyenne × pixels`) corrèle à `+0,88`.
 * **Tourisme (`tourism_activity`) :** couvre uniquement les établissements classés (EHTC) et exclut les destinations à cheval sur plusieurs provinces (ex. Tamuda Bay). Une case vide signifie *non mesuré*, jamais *zéro*.
-
----
-
-## Livrables Data & Documentation
-
-| Fichier | Description |
-|---|---|
-| [`data/processed/territorial_pulse_jeu_de_donnees.xlsx`](data/processed/territorial_pulse_jeu_de_donnees.xlsx) | **Jeu de données consolidé Excel** (8 onglets : vue d'ensemble KPI, données territoriales, expositions, détails pixels VIIRS & ratios, référentiel, dictionnaire, provenance SHA-256 et contrôle qualité) |
-| [`data/processed/territorial_data.csv`](data/processed/territorial_data.csv) / [`.json`](data/processed/territorial_data.json) | Jeu principal conforme au contrat (20 colonnes) |
-| [`data/processed/exposure_data.csv`](data/processed/exposure_data.csv) / [`.json`](data/processed/exposure_data.json) | Expositions sectorielles pour le crash-test |
-| [`data/processed/data_quality_report.json`](data/processed/data_quality_report.json) | Couverture, manquants, contrôles `C01`–`C08`, cohérence et `display_guidance` |
-| [`data/processed/sources_catalog.json`](data/processed/sources_catalog.json) | Résolution `source_id` → URL, période, licence et empreinte |
-| [`docs/api_contract.md`](docs/api_contract.md) | Contrat de données v0.3.0 et dictionnaire des champs |
-| [`docs/data_sources.md`](docs/data_sources.md) | Registre complet des sources retenues et écartées |
-| [`docs/rapport_data_engineering.md`](docs/rapport_data_engineering.md) | Rapport technique détaillé du pipeline de données |
 
 ---
 
