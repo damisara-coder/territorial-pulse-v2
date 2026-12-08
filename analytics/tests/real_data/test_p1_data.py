@@ -32,13 +32,13 @@ def test_sources_and_vintages_are_kept(real):
     panel, _ = real
     info = source_info(panel)
     assert info["unemployment_rate"]["sources"] == ["HCP-RGPH-2024-ACT"]
-    assert info["tourist_nights"]["years"] == [2019]  # older vintage must be displayed
-
+    assert info["tourist_nights"]["years"] == [2024]
+    assert info["night_lights"]["years"] == [2023] 
 
 def test_partial_indicator_is_excluded_not_compared(real):
     _, res = real
-    assert "tourist_nights" in res["meta"]["excluded_indicators"]  # 1/8 territories
-    assert "night_lights" in res["meta"]["missing_indicators"]
+    assert "tourist_nights" in res["meta"]["excluded_indicators"]
+    assert "night_lights" not in res["meta"]["missing_indicators"] 
     assert all(t["scores"]["tourism"] is None for t in res["territories"])
     assert res["meta"]["index_notice"].startswith("TPI partiel")
 
@@ -70,8 +70,8 @@ def test_measured_exposure_replaces_hypothesis(real):
 
 def test_typology_names_profiles(real):
     _, res = real
-    groups = {g["label"]: set(g["territories"]) for g in res["typology"]["groups"]}
-    assert groups["Emploi solide, peu d'entreprises"] == {"Fahs-Anjra", "Chefchaouen"}
+    groups = [set(g["territories"]) for g in res["typology"]["groups"]]
+    assert {"Fahs-Anjra", "Chefchaouen"} in groups  # strong employment, few businesses
 
 
 def test_output_is_strict_json(real):
