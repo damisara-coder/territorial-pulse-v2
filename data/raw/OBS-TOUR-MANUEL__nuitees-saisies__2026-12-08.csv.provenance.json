@@ -1,0 +1,27 @@
+{
+  "source_id": "OBS-TOUR-MANUEL",
+  "fichier": "OBS-TOUR-MANUEL__nuitees-saisies__2026-12-08.csv",
+  "organisme": "Observatoire du Tourisme",
+  "methode_acces": "saisie manuelle depuis une publication PDF (compte requis, telechargement non automatisable)",
+  "date_saisie": "2026-12-08",
+  "annees": [
+    2024
+  ],
+  "couverture": "1/8",
+  "lignes": [
+    {
+      "territory_id": "TNG-01",
+      "destination_source": "tanger",
+      "nuitees": 1772044,
+      "annee": 2024,
+      "page_pdf": "7",
+      "commentaire": "-> Tanger-Assilah. TDB National decembre 2024, p.7, cumul janvier-decembre. 2023 : 1 631 767 (+9 %)."
+    }
+  ],
+  "lignes_ignorees": [],
+  "limites": [
+    "Etablissements d'hebergement CLASSES uniquement : exclut locations entre particuliers, maisons d'hotes non classees et hebergement informel. Sous-estime les zones rurales.",
+    "Maille 'destination touristique', pas 'province'. Une destination a cheval sur deux provinces n'est jamais repartie.",
+    "Saisie manuelle : chaque valeur porte sa page de PDF, mais une relecture humaine reste recommandee avant publication."
+  ]
+}

@@ -1,0 +1,332 @@
+@import "tailwindcss";
+
+/*
+ * Territorial Pulse — design system (thème sombre)
+ * -----------------------------------------------
+ * Grammaire visuelle, la même sur toutes les vues :
+ *   teal    = intensité d'une mesure (score, Pulse Score)
+ *   violet  = territoire en focus (sélection globale)
+ *   ambre   = donnée fictive ou hypothèse (hachures ambre)
+ *   ardoise = valeur non mesurée (hachures ardoise), jamais confondue avec zéro
+ *
+ * Toutes les couleurs passent par ces tokens (palette Tailwind par défaut désactivée).
+ * Contrastes vérifiés : textes ≥ 5:1 sur surface et fond ; bordure des contrôles ≥ 3:1.
+ * Palettes de graphiques validées (scripts dataviz) sur la surface #17263B :
+ *   catégorielle cat-1..3 (toutes paires, daltonisme compris) ; rampes seq (teal) et exp (violet).
+ *
+ * `@theme static` : toutes les variables sont émises, y compris celles utilisées seulement
+ * depuis TypeScript (couleurs des graphiques, texte sur cases colorées).
+ */
+@theme static {
+  --color-*: initial;
+
+  /* Fonds, surfaces, encres */
+  --color-paper: #101827;
+  --color-surface: #17263b;
+  --color-surface-2: #1d3049;
+  --color-surface-3: #243a57;
+  --color-ink: #e6edf7;
+  --color-ink-2: #aab8cc;
+  --color-ink-3: #8c9bb3;
+  --color-line: #253650;
+  --color-line-strong: #33496a;
+  --color-control: #667b9e;
+
+  /* Mesure : teal (couleur primaire) */
+  --color-pulse: #0d9488;
+  --color-pulse-strong: #2dd4bf;
+  --color-pulse-100: #5eead4;
+  --color-pulse-200: color-mix(in oklab, #0d9488 55%, transparent);
+  --color-pulse-700: #0b7d73;
+  --color-pulse-wash: color-mix(in oklab, #0d9488 16%, transparent);
+
+  /* Focus : violet (accent) */
+  --color-focus: #8b5cf6;
+  --color-focus-strong: #c4b5fd;
+  --color-focus-wash: color-mix(in oklab, #8b5cf6 18%, transparent);
+
+  /* Fictif / hypothèse : ambre, toujours avec un libellé */
+  --color-fictive: #d28e05;
+  --color-fictive-wash: color-mix(in oklab, #d28e05 16%, transparent);
+  --color-fictive-text: #fcd34d;
+
+  /* États (réservés, jamais couleur de série) */
+  --color-critical: #eb6263;
+  --color-critical-text: #fca5a5;
+  --color-critical-wash: color-mix(in oklab, #eb6263 15%, transparent);
+  --color-serious: #e76624;
+  --color-good: #10b981;
+  --color-good-text: #6ee7b7;
+  --color-good-wash: color-mix(in oklab, #10b981 15%, transparent);
+
+  /* Texte sur fond coloré : clair sur teintes foncées, sombre sur teintes claires */
+  --color-on-strong: #ffffff;
+  --color-on-bright: #0d1424;
+
+  /* Graphiques : catégorielle (≤ 3 territoires comparés) */
+  --color-cat-1: #0d9488;
+  --color-cat-2: #8b5cf6;
+  --color-cat-3: #d28e05;
+  /* Séquentielle teal, faible → fort (sur fond sombre, fort = plus clair) */
+  --color-seq-1: #0d6e66;
+  --color-seq-2: #0c8378;
+  --color-seq-3: #0fa192;
+  --color-seq-4: #2cc4b0;
+  --color-seq-5: #5eead4;
+  /* Séquentielle violet, exposition faible → forte */
+  --color-exp-1: #7c3aed;
+  --color-exp-2: #8b5cf6;
+  --color-exp-3: #a78bfa;
+  --color-exp-4: #c4b5fd;
+  --color-exp-5: #ddd6fe;
+
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.1rem;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.25rem;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5rem;
+  --text-lead: 1.0625rem;
+  --text-lead--line-height: 1.55rem;
+  --text-title: 1.375rem;
+  --text-title--line-height: 1.8rem;
+  --text-display: 1.875rem;
+  --text-display--line-height: 2.3rem;
+  --text-figure: 2.5rem;
+  --text-figure--line-height: 2.6rem;
+
+  --radius-control: 8px;
+  --radius-panel: 14px;
+
+  --breakpoint-xs: 30rem;
+
+  --animate-rise: rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade: fade 320ms ease-out both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: -200% 0;
+    }
+    to {
+      background-position: 200% 0;
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--color-paper);
+  }
+
+  body {
+    @apply bg-paper font-sans text-body text-ink antialiased;
+    min-height: 100dvh;
+    /* Profondeur discrète : halo teal et violet très faible derrière le contenu. */
+    background-image:
+      radial-gradient(60rem 30rem at 85% -10%, color-mix(in oklab, #8b5cf6 9%, transparent), transparent 70%),
+      radial-gradient(50rem 28rem at 10% 0%, color-mix(in oklab, #0d9488 8%, transparent), transparent 70%);
+    background-attachment: fixed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus-strong);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, #8b5cf6 40%, transparent);
+  }
+
+  option {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+  }
+}
+
+/* Carte : surface légèrement translucide, reflet supérieur, bordure fine. */
+@utility card {
+  background-color: color-mix(in oklab, var(--color-surface) 88%, transparent);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-panel);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.04),
+    0 10px 30px -18px rgb(0 0 0 / 0.7);
+  backdrop-filter: blur(6px);
+}
+
+/* Hachures ambre : données fictives ou hypothèses (lisible sans couleur). */
+@utility bg-hatch-fictive {
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--color-fictive) 0 6px,
+    color-mix(in oklab, var(--color-fictive) 25%, transparent) 6px 12px
+  );
+}
+
+/* Hachures ardoise : valeur non mesurée (jamais confondue avec zéro). */
+@utility bg-hatch-missing {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--color-line-strong) 0 3px,
+    transparent 3px 8px
+  );
+}
+
+@utility underline-missing {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--color-control);
+  text-underline-offset: 3px;
+}
+
+@utility skeleton-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-surface-2) 0%,
+    var(--color-surface-3) 50%,
+    var(--color-surface-2) 100%
+  );
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+
+/* ---- Transitions de page et micro-interactions ------------------------------------- */
+@layer components {
+  .page-enter {
+    animation: page-enter 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  /* Barre qui se remplit depuis la gauche à l'apparition */
+  .bar-grow {
+    transform-origin: left center;
+    animation: bar-grow 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  /* Carte cliquable : léger soulèvement au survol, retour au clic */
+  .lift {
+    transition:
+      transform 200ms ease,
+      border-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+  .lift:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-line-strong);
+    box-shadow: 0 12px 32px -18px color-mix(in oklab, var(--color-pulse) 55%, transparent);
+  }
+  .lift:active {
+    transform: translateY(0);
+  }
+  /* Ancre de section : laisse la place à l'en-tête et au sommaire collants */
+  .section-anchor {
+    scroll-margin-top: 8.5rem;
+  }
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* ---- Carte territoriale ------------------------------------------------------------ */
+@layer components {
+  .map-territory {
+    transition:
+      fill 450ms ease,
+      fill-opacity 350ms ease,
+      filter 200ms ease;
+  }
+  .map-territory:hover,
+  .map-territory:focus-visible {
+    filter: brightness(1.12) saturate(1.1);
+  }
+  /* Contour du territoire sélectionné, tracé puis maintenu (pathLength = 1) */
+  .map-select-outline {
+    stroke-dasharray: 1;
+    animation: map-draw 750ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  /* Onde unique au centre du territoire sélectionné */
+  .map-ping {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: map-ping 900ms ease-out both;
+  }
+  .map-label {
+    font-size: 11px;
+    paint-order: stroke;
+    stroke: var(--color-paper);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+}
+
+@keyframes map-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes map-ping {
+  from {
+    transform: scale(0.2);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  .lift:hover {
+    transform: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
