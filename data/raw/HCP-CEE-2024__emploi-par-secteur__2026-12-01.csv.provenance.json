@@ -1,0 +1,14 @@
+{
+  "source_id": "HCP-CEE-2024",
+  "fichier": "HCP-CEE-2024__emploi-par-secteur__2026-12-01.csv",
+  "url": "https://resultats2024.rgphapps.ma/api/v1/chart/data",
+  "parametres": {
+    "dataset_id": 85
+  },
+  "date_telechargement": "2026-12-01",
+  "horodatage_utc": "2026-12-01T17:16:11+00:00",
+  "taille_octets": 3102,
+  "sha256": "bea5b3c2fe480d95c357ffe28042d6c9eb8806f0cff0d23fb81b02d3d46f1590",
+  "sha256_canonique": "a0922c836b5188eeb7a5ac1b16fa755f2a81ed895ab3a024b0289f85fa87063f",
+  "methode_acces": "export CSV natif du portail"
+}

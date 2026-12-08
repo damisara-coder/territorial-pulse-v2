@@ -1,0 +1,112 @@
+{
+  "weight_sensitivity": {
+    "n_draws": 2000,
+    "per_territory": {
+      "TNG-01": {
+        "rank_median": 1,
+        "rank_p05": 1,
+        "rank_p95": 1,
+        "prob_top3": 1.0,
+        "prob_bottom3": 0.0
+      },
+      "TNG-02": {
+        "rank_median": 6,
+        "rank_p05": 2,
+        "rank_p95": 7,
+        "prob_top3": 0.089,
+        "prob_bottom3": 0.553
+      },
+      "TNG-03": {
+        "rank_median": 3,
+        "rank_p05": 2,
+        "rank_p95": 5,
+        "prob_top3": 0.532,
+        "prob_bottom3": 0.0
+      },
+      "TNG-04": {
+        "rank_median": 4,
+        "rank_p05": 2,
+        "rank_p95": 5,
+        "prob_top3": 0.468,
+        "prob_bottom3": 0.02
+      },
+      "TNG-05": {
+        "rank_median": 2,
+        "rank_p05": 2,
+        "rank_p95": 4,
+        "prob_top3": 0.807,
+        "prob_bottom3": 0.0
+      },
+      "TNG-06": {
+        "rank_median": 8,
+        "rank_p05": 8,
+        "rank_p95": 8,
+        "prob_top3": 0.0,
+        "prob_bottom3": 1.0
+      },
+      "TNG-07": {
+        "rank_median": 5,
+        "rank_p05": 3,
+        "rank_p95": 7,
+        "prob_top3": 0.103,
+        "prob_bottom3": 0.447
+      },
+      "TNG-08": {
+        "rank_median": 7,
+        "rank_p05": 6,
+        "rank_p95": 7,
+        "prob_top3": 0.0,
+        "prob_bottom3": 0.98
+      }
+    },
+    "methods": {
+      "expert": {
+        "weights": {
+          "employment": 0.3,
+          "business": 0.25,
+          "tourism": 0.2,
+          "night_lights": 0.15,
+          "web": 0.1
+        },
+        "spearman_vs_current": 1.0
+      },
+      "equal": {
+        "weights": {
+          "employment": 0.2,
+          "business": 0.2,
+          "tourism": 0.2,
+          "night_lights": 0.2,
+          "web": 0.2
+        },
+        "spearman_vs_current": 0.976
+      },
+      "pca": {
+        "weights": {
+          "employment": 0.5,
+          "business": 0.5,
+          "tourism": 0.0,
+          "night_lights": 0.0,
+          "web": 0.0
+        },
+        "spearman_vs_current": 0.976
+      },
+      "entropy": {
+        "weights": {
+          "employment": 0.487,
+          "business": 0.513,
+          "tourism": 0.0,
+          "night_lights": 0.0,
+          "web": 0.0
+        },
+        "spearman_vs_current": 0.929
+      }
+    },
+    "summary": "3/8 territoires gardent un rang stable (±1) quels que soient les poids tirés."
+  },
+  "lead_lag": [],
+  "nowcast_backtest": {},
+  "alerts_backtest": {
+    "available": false,
+    "reason": "Rejeu impossible : une seule période, pas d'historique."
+  }
+}
