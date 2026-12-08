@@ -7,89 +7,89 @@
         "employment": 88.8,
         "business": 88.6,
         "tourism": null,
-        "night_lights": null,
+        "night_lights": 88.6,
         "web": null
       }
     ],
     "TNG-02": [
       {
         "date": "2024-01-01",
-        "pulse_score": 47.6,
+        "pulse_score": 56.2,
         "employment": 14.3,
         "business": 87.6,
         "tourism": null,
-        "night_lights": null,
+        "night_lights": 87.5,
         "web": null
       }
     ],
     "TNG-03": [
       {
         "date": "2024-01-01",
-        "pulse_score": 55.9,
+        "pulse_score": 50.8,
         "employment": 45.3,
         "business": 68.5,
         "tourism": null,
-        "night_lights": null,
+        "night_lights": 32.1,
         "web": null
       }
     ],
     "TNG-04": [
       {
         "date": "2024-01-01",
-        "pulse_score": 55.0,
+        "pulse_score": 56.7,
         "employment": 86.1,
         "business": 17.7,
         "tourism": null,
-        "night_lights": null,
+        "night_lights": 62.6,
         "web": null
       }
     ],
     "TNG-05": [
       {
         "date": "2024-01-01",
-        "pulse_score": 58.4,
+        "pulse_score": 50.5,
         "employment": 59.5,
         "business": 57.1,
         "tourism": null,
-        "night_lights": null,
+        "night_lights": 21.3,
         "web": null
       }
     ],
     "TNG-06": [
       {
         "date": "2024-01-01",
-        "pulse_score": 18.0,
+        "pulse_score": 17.0,
         "employment": 11.1,
         "business": 26.4,
         "tourism": null,
-        "night_lights": null,
+        "night_lights": 13.4,
         "web": null
       }
     ],
     "TNG-07": [
       {
         "date": "2024-01-01",
-        "pulse_score": 49.4,
+        "pulse_score": 41.2,
         "employment": 81.8,
         "business": 10.5,
         "tourism": null,
-        "night_lights": null,
+        "night_lights": 11.2,
         "web": null
       }
     ],
     "TNG-08": [
       {
         "date": "2024-01-01",
-        "pulse_score": 39.3,
+        "pulse_score": 36.2,
         "employment": 38.3,
         "business": 40.5,
         "tourism": null,
-        "night_lights": null,
+        "night_lights": 25.2,
         "web": null
       }
     ]
   },
   "regional": {
-    "2024-01-01": 51.5
+    "2024-01-01": 49.7
   }
 }

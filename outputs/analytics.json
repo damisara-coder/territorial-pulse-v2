@@ -1,12 +1,12 @@
 {
   "meta": {
-    "generated_at": "2026-12-03T21:28:22+00:00",
+    "generated_at": "2026-12-08T19:49:55+00:00",
     "latest_period": "2024",
     "data_mode": "photographie annuelle (1 période)",
     "n_periods": 1,
     "is_synthetic": false,
     "warning": null,
-    "index_notice": "TPI partiel : 55% du poids de l'indice repose sur des données mesurées (emploi, dynamisme entrepreneurial). Composantes sans donnée : activité touristique, luminosité nocturne, signaux web.",
+    "index_notice": "TPI partiel : 70% du poids de l'indice repose sur des données mesurées (emploi, dynamisme entrepreneurial, luminosité nocturne). Composantes sans donnée : activité touristique, signaux web.",
     "capabilities": {
       "ranking": true,
       "territory_sheet": true,
@@ -42,10 +42,18 @@
       },
       "tourist_nights": {
         "sources": [
-          "DATAGOV-NUITEES-DEST"
+          "OBS-TOUR-MANUEL"
         ],
         "years": [
-          2019
+          2024
+        ]
+      },
+      "night_lights": {
+        "sources": [
+          "VIIRS-GEE-V22"
+        ],
+        "years": [
+          2023
         ]
       }
     },
@@ -55,12 +63,11 @@
     "missing_indicators": [
       "job_offers",
       "business_creations",
-      "night_lights",
       "search_interest"
     ],
     "nowcast_unavailable_reason": "Séries trop courtes : 1 période(s). Le nowcast apprend sur l'historique et demande au moins 24 mois de données mensuelles (chômage et signaux alternatifs).",
     "data_quality": {
-      "completeness_rate": 0.625,
+      "completeness_rate": 0.825,
       "by_indicator": {
         "unemployment_rate": {
           "remplis": 8,
@@ -83,26 +90,16 @@
           "taux": 0.125
         },
         "night_lights": {
-          "remplis": 0,
+          "remplis": 8,
           "attendus": 8,
-          "taux": 0.0
+          "taux": 1.0
         }
       },
       "missing": [
         {
-          "territory_name": "Tanger-Assilah",
-          "indicator": "night_lights",
-          "reason": "Chaine d'agregation zonale ecrite et testee, limites administratives en place. Il manque le composite VIIRS lui-meme, dont le telechargement exige un compte EOG. Lancer 'python -m data_pipeline.scripts.extract_viirs' affiche la marche a suivre."
-        },
-        {
           "territory_name": "M'diq-Fnideq",
           "indicator": "tourism_activity",
           "reason": "Territoire absent de la source : les nuitees sont publiees par 'destination touristique' et non par province. Sur les 12 destinations du Maroc listees, une seule appartient a la region. Les publications de l'Observatoire du Tourisme, qui seraient plus completes, exigent un compte."
-        },
-        {
-          "territory_name": "M'diq-Fnideq",
-          "indicator": "night_lights",
-          "reason": "Chaine d'agregation zonale ecrite et testee, limites administratives en place. Il manque le composite VIIRS lui-meme, dont le telechargement exige un compte EOG. Lancer 'python -m data_pipeline.scripts.extract_viirs' affiche la marche a suivre."
         },
         {
           "territory_name": "Tétouan",
@@ -110,19 +107,9 @@
           "reason": "Territoire absent de la source : les nuitees sont publiees par 'destination touristique' et non par province. Sur les 12 destinations du Maroc listees, une seule appartient a la region. Les publications de l'Observatoire du Tourisme, qui seraient plus completes, exigent un compte."
         },
         {
-          "territory_name": "Tétouan",
-          "indicator": "night_lights",
-          "reason": "Chaine d'agregation zonale ecrite et testee, limites administratives en place. Il manque le composite VIIRS lui-meme, dont le telechargement exige un compte EOG. Lancer 'python -m data_pipeline.scripts.extract_viirs' affiche la marche a suivre."
-        },
-        {
           "territory_name": "Fahs-Anjra",
           "indicator": "tourism_activity",
           "reason": "Territoire absent de la source : les nuitees sont publiees par 'destination touristique' et non par province. Sur les 12 destinations du Maroc listees, une seule appartient a la region. Les publications de l'Observatoire du Tourisme, qui seraient plus completes, exigent un compte."
-        },
-        {
-          "territory_name": "Fahs-Anjra",
-          "indicator": "night_lights",
-          "reason": "Chaine d'agregation zonale ecrite et testee, limites administratives en place. Il manque le composite VIIRS lui-meme, dont le telechargement exige un compte EOG. Lancer 'python -m data_pipeline.scripts.extract_viirs' affiche la marche a suivre."
         },
         {
           "territory_name": "Larache",
@@ -130,19 +117,9 @@
           "reason": "Territoire absent de la source : les nuitees sont publiees par 'destination touristique' et non par province. Sur les 12 destinations du Maroc listees, une seule appartient a la region. Les publications de l'Observatoire du Tourisme, qui seraient plus completes, exigent un compte."
         },
         {
-          "territory_name": "Larache",
-          "indicator": "night_lights",
-          "reason": "Chaine d'agregation zonale ecrite et testee, limites administratives en place. Il manque le composite VIIRS lui-meme, dont le telechargement exige un compte EOG. Lancer 'python -m data_pipeline.scripts.extract_viirs' affiche la marche a suivre."
-        },
-        {
           "territory_name": "Ouezzane",
           "indicator": "tourism_activity",
           "reason": "Territoire absent de la source : les nuitees sont publiees par 'destination touristique' et non par province. Sur les 12 destinations du Maroc listees, une seule appartient a la region. Les publications de l'Observatoire du Tourisme, qui seraient plus completes, exigent un compte."
-        },
-        {
-          "territory_name": "Ouezzane",
-          "indicator": "night_lights",
-          "reason": "Chaine d'agregation zonale ecrite et testee, limites administratives en place. Il manque le composite VIIRS lui-meme, dont le telechargement exige un compte EOG. Lancer 'python -m data_pipeline.scripts.extract_viirs' affiche la marche a suivre."
         },
         {
           "territory_name": "Chefchaouen",
@@ -150,19 +127,9 @@
           "reason": "Territoire absent de la source : les nuitees sont publiees par 'destination touristique' et non par province. Sur les 12 destinations du Maroc listees, une seule appartient a la region. Les publications de l'Observatoire du Tourisme, qui seraient plus completes, exigent un compte."
         },
         {
-          "territory_name": "Chefchaouen",
-          "indicator": "night_lights",
-          "reason": "Chaine d'agregation zonale ecrite et testee, limites administratives en place. Il manque le composite VIIRS lui-meme, dont le telechargement exige un compte EOG. Lancer 'python -m data_pipeline.scripts.extract_viirs' affiche la marche a suivre."
-        },
-        {
           "territory_name": "Al Hoceïma",
           "indicator": "tourism_activity",
           "reason": "Territoire absent de la source : les nuitees sont publiees par 'destination touristique' et non par province. Sur les 12 destinations du Maroc listees, une seule appartient a la region. Les publications de l'Observatoire du Tourisme, qui seraient plus completes, exigent un compte."
-        },
-        {
-          "territory_name": "Al Hoceïma",
-          "indicator": "night_lights",
-          "reason": "Chaine d'agregation zonale ecrite et testee, limites administratives en place. Il manque le composite VIIRS lui-meme, dont le telechargement exige un compte EOG. Lancer 'python -m data_pipeline.scripts.extract_viirs' affiche la marche a suivre."
         }
       ],
       "display_guidance": {
@@ -205,35 +172,37 @@
         "tourism_activity": {
           "coverage": "1/8",
           "years_present": [
-            2019
+            2024
           ],
           "blank_means": "non mesure — surtout pas zero",
-          "show_year_required": true,
+          "show_year_required": false,
           "partial_coverage": true,
           "notes": [
             "Etablissements d'hebergement CLASSES uniquement : exclut locations entre particuliers, maisons d'hotes non classees et hebergement informel. Sous-estime structurellement les zones rurales.",
             "Publie par 'destination touristique', pas par province.",
-            "Couverture partielle : 1 territoire(s) sur 8. Une carte doit distinguer visuellement 'non mesure' de 'faible'.",
-            "Millesime 2019, different de l'annee de reference 2024. L'annee DOIT etre affichee a cote de la valeur."
+            "Couverture partielle : 1 territoire(s) sur 8. Une carte doit distinguer visuellement 'non mesure' de 'faible'."
           ]
         },
         "night_lights": {
-          "coverage": "0/8",
-          "years_present": [],
+          "coverage": "8/8",
+          "years_present": [
+            2023
+          ],
           "blank_means": "non mesure — surtout pas zero",
-          "show_year_required": false,
+          "show_year_required": true,
           "partial_coverage": false,
           "notes": [
             "SIGNAL INDIRECT, pas une mesure economique. Sensible a l'eclairage public (decision politique), aux zones portuaires, a la couverture nuageuse et au passage au LED, qui fait baisser la radiance SANS baisse d'activite.",
-            "A lire comme une tendance relative, jamais comme un niveau absolu ni comme un substitut de PIB local."
+            "A lire comme une tendance relative, jamais comme un niveau absolu ni comme un substitut de PIB local.",
+            "C'est une MOYENNE par unite de surface, donc une DENSITE d'eclairage, pas une quantite. Un petit territoire tres urbain (M'diq-Fnideq, 1 475 pixels) sort aussi haut qu'une grande prefecture (Tanger-Assilah, 6 113 pixels), et une province etendue dont la ville est noyee dans la campagne sort bas (Tetouan, 11 310 pixels). Ne pas lire ce classement comme un classement de poids economique.",
+            "Mesure sur les 8 territoires : la moyenne correle a +0,45 avec la population, le total (moyenne x pixels) a +0,88. Pour une lecture en 'masse economique', c'est le total qu'il faudrait, et il se recalcule a partir du nombre de pixels conserve dans la fiche de provenance.",
+            "Millesime 2023, different de l'annee de reference 2024. L'annee DOIT etre affichee a cote de la valeur."
           ]
         }
       },
       "checks_passed": 8,
       "checks_total": 8,
-      "warnings": [
-        "night_lights : aucune valeur. Colonne entierement vide dans les livrables."
-      ],
+      "warnings": [],
       "dataset_version": "0.3.0"
     },
     "data_warnings": [
@@ -342,11 +311,11 @@
     ]
   },
   "region_summary": {
-    "regional_tpi": 51.5,
+    "regional_tpi": 49.7,
     "regional_tpi_change_12m": null,
     "top": "Tanger-Assilah",
     "bottom": "Ouezzane",
-    "spread_top_bottom": 70.7,
+    "spread_top_bottom": 71.7,
     "n_alerts": 0
   },
   "territories": [
@@ -356,24 +325,25 @@
       "region": "Tanger-Tétouan-Al Hoceïma",
       "period": "2024-01",
       "pulse_score": 88.7,
-      "coverage": 0.55,
-      "reliable": false,
+      "coverage": 0.7,
+      "reliable": true,
       "rank": 1,
       "rank_interval": [
         1,
         1
       ],
-      "gap_to_regional_mean": 37.2,
+      "gap_to_regional_mean": 39.1,
       "scores": {
         "employment": 88.8,
         "business": 88.6,
         "tourism": null,
-        "night_lights": null,
+        "night_lights": 88.6,
         "web": null
       },
       "indicator_scores": {
         "unemployment_rate": 88.8,
-        "establishment_count": 88.6
+        "establishment_count": 88.6,
+        "night_lights": 88.6
       },
       "stale_indicators": [],
       "employment_source": "official",
@@ -390,24 +360,24 @@
         "night_lights": null,
         "web": null
       },
-      "typology": "Pôles économiques",
-      "typology_explanation": "Classé « Pôles économiques » par l'algorithme, avec Tétouan, Larache. Atout relatif : dynamisme entrepreneurial (+39 vs moyenne) ; point le plus faible : emploi (+36).",
+      "typology": "Fort en dynamisme entrepreneurial, luminosité nocturne, faible en emploi",
+      "typology_explanation": "Classé « Fort en dynamisme entrepreneurial, luminosité nocturne, faible en emploi » par l'algorithme, avec M'diq-Fnideq. Atout relatif : luminosité nocturne (+46 vs moyenne) ; point le plus faible : emploi (+36).",
       "geopolitical_exposure": {
-        "mean_loss": -2.93,
+        "mean_loss": -2.46,
         "worst_scenario": "diplomatic_crisis",
         "worst_scenario_label": "Crise diplomatique avec l'Espagne",
-        "worst_loss": -4.69,
+        "worst_loss": -3.84,
         "main_exposure": "credit",
         "main_exposure_label": "Crédit bancaire",
         "losses": {
-          "euro_recession": -4.31,
-          "diplomatic_crisis": -4.69,
-          "border_closure": -4.02,
-          "remittance_drop": -1.34,
-          "credit_tightening": -2.04,
-          "budget_cut": -1.2
+          "euro_recession": -3.75,
+          "diplomatic_crisis": -3.84,
+          "border_closure": -3.23,
+          "remittance_drop": -1.19,
+          "credit_tightening": -1.6,
+          "budget_cut": -1.17
         },
-        "resilience": 82.6,
+        "resilience": 82.8,
         "profile": "Fort mais exposé"
       },
       "alerts": [],
@@ -423,13 +393,13 @@
       },
       "nowcast": [],
       "lever_to_gain_5pts": {
-        "reachable": true,
+        "reachable": false,
         "territory_id": "TNG-01",
-        "indicator": "establishment_count",
-        "target_tpi": 93.73638539039246,
+        "indicator": "unemployment_rate",
+        "target_tpi": 93.71253081052532,
         "current_tpi": 88.7,
-        "required_change_pct": 8.7,
-        "message": "Il faudrait une variation de +9 % de « Établissements à but lucratif (/10k hab.) » pour atteindre un TPI de 94."
+        "best_reachable_tpi": 93.5,
+        "message": "Un seul levier (Taux de chômage (%)) ne suffit pas pour atteindre 93.71253081052532."
       },
       "recommendations": [
         {
@@ -449,218 +419,33 @@
           "disclaimer": "Piste à étudier, pas une décision automatique."
         }
       ],
-      "narrative": "Tanger-Assilah affiche un Territorial Pulse de 89/100 (1e sur 8, profil « Pôles économiques »). Profil équilibré : emploi et dynamisme entrepreneurial au même niveau."
-    },
-    {
-      "territory_id": "TNG-05",
-      "territory_name": "Larache",
-      "region": "Tanger-Tétouan-Al Hoceïma",
-      "period": "2024-01",
-      "pulse_score": 58.4,
-      "coverage": 0.55,
-      "reliable": false,
-      "rank": 2,
-      "rank_interval": [
-        2,
-        4
-      ],
-      "gap_to_regional_mean": 6.9,
-      "scores": {
-        "employment": 59.5,
-        "business": 57.1,
-        "tourism": null,
-        "night_lights": null,
-        "web": null
-      },
-      "indicator_scores": {
-        "unemployment_rate": 59.5,
-        "establishment_count": 57.1
-      },
-      "stale_indicators": [],
-      "employment_source": "official",
-      "trend": {
-        "direction": "stable",
-        "variation": null,
-        "variation_12m": null,
-        "window": "3 mois"
-      },
-      "component_change_3m": {
-        "employment": null,
-        "business": null,
-        "tourism": null,
-        "night_lights": null,
-        "web": null
-      },
-      "typology": "Pôles économiques",
-      "typology_explanation": "Classé « Pôles économiques » par l'algorithme, avec Tanger-Assilah, Tétouan. Atout relatif : dynamisme entrepreneurial (+8 vs moyenne) ; point le plus faible : emploi (+6).",
-      "geopolitical_exposure": {
-        "mean_loss": -1.67,
-        "worst_scenario": "euro_recession",
-        "worst_scenario_label": "Récession en zone euro",
-        "worst_loss": -3.37,
-        "main_exposure": "remittances",
-        "main_exposure_label": "Transferts des MRE",
-        "losses": {
-          "euro_recession": -3.37,
-          "diplomatic_crisis": -1.84,
-          "border_closure": 0.0,
-          "remittance_drop": -2.5,
-          "credit_tightening": -0.88,
-          "budget_cut": -1.45
-        },
-        "resilience": 98.5,
-        "profile": "Fort et résilient"
-      },
-      "alerts": [],
-      "investment_priority": {
-        "territory_id": "TNG-05",
-        "territory_name": "Larache",
-        "priority_index": 32.9,
-        "quadrant": "Moteur à consolider",
-        "need": 41.6,
-        "tpi_change_12m": 0.0,
-        "population_score": 60.3,
-        "priority_rank": 6
-      },
-      "nowcast": [],
-      "lever_to_gain_5pts": {
-        "reachable": true,
-        "territory_id": "TNG-05",
-        "indicator": "unemployment_rate",
-        "target_tpi": 63.411111365542396,
-        "current_tpi": 58.4,
-        "required_change_pct": -8.3,
-        "message": "Il faudrait une variation de -8 % de « Taux de chômage (%) » pour atteindre un TPI de 63."
-      },
-      "recommendations": [],
-      "narrative": "Larache affiche un Territorial Pulse de 58/100 (2e sur 8, profil « Pôles économiques »). Profil équilibré : emploi et dynamisme entrepreneurial au même niveau."
-    },
-    {
-      "territory_id": "TNG-03",
-      "territory_name": "Tétouan",
-      "region": "Tanger-Tétouan-Al Hoceïma",
-      "period": "2024-01",
-      "pulse_score": 55.9,
-      "coverage": 0.55,
-      "reliable": false,
-      "rank": 3,
-      "rank_interval": [
-        2,
-        5
-      ],
-      "gap_to_regional_mean": 4.3,
-      "scores": {
-        "employment": 45.3,
-        "business": 68.5,
-        "tourism": null,
-        "night_lights": null,
-        "web": null
-      },
-      "indicator_scores": {
-        "unemployment_rate": 45.3,
-        "establishment_count": 68.5
-      },
-      "stale_indicators": [],
-      "employment_source": "official",
-      "trend": {
-        "direction": "stable",
-        "variation": null,
-        "variation_12m": null,
-        "window": "3 mois"
-      },
-      "component_change_3m": {
-        "employment": null,
-        "business": null,
-        "tourism": null,
-        "night_lights": null,
-        "web": null
-      },
-      "typology": "Pôles économiques",
-      "typology_explanation": "Classé « Pôles économiques » par l'algorithme, avec Tanger-Assilah, Larache. Atout relatif : dynamisme entrepreneurial (+19 vs moyenne) ; point le plus faible : emploi (-8).",
-      "geopolitical_exposure": {
-        "mean_loss": -9.38,
-        "worst_scenario": "border_closure",
-        "worst_scenario_label": "Fermeture durable de Bab Sebta",
-        "worst_loss": -24.64,
-        "main_exposure": "eu_tourism",
-        "main_exposure_label": "Tourisme européen",
-        "losses": {
-          "euro_recession": -3.48,
-          "diplomatic_crisis": -22.08,
-          "border_closure": -24.64,
-          "remittance_drop": -2.81,
-          "credit_tightening": -1.23,
-          "budget_cut": -2.03
-        },
-        "resilience": 1.0,
-        "profile": "Fort mais exposé"
-      },
-      "alerts": [],
-      "investment_priority": {
-        "territory_id": "TNG-03",
-        "territory_name": "Tétouan",
-        "priority_index": 35.5,
-        "quadrant": "Moteur à consolider",
-        "need": 44.1,
-        "tpi_change_12m": 0.0,
-        "population_score": 66.9,
-        "priority_rank": 4
-      },
-      "nowcast": [],
-      "lever_to_gain_5pts": {
-        "reachable": true,
-        "territory_id": "TNG-03",
-        "indicator": "unemployment_rate",
-        "target_tpi": 60.86963840877279,
-        "current_tpi": 55.9,
-        "required_change_pct": -7.2,
-        "message": "Il faudrait une variation de -7 % de « Taux de chômage (%) » pour atteindre un TPI de 61."
-      },
-      "recommendations": [
-        {
-          "id": "external_exposure",
-          "title": "Réduire la dépendance aux chocs extérieurs",
-          "priority": "medium",
-          "reason": "Le crash-test « Fermeture durable de Bab Sebta » ferait perdre -25 pts de TPI ; exposition principale : Tourisme européen.",
-          "actions": [
-            "Diversifier les débouchés et les clientèles (marchés africains, tourisme national)",
-            "Étudier un dispositif d'amortissement (fonds de stabilisation, reconversion des emplois exposés)",
-            "Suivre chaque mois les signaux avancés du canal concerné"
-          ],
-          "evidence": {
-            "stress_worst_loss": -24.6,
-            "stress_main_exposure": "Tourisme européen"
-          },
-          "rule": "SI le pire scénario du crash-test fait perdre 8 pts de TPI ou plus",
-          "disclaimer": "Piste à étudier, pas une décision automatique."
-        }
-      ],
-      "narrative": "Tétouan affiche un Territorial Pulse de 56/100 (3e sur 8, profil « Pôles économiques »). Point fort : dynamisme entrepreneurial ; point de vigilance : emploi."
+      "narrative": "Tanger-Assilah affiche un Territorial Pulse de 89/100 (1e sur 8, profil « Fort en dynamisme entrepreneurial, luminosité nocturne, faible en emploi »). Profil équilibré : emploi et dynamisme entrepreneurial au même niveau."
     },
     {
       "territory_id": "TNG-04",
       "territory_name": "Fahs-Anjra",
       "region": "Tanger-Tétouan-Al Hoceïma",
       "period": "2024-01",
-      "pulse_score": 55.0,
-      "coverage": 0.55,
-      "reliable": false,
-      "rank": 4,
+      "pulse_score": 56.7,
+      "coverage": 0.7,
+      "reliable": true,
+      "rank": 2,
       "rank_interval": [
         2,
         5
       ],
-      "gap_to_regional_mean": 3.5,
+      "gap_to_regional_mean": 7.0,
       "scores": {
         "employment": 86.1,
         "business": 17.7,
         "tourism": null,
-        "night_lights": null,
+        "night_lights": 62.6,
         "web": null
       },
       "indicator_scores": {
         "unemployment_rate": 86.1,
-        "establishment_count": 17.7
+        "establishment_count": 17.7,
+        "night_lights": 62.6
       },
       "stale_indicators": [],
       "employment_source": "official",
@@ -677,33 +462,33 @@
         "night_lights": null,
         "web": null
       },
-      "typology": "Emploi solide, peu d'entreprises",
-      "typology_explanation": "Classé « Emploi solide, peu d'entreprises » par l'algorithme, avec Chefchaouen. Atout relatif : emploi (+33 vs moyenne) ; point le plus faible : dynamisme entrepreneurial (-32).",
+      "typology": "Fort en emploi, faible en dynamisme entrepreneurial, luminosité nocturne",
+      "typology_explanation": "Classé « Fort en emploi, faible en dynamisme entrepreneurial, luminosité nocturne » par l'algorithme, avec Chefchaouen. Atout relatif : emploi (+33 vs moyenne) ; point le plus faible : dynamisme entrepreneurial (-32).",
       "geopolitical_exposure": {
-        "mean_loss": -2.36,
+        "mean_loss": -2.05,
         "worst_scenario": "euro_recession",
         "worst_scenario_label": "Récession en zone euro",
-        "worst_loss": -5.1,
+        "worst_loss": -4.54,
         "main_exposure": "eu_demand",
         "main_exposure_label": "Demande européenne",
         "losses": {
-          "euro_recession": -5.1,
-          "diplomatic_crisis": -3.08,
-          "border_closure": -3.12,
-          "remittance_drop": -0.72,
-          "credit_tightening": -0.52,
-          "budget_cut": -1.6
+          "euro_recession": -4.54,
+          "diplomatic_crisis": -2.54,
+          "border_closure": -2.53,
+          "remittance_drop": -0.66,
+          "credit_tightening": -0.41,
+          "budget_cut": -1.61
         },
-        "resilience": 89.8,
+        "resilience": 89.1,
         "profile": "Fort et résilient"
       },
       "alerts": [],
       "investment_priority": {
         "territory_id": "TNG-04",
         "territory_name": "Fahs-Anjra",
-        "priority_index": 22.5,
+        "priority_index": 21.7,
         "quadrant": "Moteur à consolider",
-        "need": 45.0,
+        "need": 43.3,
         "tpi_change_12m": 0.0,
         "population_score": 0.0,
         "priority_rank": 8
@@ -713,38 +498,39 @@
         "reachable": true,
         "territory_id": "TNG-04",
         "indicator": "unemployment_rate",
-        "target_tpi": 60.041572803738305,
-        "current_tpi": 55.0,
-        "required_change_pct": -10.7,
-        "message": "Il faudrait une variation de -11 % de « Taux de chômage (%) » pour atteindre un TPI de 60."
+        "target_tpi": 61.65713951654916,
+        "current_tpi": 56.7,
+        "required_change_pct": -13.6,
+        "message": "Il faudrait une variation de -14 % de « Taux de chômage (%) » pour atteindre un TPI de 62."
       },
       "recommendations": [],
-      "narrative": "Fahs-Anjra affiche un Territorial Pulse de 55/100 (4e sur 8, profil « Emploi solide, peu d'entreprises »). Point fort : emploi ; point de vigilance : dynamisme entrepreneurial."
+      "narrative": "Fahs-Anjra affiche un Territorial Pulse de 57/100 (2e sur 8, profil « Fort en emploi, faible en dynamisme entrepreneurial, luminosité nocturne »). Point fort : emploi ; point de vigilance : dynamisme entrepreneurial."
     },
     {
-      "territory_id": "TNG-07",
-      "territory_name": "Chefchaouen",
+      "territory_id": "TNG-02",
+      "territory_name": "M'diq-Fnideq",
       "region": "Tanger-Tétouan-Al Hoceïma",
       "period": "2024-01",
-      "pulse_score": 49.4,
-      "coverage": 0.55,
-      "reliable": false,
-      "rank": 5,
+      "pulse_score": 56.2,
+      "coverage": 0.7,
+      "reliable": true,
+      "rank": 3,
       "rank_interval": [
-        3,
-        7
+        2,
+        6
       ],
-      "gap_to_regional_mean": -2.2,
+      "gap_to_regional_mean": 6.5,
       "scores": {
-        "employment": 81.8,
-        "business": 10.5,
+        "employment": 14.3,
+        "business": 87.6,
         "tourism": null,
-        "night_lights": null,
+        "night_lights": 87.5,
         "web": null
       },
       "indicator_scores": {
-        "unemployment_rate": 81.8,
-        "establishment_count": 10.5
+        "unemployment_rate": 14.3,
+        "establishment_count": 87.6,
+        "night_lights": 87.5
       },
       "stale_indicators": [],
       "employment_source": "official",
@@ -761,33 +547,357 @@
         "night_lights": null,
         "web": null
       },
-      "typology": "Emploi solide, peu d'entreprises",
-      "typology_explanation": "Classé « Emploi solide, peu d'entreprises » par l'algorithme, avec Fahs-Anjra. Atout relatif : emploi (+29 vs moyenne) ; point le plus faible : dynamisme entrepreneurial (-39).",
+      "typology": "Fort en dynamisme entrepreneurial, luminosité nocturne, faible en emploi",
+      "typology_explanation": "Classé « Fort en dynamisme entrepreneurial, luminosité nocturne, faible en emploi » par l'algorithme, avec Tanger-Assilah. Atout relatif : luminosité nocturne (+45 vs moyenne) ; point le plus faible : emploi (-39).",
       "geopolitical_exposure": {
-        "mean_loss": -1.92,
-        "worst_scenario": "diplomatic_crisis",
-        "worst_scenario_label": "Crise diplomatique avec l'Espagne",
-        "worst_loss": -3.76,
+        "mean_loss": -7.8,
+        "worst_scenario": "border_closure",
+        "worst_scenario_label": "Fermeture durable de Bab Sebta",
+        "worst_loss": -20.56,
+        "main_exposure": "border",
+        "main_exposure_label": "Économie frontalière",
+        "losses": {
+          "euro_recession": -2.1,
+          "diplomatic_crisis": -18.81,
+          "border_closure": -20.56,
+          "remittance_drop": -2.35,
+          "credit_tightening": -0.68,
+          "budget_cut": -2.27
+        },
+        "resilience": 0.0,
+        "profile": "Fort mais exposé"
+      },
+      "alerts": [],
+      "investment_priority": {
+        "territory_id": "TNG-02",
+        "territory_name": "M'diq-Fnideq",
+        "priority_index": 28.8,
+        "quadrant": "Moteur à consolider",
+        "need": 43.8,
+        "tpi_change_12m": 0.0,
+        "population_score": 34.4,
+        "priority_rank": 6
+      },
+      "nowcast": [],
+      "lever_to_gain_5pts": {
+        "reachable": true,
+        "territory_id": "TNG-02",
+        "indicator": "unemployment_rate",
+        "target_tpi": 61.157333636238235,
+        "current_tpi": 56.2,
+        "required_change_pct": -7.5,
+        "message": "Il faudrait une variation de -7 % de « Taux de chômage (%) » pour atteindre un TPI de 61."
+      },
+      "recommendations": [
+        {
+          "id": "external_exposure",
+          "title": "Réduire la dépendance aux chocs extérieurs",
+          "priority": "medium",
+          "reason": "Le crash-test « Fermeture durable de Bab Sebta » ferait perdre -21 pts de TPI ; exposition principale : Économie frontalière.",
+          "actions": [
+            "Diversifier les débouchés et les clientèles (marchés africains, tourisme national)",
+            "Étudier un dispositif d'amortissement (fonds de stabilisation, reconversion des emplois exposés)",
+            "Suivre chaque mois les signaux avancés du canal concerné"
+          ],
+          "evidence": {
+            "stress_worst_loss": -20.6,
+            "stress_main_exposure": "Économie frontalière"
+          },
+          "rule": "SI le pire scénario du crash-test fait perdre 8 pts de TPI ou plus",
+          "disclaimer": "Piste à étudier, pas une décision automatique."
+        },
+        {
+          "id": "lights_vs_official_divergence",
+          "title": "Vérifier une divergence entre signaux satellites et données officielles",
+          "priority": "low",
+          "reason": "Luminosité nocturne (88/100) et emploi (14/100) divergent fortement.",
+          "actions": [
+            "Contrôler la qualité des données (saturation, zone rurale, chantier ponctuel)",
+            "Croiser avec une troisième source avant interprétation"
+          ],
+          "evidence": {
+            "night_lights": 87.5,
+            "employment": 14.3
+          },
+          "rule": "SI l'écart entre score lumière et score emploi dépasse 35 pts",
+          "disclaimer": "Piste à étudier, pas une décision automatique."
+        }
+      ],
+      "narrative": "M'diq-Fnideq affiche un Territorial Pulse de 56/100 (3e sur 8, profil « Fort en dynamisme entrepreneurial, luminosité nocturne, faible en emploi »). Point fort : dynamisme entrepreneurial ; point de vigilance : emploi."
+    },
+    {
+      "territory_id": "TNG-03",
+      "territory_name": "Tétouan",
+      "region": "Tanger-Tétouan-Al Hoceïma",
+      "period": "2024-01",
+      "pulse_score": 50.8,
+      "coverage": 0.7,
+      "reliable": true,
+      "rank": 4,
+      "rank_interval": [
+        3,
+        5
+      ],
+      "gap_to_regional_mean": 1.1,
+      "scores": {
+        "employment": 45.3,
+        "business": 68.5,
+        "tourism": null,
+        "night_lights": 32.1,
+        "web": null
+      },
+      "indicator_scores": {
+        "unemployment_rate": 45.3,
+        "establishment_count": 68.5,
+        "night_lights": 32.1
+      },
+      "stale_indicators": [],
+      "employment_source": "official",
+      "trend": {
+        "direction": "stable",
+        "variation": null,
+        "variation_12m": null,
+        "window": "3 mois"
+      },
+      "component_change_3m": {
+        "employment": null,
+        "business": null,
+        "tourism": null,
+        "night_lights": null,
+        "web": null
+      },
+      "typology": "Double fragilité",
+      "typology_explanation": "Classé « Double fragilité » par l'algorithme, avec Larache, Ouezzane, Al Hoceïma. Atout relatif : dynamisme entrepreneurial (+19 vs moyenne) ; point le plus faible : luminosité nocturne (-11).",
+      "geopolitical_exposure": {
+        "mean_loss": -7.64,
+        "worst_scenario": "border_closure",
+        "worst_scenario_label": "Fermeture durable de Bab Sebta",
+        "worst_loss": -19.75,
         "main_exposure": "eu_tourism",
         "main_exposure_label": "Tourisme européen",
         "losses": {
-          "euro_recession": -1.26,
-          "diplomatic_crisis": -3.76,
-          "border_closure": -3.14,
-          "remittance_drop": -1.45,
-          "credit_tightening": -0.23,
+          "euro_recession": -2.97,
+          "diplomatic_crisis": -17.82,
+          "border_closure": -19.75,
+          "remittance_drop": -2.44,
+          "credit_tightening": -0.96,
+          "budget_cut": -1.89
+        },
+        "resilience": 2.5,
+        "profile": "Fort mais exposé"
+      },
+      "alerts": [],
+      "investment_priority": {
+        "territory_id": "TNG-03",
+        "territory_name": "Tétouan",
+        "priority_index": 38.0,
+        "quadrant": "Moteur à consolider",
+        "need": 49.2,
+        "tpi_change_12m": 0.0,
+        "population_score": 66.9,
+        "priority_rank": 4
+      },
+      "nowcast": [],
+      "lever_to_gain_5pts": {
+        "reachable": true,
+        "territory_id": "TNG-03",
+        "indicator": "unemployment_rate",
+        "target_tpi": 55.7670567627543,
+        "current_tpi": 50.8,
+        "required_change_pct": -9.2,
+        "message": "Il faudrait une variation de -9 % de « Taux de chômage (%) » pour atteindre un TPI de 56."
+      },
+      "recommendations": [
+        {
+          "id": "external_exposure",
+          "title": "Réduire la dépendance aux chocs extérieurs",
+          "priority": "medium",
+          "reason": "Le crash-test « Fermeture durable de Bab Sebta » ferait perdre -20 pts de TPI ; exposition principale : Tourisme européen.",
+          "actions": [
+            "Diversifier les débouchés et les clientèles (marchés africains, tourisme national)",
+            "Étudier un dispositif d'amortissement (fonds de stabilisation, reconversion des emplois exposés)",
+            "Suivre chaque mois les signaux avancés du canal concerné"
+          ],
+          "evidence": {
+            "stress_worst_loss": -19.8,
+            "stress_main_exposure": "Tourisme européen"
+          },
+          "rule": "SI le pire scénario du crash-test fait perdre 8 pts de TPI ou plus",
+          "disclaimer": "Piste à étudier, pas une décision automatique."
+        }
+      ],
+      "narrative": "Tétouan affiche un Territorial Pulse de 51/100 (4e sur 8, profil « Double fragilité »). Point fort : dynamisme entrepreneurial ; point de vigilance : luminosité nocturne."
+    },
+    {
+      "territory_id": "TNG-05",
+      "territory_name": "Larache",
+      "region": "Tanger-Tétouan-Al Hoceïma",
+      "period": "2024-01",
+      "pulse_score": 50.5,
+      "coverage": 0.7,
+      "reliable": true,
+      "rank": 5,
+      "rank_interval": [
+        3,
+        5
+      ],
+      "gap_to_regional_mean": 0.8,
+      "scores": {
+        "employment": 59.5,
+        "business": 57.1,
+        "tourism": null,
+        "night_lights": 21.3,
+        "web": null
+      },
+      "indicator_scores": {
+        "unemployment_rate": 59.5,
+        "establishment_count": 57.1,
+        "night_lights": 21.3
+      },
+      "stale_indicators": [],
+      "employment_source": "official",
+      "trend": {
+        "direction": "stable",
+        "variation": null,
+        "variation_12m": null,
+        "window": "3 mois"
+      },
+      "component_change_3m": {
+        "employment": null,
+        "business": null,
+        "tourism": null,
+        "night_lights": null,
+        "web": null
+      },
+      "typology": "Double fragilité",
+      "typology_explanation": "Classé « Double fragilité » par l'algorithme, avec Tétouan, Ouezzane, Al Hoceïma. Atout relatif : dynamisme entrepreneurial (+8 vs moyenne) ; point le plus faible : luminosité nocturne (-21).",
+      "geopolitical_exposure": {
+        "mean_loss": -1.46,
+        "worst_scenario": "euro_recession",
+        "worst_scenario_label": "Récession en zone euro",
+        "worst_loss": -2.91,
+        "main_exposure": "remittances",
+        "main_exposure_label": "Transferts des MRE",
+        "losses": {
+          "euro_recession": -2.91,
+          "diplomatic_crisis": -1.6,
+          "border_closure": 0.0,
+          "remittance_drop": -2.2,
+          "credit_tightening": -0.69,
+          "budget_cut": -1.37
+        },
+        "resilience": 98.3,
+        "profile": "Fragile mais abrité"
+      },
+      "alerts": [],
+      "investment_priority": {
+        "territory_id": "TNG-05",
+        "territory_name": "Larache",
+        "priority_index": 36.8,
+        "quadrant": "Rattrapage en cours",
+        "need": 49.5,
+        "tpi_change_12m": 0.0,
+        "population_score": 60.3,
+        "priority_rank": 5
+      },
+      "nowcast": [],
+      "lever_to_gain_5pts": {
+        "reachable": true,
+        "territory_id": "TNG-05",
+        "indicator": "unemployment_rate",
+        "target_tpi": 55.458383617019244,
+        "current_tpi": 50.5,
+        "required_change_pct": -10.4,
+        "message": "Il faudrait une variation de -10 % de « Taux de chômage (%) » pour atteindre un TPI de 55."
+      },
+      "recommendations": [
+        {
+          "id": "lights_vs_official_divergence",
+          "title": "Vérifier une divergence entre signaux satellites et données officielles",
+          "priority": "low",
+          "reason": "Luminosité nocturne (21/100) et emploi (60/100) divergent fortement.",
+          "actions": [
+            "Contrôler la qualité des données (saturation, zone rurale, chantier ponctuel)",
+            "Croiser avec une troisième source avant interprétation"
+          ],
+          "evidence": {
+            "night_lights": 21.3,
+            "employment": 59.5
+          },
+          "rule": "SI l'écart entre score lumière et score emploi dépasse 35 pts",
+          "disclaimer": "Piste à étudier, pas une décision automatique."
+        }
+      ],
+      "narrative": "Larache affiche un Territorial Pulse de 50/100 (5e sur 8, profil « Double fragilité »). Point fort : emploi ; point de vigilance : luminosité nocturne."
+    },
+    {
+      "territory_id": "TNG-07",
+      "territory_name": "Chefchaouen",
+      "region": "Tanger-Tétouan-Al Hoceïma",
+      "period": "2024-01",
+      "pulse_score": 41.2,
+      "coverage": 0.7,
+      "reliable": true,
+      "rank": 6,
+      "rank_interval": [
+        4,
+        7
+      ],
+      "gap_to_regional_mean": -8.4,
+      "scores": {
+        "employment": 81.8,
+        "business": 10.5,
+        "tourism": null,
+        "night_lights": 11.2,
+        "web": null
+      },
+      "indicator_scores": {
+        "unemployment_rate": 81.8,
+        "establishment_count": 10.5,
+        "night_lights": 11.2
+      },
+      "stale_indicators": [],
+      "employment_source": "official",
+      "trend": {
+        "direction": "stable",
+        "variation": null,
+        "variation_12m": null,
+        "window": "3 mois"
+      },
+      "component_change_3m": {
+        "employment": null,
+        "business": null,
+        "tourism": null,
+        "night_lights": null,
+        "web": null
+      },
+      "typology": "Fort en emploi, faible en dynamisme entrepreneurial, luminosité nocturne",
+      "typology_explanation": "Classé « Fort en emploi, faible en dynamisme entrepreneurial, luminosité nocturne » par l'algorithme, avec Fahs-Anjra. Atout relatif : emploi (+29 vs moyenne) ; point le plus faible : dynamisme entrepreneurial (-39).",
+      "geopolitical_exposure": {
+        "mean_loss": -1.66,
+        "worst_scenario": "diplomatic_crisis",
+        "worst_scenario_label": "Crise diplomatique avec l'Espagne",
+        "worst_loss": -3.14,
+        "main_exposure": "eu_tourism",
+        "main_exposure_label": "Tourisme européen",
+        "losses": {
+          "euro_recession": -1.12,
+          "diplomatic_crisis": -3.14,
+          "border_closure": -2.55,
+          "remittance_drop": -1.33,
+          "credit_tightening": -0.18,
           "budget_cut": -1.65
         },
-        "resilience": 95.3,
+        "resilience": 95.2,
         "profile": "Fragile mais abrité"
       },
       "alerts": [],
       "investment_priority": {
         "territory_id": "TNG-07",
         "territory_name": "Chefchaouen",
-        "priority_index": 35.8,
+        "priority_index": 39.9,
         "quadrant": "Rattrapage en cours",
-        "need": 50.6,
+        "need": 58.8,
         "tpi_change_12m": 0.0,
         "population_score": 52.6,
         "priority_rank": 3
@@ -797,140 +907,56 @@
         "reachable": true,
         "territory_id": "TNG-07",
         "indicator": "unemployment_rate",
-        "target_tpi": 54.38908813971671,
-        "current_tpi": 49.4,
-        "required_change_pct": -10.1,
-        "message": "Il faudrait une variation de -10 % de « Taux de chômage (%) » pour atteindre un TPI de 54."
-      },
-      "recommendations": [],
-      "narrative": "Chefchaouen affiche un Territorial Pulse de 49/100 (5e sur 8, profil « Emploi solide, peu d'entreprises »). Point fort : emploi ; point de vigilance : dynamisme entrepreneurial."
-    },
-    {
-      "territory_id": "TNG-02",
-      "territory_name": "M'diq-Fnideq",
-      "region": "Tanger-Tétouan-Al Hoceïma",
-      "period": "2024-01",
-      "pulse_score": 47.6,
-      "coverage": 0.55,
-      "reliable": false,
-      "rank": 6,
-      "rank_interval": [
-        2,
-        7
-      ],
-      "gap_to_regional_mean": -3.9,
-      "scores": {
-        "employment": 14.3,
-        "business": 87.6,
-        "tourism": null,
-        "night_lights": null,
-        "web": null
-      },
-      "indicator_scores": {
-        "unemployment_rate": 14.3,
-        "establishment_count": 87.6
-      },
-      "stale_indicators": [],
-      "employment_source": "official",
-      "trend": {
-        "direction": "stable",
-        "variation": null,
-        "variation_12m": null,
-        "window": "3 mois"
-      },
-      "component_change_3m": {
-        "employment": null,
-        "business": null,
-        "tourism": null,
-        "night_lights": null,
-        "web": null
-      },
-      "typology": "Entreprises denses, chômage élevé",
-      "typology_explanation": "Classé « Entreprises denses, chômage élevé » par l'algorithme (profil unique dans la région). Atout relatif : dynamisme entrepreneurial (+38 vs moyenne) ; point le plus faible : emploi (-39).",
-      "geopolitical_exposure": {
-        "mean_loss": -9.46,
-        "worst_scenario": "border_closure",
-        "worst_scenario_label": "Fermeture durable de Bab Sebta",
-        "worst_loss": -25.15,
-        "main_exposure": "border",
-        "main_exposure_label": "Économie frontalière",
-        "losses": {
-          "euro_recession": -2.5,
-          "diplomatic_crisis": -22.95,
-          "border_closure": -25.15,
-          "remittance_drop": -2.76,
-          "credit_tightening": -0.87,
-          "budget_cut": -2.51
-        },
-        "resilience": 0.0,
-        "profile": "Double vulnérabilité"
-      },
-      "alerts": [],
-      "investment_priority": {
-        "territory_id": "TNG-02",
-        "territory_name": "M'diq-Fnideq",
-        "priority_index": 33.1,
-        "quadrant": "Rattrapage en cours",
-        "need": 52.4,
-        "tpi_change_12m": 0.0,
-        "population_score": 34.4,
-        "priority_rank": 5
-      },
-      "nowcast": [],
-      "lever_to_gain_5pts": {
-        "reachable": true,
-        "territory_id": "TNG-02",
-        "indicator": "unemployment_rate",
-        "target_tpi": 52.62105435585969,
-        "current_tpi": 47.6,
-        "required_change_pct": -5.9,
-        "message": "Il faudrait une variation de -6 % de « Taux de chômage (%) » pour atteindre un TPI de 53."
+        "target_tpi": 46.21405213403848,
+        "current_tpi": 41.2,
+        "required_change_pct": -13.1,
+        "message": "Il faudrait une variation de -13 % de « Taux de chômage (%) » pour atteindre un TPI de 46."
       },
       "recommendations": [
         {
-          "id": "external_exposure",
-          "title": "Réduire la dépendance aux chocs extérieurs",
-          "priority": "medium",
-          "reason": "Le crash-test « Fermeture durable de Bab Sebta » ferait perdre -25 pts de TPI ; exposition principale : Économie frontalière.",
+          "id": "lights_vs_official_divergence",
+          "title": "Vérifier une divergence entre signaux satellites et données officielles",
+          "priority": "low",
+          "reason": "Luminosité nocturne (11/100) et emploi (82/100) divergent fortement.",
           "actions": [
-            "Diversifier les débouchés et les clientèles (marchés africains, tourisme national)",
-            "Étudier un dispositif d'amortissement (fonds de stabilisation, reconversion des emplois exposés)",
-            "Suivre chaque mois les signaux avancés du canal concerné"
+            "Contrôler la qualité des données (saturation, zone rurale, chantier ponctuel)",
+            "Croiser avec une troisième source avant interprétation"
           ],
           "evidence": {
-            "stress_worst_loss": -25.1,
-            "stress_main_exposure": "Économie frontalière"
+            "night_lights": 11.2,
+            "employment": 81.8
           },
-          "rule": "SI le pire scénario du crash-test fait perdre 8 pts de TPI ou plus",
+          "rule": "SI l'écart entre score lumière et score emploi dépasse 35 pts",
           "disclaimer": "Piste à étudier, pas une décision automatique."
         }
       ],
-      "narrative": "M'diq-Fnideq affiche un Territorial Pulse de 48/100 (6e sur 8, profil « Entreprises denses, chômage élevé »). Point fort : dynamisme entrepreneurial ; point de vigilance : emploi."
+      "narrative": "Chefchaouen affiche un Territorial Pulse de 41/100 (6e sur 8, profil « Fort en emploi, faible en dynamisme entrepreneurial, luminosité nocturne »). Point fort : emploi ; point de vigilance : dynamisme entrepreneurial."
     },
     {
       "territory_id": "TNG-08",
       "territory_name": "Al Hoceïma",
       "region": "Tanger-Tétouan-Al Hoceïma",
       "period": "2024-01",
-      "pulse_score": 39.3,
-      "coverage": 0.55,
-      "reliable": false,
+      "pulse_score": 36.2,
+      "coverage": 0.7,
+      "reliable": true,
       "rank": 7,
       "rank_interval": [
         6,
         7
       ],
-      "gap_to_regional_mean": -12.3,
+      "gap_to_regional_mean": -13.4,
       "scores": {
         "employment": 38.3,
         "business": 40.5,
         "tourism": null,
-        "night_lights": null,
+        "night_lights": 25.2,
         "web": null
       },
       "indicator_scores": {
         "unemployment_rate": 38.3,
-        "establishment_count": 40.5
+        "establishment_count": 40.5,
+        "night_lights": 25.2
       },
       "stale_indicators": [],
       "employment_source": "official",
@@ -948,32 +974,32 @@
         "web": null
       },
       "typology": "Double fragilité",
-      "typology_explanation": "Classé « Double fragilité » par l'algorithme, avec Ouezzane. Atout relatif : dynamisme entrepreneurial (-9 vs moyenne) ; point le plus faible : emploi (-15).",
+      "typology_explanation": "Classé « Double fragilité » par l'algorithme, avec Tétouan, Larache, Ouezzane. Atout relatif : dynamisme entrepreneurial (-9 vs moyenne) ; point le plus faible : luminosité nocturne (-18).",
       "geopolitical_exposure": {
-        "mean_loss": -2.79,
+        "mean_loss": -2.45,
         "worst_scenario": "remittance_drop",
         "worst_scenario_label": "Chute des transferts des MRE",
-        "worst_loss": -5.47,
+        "worst_loss": -4.77,
         "main_exposure": "remittances",
         "main_exposure_label": "Transferts des MRE",
         "losses": {
-          "euro_recession": -3.07,
-          "diplomatic_crisis": -3.94,
+          "euro_recession": -2.65,
+          "diplomatic_crisis": -3.4,
           "border_closure": 0.0,
-          "remittance_drop": -5.47,
-          "credit_tightening": -0.55,
-          "budget_cut": -3.69
+          "remittance_drop": -4.77,
+          "credit_tightening": -0.43,
+          "budget_cut": -3.43
         },
-        "resilience": 84.3,
+        "resilience": 82.9,
         "profile": "Double vulnérabilité"
       },
       "alerts": [],
       "investment_priority": {
         "territory_id": "TNG-08",
         "territory_name": "Al Hoceïma",
-        "priority_index": 40.1,
+        "priority_index": 41.6,
         "quadrant": "Rattrapage en cours",
-        "need": 60.7,
+        "need": 63.8,
         "tpi_change_12m": 0.0,
         "population_score": 48.5,
         "priority_rank": 2
@@ -983,38 +1009,39 @@
         "reachable": true,
         "territory_id": "TNG-08",
         "indicator": "unemployment_rate",
-        "target_tpi": 44.269703371030865,
-        "current_tpi": 39.3,
-        "required_change_pct": -6.9,
-        "message": "Il faudrait une variation de -7 % de « Taux de chômage (%) » pour atteindre un TPI de 44."
+        "target_tpi": 41.24828053704582,
+        "current_tpi": 36.2,
+        "required_change_pct": -8.8,
+        "message": "Il faudrait une variation de -9 % de « Taux de chômage (%) » pour atteindre un TPI de 41."
       },
       "recommendations": [],
-      "narrative": "Al Hoceïma affiche un Territorial Pulse de 39/100 (7e sur 8, profil « Double fragilité »). Profil équilibré : dynamisme entrepreneurial et emploi au même niveau."
+      "narrative": "Al Hoceïma affiche un Territorial Pulse de 36/100 (7e sur 8, profil « Double fragilité »). Point fort : dynamisme entrepreneurial ; point de vigilance : luminosité nocturne."
     },
     {
       "territory_id": "TNG-06",
       "territory_name": "Ouezzane",
       "region": "Tanger-Tétouan-Al Hoceïma",
       "period": "2024-01",
-      "pulse_score": 18.0,
-      "coverage": 0.55,
-      "reliable": false,
+      "pulse_score": 17.0,
+      "coverage": 0.7,
+      "reliable": true,
       "rank": 8,
       "rank_interval": [
         8,
         8
       ],
-      "gap_to_regional_mean": -33.5,
+      "gap_to_regional_mean": -32.6,
       "scores": {
         "employment": 11.1,
         "business": 26.4,
         "tourism": null,
-        "night_lights": null,
+        "night_lights": 13.4,
         "web": null
       },
       "indicator_scores": {
         "unemployment_rate": 11.1,
-        "establishment_count": 26.4
+        "establishment_count": 26.4,
+        "night_lights": 13.4
       },
       "stale_indicators": [],
       "employment_source": "official",
@@ -1032,21 +1059,21 @@
         "web": null
       },
       "typology": "Double fragilité",
-      "typology_explanation": "Classé « Double fragilité » par l'algorithme, avec Al Hoceïma. Atout relatif : dynamisme entrepreneurial (-23 vs moyenne) ; point le plus faible : emploi (-42).",
+      "typology_explanation": "Classé « Double fragilité » par l'algorithme, avec Tétouan, Larache, Al Hoceïma. Atout relatif : dynamisme entrepreneurial (-23 vs moyenne) ; point le plus faible : emploi (-42).",
       "geopolitical_exposure": {
-        "mean_loss": -1.55,
+        "mean_loss": -1.35,
         "worst_scenario": "budget_cut",
         "worst_scenario_label": "Coupe de l'investissement public",
-        "worst_loss": -3.33,
+        "worst_loss": -3.03,
         "main_exposure": "public_invest",
         "main_exposure_label": "Investissement public",
         "losses": {
-          "euro_recession": -2.52,
-          "diplomatic_crisis": -1.29,
+          "euro_recession": -2.14,
+          "diplomatic_crisis": -1.11,
           "border_closure": 0.0,
-          "remittance_drop": -1.85,
-          "credit_tightening": -0.3,
-          "budget_cut": -3.33
+          "remittance_drop": -1.59,
+          "credit_tightening": -0.24,
+          "budget_cut": -3.03
         },
         "resilience": 100.0,
         "profile": "Fragile mais abrité"
@@ -1055,9 +1082,9 @@
       "investment_priority": {
         "territory_id": "TNG-06",
         "territory_name": "Ouezzane",
-        "priority_index": 48.4,
+        "priority_index": 48.9,
         "quadrant": "Rattrapage en cours",
-        "need": 82.0,
+        "need": 83.0,
         "tpi_change_12m": 0.0,
         "population_score": 37.2,
         "priority_rank": 1
@@ -1067,10 +1094,10 @@
         "reachable": true,
         "territory_id": "TNG-06",
         "indicator": "unemployment_rate",
-        "target_tpi": 23.024890915576023,
-        "current_tpi": 18.0,
-        "required_change_pct": -5.8,
-        "message": "Il faudrait une variation de -6 % de « Taux de chômage (%) » pour atteindre un TPI de 23."
+        "target_tpi": 22.029236088402264,
+        "current_tpi": 17.0,
+        "required_change_pct": -7.3,
+        "message": "Il faudrait une variation de -7 % de « Taux de chômage (%) » pour atteindre un TPI de 22."
       },
       "recommendations": [
         {
@@ -1091,7 +1118,7 @@
           "disclaimer": "Piste à étudier, pas une décision automatique."
         }
       ],
-      "narrative": "Ouezzane affiche un Territorial Pulse de 18/100 (8e sur 8, profil « Double fragilité »). Point fort : dynamisme entrepreneurial ; point de vigilance : emploi."
+      "narrative": "Ouezzane affiche un Territorial Pulse de 17/100 (8e sur 8, profil « Double fragilité »). Point fort : dynamisme entrepreneurial ; point de vigilance : emploi."
     }
   ],
   "ranking": [
@@ -1107,51 +1134,51 @@
     },
     {
       "rank": 2,
-      "territory_id": "TNG-05",
-      "territory_name": "Larache",
-      "pulse_score": 58.4,
-      "rank_interval": [
-        2,
-        4
-      ]
-    },
-    {
-      "rank": 3,
-      "territory_id": "TNG-03",
-      "territory_name": "Tétouan",
-      "pulse_score": 55.9,
+      "territory_id": "TNG-04",
+      "territory_name": "Fahs-Anjra",
+      "pulse_score": 56.7,
       "rank_interval": [
         2,
         5
       ]
     },
     {
-      "rank": 4,
-      "territory_id": "TNG-04",
-      "territory_name": "Fahs-Anjra",
-      "pulse_score": 55.0,
+      "rank": 3,
+      "territory_id": "TNG-02",
+      "territory_name": "M'diq-Fnideq",
+      "pulse_score": 56.2,
       "rank_interval": [
         2,
+        6
+      ]
+    },
+    {
+      "rank": 4,
+      "territory_id": "TNG-03",
+      "territory_name": "Tétouan",
+      "pulse_score": 50.8,
+      "rank_interval": [
+        3,
         5
       ]
     },
     {
       "rank": 5,
-      "territory_id": "TNG-07",
-      "territory_name": "Chefchaouen",
-      "pulse_score": 49.4,
+      "territory_id": "TNG-05",
+      "territory_name": "Larache",
+      "pulse_score": 50.5,
       "rank_interval": [
         3,
-        7
+        5
       ]
     },
     {
       "rank": 6,
-      "territory_id": "TNG-02",
-      "territory_name": "M'diq-Fnideq",
-      "pulse_score": 47.6,
+      "territory_id": "TNG-07",
+      "territory_name": "Chefchaouen",
+      "pulse_score": 41.2,
       "rank_interval": [
-        2,
+        4,
         7
       ]
     },
@@ -1159,7 +1186,7 @@
       "rank": 7,
       "territory_id": "TNG-08",
       "territory_name": "Al Hoceïma",
-      "pulse_score": 39.3,
+      "pulse_score": 36.2,
       "rank_interval": [
         6,
         7
@@ -1169,7 +1196,7 @@
       "rank": 8,
       "territory_id": "TNG-06",
       "territory_name": "Ouezzane",
-      "pulse_score": 18.0,
+      "pulse_score": 17.0,
       "rank_interval": [
         8,
         8
@@ -1177,58 +1204,58 @@
     }
   ],
   "typology": {
-    "k": 4,
-    "silhouette": 0.407,
+    "k": 3,
+    "silhouette": 0.315,
     "explanations": {
-      "TNG-01": "Classé « Pôles économiques » par l'algorithme, avec Tétouan, Larache. Atout relatif : dynamisme entrepreneurial (+39 vs moyenne) ; point le plus faible : emploi (+36).",
-      "TNG-02": "Classé « Entreprises denses, chômage élevé » par l'algorithme (profil unique dans la région). Atout relatif : dynamisme entrepreneurial (+38 vs moyenne) ; point le plus faible : emploi (-39).",
-      "TNG-03": "Classé « Pôles économiques » par l'algorithme, avec Tanger-Assilah, Larache. Atout relatif : dynamisme entrepreneurial (+19 vs moyenne) ; point le plus faible : emploi (-8).",
-      "TNG-04": "Classé « Emploi solide, peu d'entreprises » par l'algorithme, avec Chefchaouen. Atout relatif : emploi (+33 vs moyenne) ; point le plus faible : dynamisme entrepreneurial (-32).",
-      "TNG-05": "Classé « Pôles économiques » par l'algorithme, avec Tanger-Assilah, Tétouan. Atout relatif : dynamisme entrepreneurial (+8 vs moyenne) ; point le plus faible : emploi (+6).",
-      "TNG-06": "Classé « Double fragilité » par l'algorithme, avec Al Hoceïma. Atout relatif : dynamisme entrepreneurial (-23 vs moyenne) ; point le plus faible : emploi (-42).",
-      "TNG-07": "Classé « Emploi solide, peu d'entreprises » par l'algorithme, avec Fahs-Anjra. Atout relatif : emploi (+29 vs moyenne) ; point le plus faible : dynamisme entrepreneurial (-39).",
-      "TNG-08": "Classé « Double fragilité » par l'algorithme, avec Ouezzane. Atout relatif : dynamisme entrepreneurial (-9 vs moyenne) ; point le plus faible : emploi (-15)."
+      "TNG-01": "Classé « Fort en dynamisme entrepreneurial, luminosité nocturne, faible en emploi » par l'algorithme, avec M'diq-Fnideq. Atout relatif : luminosité nocturne (+46 vs moyenne) ; point le plus faible : emploi (+36).",
+      "TNG-02": "Classé « Fort en dynamisme entrepreneurial, luminosité nocturne, faible en emploi » par l'algorithme, avec Tanger-Assilah. Atout relatif : luminosité nocturne (+45 vs moyenne) ; point le plus faible : emploi (-39).",
+      "TNG-03": "Classé « Double fragilité » par l'algorithme, avec Larache, Ouezzane, Al Hoceïma. Atout relatif : dynamisme entrepreneurial (+19 vs moyenne) ; point le plus faible : luminosité nocturne (-11).",
+      "TNG-04": "Classé « Fort en emploi, faible en dynamisme entrepreneurial, luminosité nocturne » par l'algorithme, avec Chefchaouen. Atout relatif : emploi (+33 vs moyenne) ; point le plus faible : dynamisme entrepreneurial (-32).",
+      "TNG-05": "Classé « Double fragilité » par l'algorithme, avec Tétouan, Ouezzane, Al Hoceïma. Atout relatif : dynamisme entrepreneurial (+8 vs moyenne) ; point le plus faible : luminosité nocturne (-21).",
+      "TNG-06": "Classé « Double fragilité » par l'algorithme, avec Tétouan, Larache, Al Hoceïma. Atout relatif : dynamisme entrepreneurial (-23 vs moyenne) ; point le plus faible : emploi (-42).",
+      "TNG-07": "Classé « Fort en emploi, faible en dynamisme entrepreneurial, luminosité nocturne » par l'algorithme, avec Fahs-Anjra. Atout relatif : emploi (+29 vs moyenne) ; point le plus faible : dynamisme entrepreneurial (-39).",
+      "TNG-08": "Classé « Double fragilité » par l'algorithme, avec Tétouan, Larache, Ouezzane. Atout relatif : dynamisme entrepreneurial (-9 vs moyenne) ; point le plus faible : luminosité nocturne (-18)."
     },
     "labelling": "profil (signe de chaque composante vs la moyenne régionale), k choisi par silhouette",
     "method": "K-Means sur les scores moyens des composantes mesurées (12 derniers mois), variables standardisées",
     "features": [
       "employment",
-      "business"
+      "business",
+      "night_lights"
     ],
     "assignment": {
-      "TNG-01": "Pôles économiques",
-      "TNG-02": "Entreprises denses, chômage élevé",
-      "TNG-03": "Pôles économiques",
-      "TNG-04": "Emploi solide, peu d'entreprises",
-      "TNG-05": "Pôles économiques",
+      "TNG-01": "Fort en dynamisme entrepreneurial, luminosité nocturne, faible en emploi",
+      "TNG-02": "Fort en dynamisme entrepreneurial, luminosité nocturne, faible en emploi",
+      "TNG-03": "Double fragilité",
+      "TNG-04": "Fort en emploi, faible en dynamisme entrepreneurial, luminosité nocturne",
+      "TNG-05": "Double fragilité",
       "TNG-06": "Double fragilité",
-      "TNG-07": "Emploi solide, peu d'entreprises",
+      "TNG-07": "Fort en emploi, faible en dynamisme entrepreneurial, luminosité nocturne",
       "TNG-08": "Double fragilité"
     },
     "groups": [
       {
-        "label": "Pôles économiques",
+        "label": "Fort en dynamisme entrepreneurial, luminosité nocturne, faible en emploi",
         "territories": [
           "Tanger-Assilah",
-          "Tétouan",
-          "Larache"
+          "M'diq-Fnideq"
         ],
         "territory_ids": [
           "TNG-01",
-          "TNG-03",
-          "TNG-05"
+          "TNG-02"
         ],
-        "mean_tpi": 67.7,
+        "mean_tpi": 72.4,
         "mean_momentum_12m": 0.0,
-        "strength": "Dynamisme entrepreneurial",
+        "strength": "Luminosité nocturne",
         "weakness": "Emploi",
         "profile_vs_region": {
-          "employment": 11.4,
-          "business": 21.8
+          "employment": -1.6,
+          "business": 38.5,
+          "night_lights": 45.3
         }
       },
       {
-        "label": "Emploi solide, peu d'entreprises",
+        "label": "Fort en emploi, faible en dynamisme entrepreneurial, luminosité nocturne",
         "territories": [
           "Fahs-Anjra",
           "Chefchaouen"
@@ -1237,49 +1264,38 @@
           "TNG-04",
           "TNG-07"
         ],
-        "mean_tpi": 52.2,
+        "mean_tpi": 48.9,
         "mean_momentum_12m": 0.0,
         "strength": "Emploi",
         "weakness": "Dynamisme entrepreneurial",
         "profile_vs_region": {
           "employment": 30.8,
-          "business": -35.5
-        }
-      },
-      {
-        "label": "Entreprises denses, chômage élevé",
-        "territories": [
-          "M'diq-Fnideq"
-        ],
-        "territory_ids": [
-          "TNG-02"
-        ],
-        "mean_tpi": 47.6,
-        "mean_momentum_12m": 0.0,
-        "strength": "Dynamisme entrepreneurial",
-        "weakness": "Emploi",
-        "profile_vs_region": {
-          "employment": -38.8,
-          "business": 37.9
+          "business": -35.5,
+          "night_lights": -5.8
         }
       },
       {
         "label": "Double fragilité",
         "territories": [
+          "Tétouan",
+          "Larache",
           "Ouezzane",
           "Al Hoceïma"
         ],
         "territory_ids": [
+          "TNG-03",
+          "TNG-05",
           "TNG-06",
           "TNG-08"
         ],
-        "mean_tpi": 28.6,
+        "mean_tpi": 38.6,
         "mean_momentum_12m": 0.0,
         "strength": "Dynamisme entrepreneurial",
-        "weakness": "Emploi",
+        "weakness": "Luminosité nocturne",
         "profile_vs_region": {
-          "employment": -28.5,
-          "business": -16.2
+          "employment": -14.6,
+          "business": -1.5,
+          "night_lights": -19.7
         }
       }
     ]
@@ -1297,31 +1313,31 @@
           "prob_bottom3": 0.0
         },
         "TNG-02": {
-          "rank_median": 6,
-          "rank_p05": 2,
-          "rank_p95": 7,
-          "prob_top3": 0.089,
-          "prob_bottom3": 0.553
-        },
-        "TNG-03": {
           "rank_median": 3,
           "rank_p05": 2,
+          "rank_p95": 6,
+          "prob_top3": 0.744,
+          "prob_bottom3": 0.12
+        },
+        "TNG-03": {
+          "rank_median": 4,
+          "rank_p05": 3,
           "rank_p95": 5,
-          "prob_top3": 0.532,
-          "prob_bottom3": 0.0
+          "prob_top3": 0.226,
+          "prob_bottom3": 0.022
         },
         "TNG-04": {
-          "rank_median": 4,
-          "rank_p05": 2,
-          "rank_p95": 5,
-          "prob_top3": 0.468,
-          "prob_bottom3": 0.02
-        },
-        "TNG-05": {
           "rank_median": 2,
           "rank_p05": 2,
-          "rank_p95": 4,
-          "prob_top3": 0.807,
+          "rank_p95": 5,
+          "prob_top3": 0.772,
+          "prob_bottom3": 0.002
+        },
+        "TNG-05": {
+          "rank_median": 4,
+          "rank_p05": 3,
+          "rank_p95": 5,
+          "prob_top3": 0.21,
           "prob_bottom3": 0.0
         },
         "TNG-06": {
@@ -1332,18 +1348,18 @@
           "prob_bottom3": 1.0
         },
         "TNG-07": {
-          "rank_median": 5,
-          "rank_p05": 3,
+          "rank_median": 6,
+          "rank_p05": 4,
           "rank_p95": 7,
-          "prob_top3": 0.103,
-          "prob_bottom3": 0.447
+          "prob_top3": 0.049,
+          "prob_bottom3": 0.857
         },
         "TNG-08": {
           "rank_median": 7,
           "rank_p05": 6,
           "rank_p95": 7,
           "prob_top3": 0.0,
-          "prob_bottom3": 0.98
+          "prob_bottom3": 0.999
         }
       },
       "methods": {
@@ -1365,27 +1381,27 @@
             "night_lights": 0.2,
             "web": 0.2
           },
-          "spearman_vs_current": 0.976
+          "spearman_vs_current": 0.952
         },
         "pca": {
           "weights": {
-            "employment": 0.5,
-            "business": 0.5,
+            "employment": 0.023,
+            "business": 0.492,
             "tourism": 0.0,
-            "night_lights": 0.0,
+            "night_lights": 0.486,
             "web": 0.0
           },
-          "spearman_vs_current": 0.976
+          "spearman_vs_current": 0.857
         },
         "entropy": {
           "weights": {
-            "employment": 0.487,
-            "business": 0.513,
+            "employment": 0.288,
+            "business": 0.303,
             "tourism": 0.0,
-            "night_lights": 0.0,
+            "night_lights": 0.408,
             "web": 0.0
           },
-          "spearman_vs_current": 0.929
+          "spearman_vs_current": 0.952
         }
       },
       "summary": "3/8 territoires gardent un rang stable (±1) quels que soient les poids tirés."
@@ -1585,27 +1601,29 @@
           {
             "territory_id": "TNG-04",
             "territory_name": "Fahs-Anjra",
-            "tpi_before": 55.0,
-            "tpi_after": 49.9,
-            "delta": -5.1,
+            "tpi_before": 56.7,
+            "tpi_after": 52.1,
+            "delta": -4.54,
             "main_channel": "eu_demand",
             "indicator_changes": {
               "establishment_count": -3.5,
+              "night_lights": -6.8,
               "unemployment_rate": 8.9
             },
             "exposure_known": true,
-            "rank_before": 4,
-            "rank_after": 4
+            "rank_before": 2,
+            "rank_after": 3
           },
           {
             "territory_id": "TNG-01",
             "territory_name": "Tanger-Assilah",
             "tpi_before": 88.7,
-            "tpi_after": 84.4,
-            "delta": -4.31,
+            "tpi_after": 85.0,
+            "delta": -3.75,
             "main_channel": "eu_demand",
             "indicator_changes": {
               "establishment_count": -2.7,
+              "night_lights": -4.7,
               "unemployment_rate": 6.0
             },
             "exposure_known": true,
@@ -1615,42 +1633,45 @@
           {
             "territory_id": "TNG-03",
             "territory_name": "Tétouan",
-            "tpi_before": 55.9,
-            "tpi_after": 52.4,
-            "delta": -3.48,
+            "tpi_before": 50.8,
+            "tpi_after": 47.8,
+            "delta": -2.97,
             "main_channel": "eu_tourism",
             "indicator_changes": {
               "establishment_count": -1.9,
+              "night_lights": -3.0,
               "unemployment_rate": 3.7
             },
             "exposure_known": true,
-            "rank_before": 3,
-            "rank_after": 3
+            "rank_before": 4,
+            "rank_after": 4
           },
           {
             "territory_id": "TNG-05",
             "territory_name": "Larache",
-            "tpi_before": 58.4,
-            "tpi_after": 55.0,
-            "delta": -3.37,
+            "tpi_before": 50.5,
+            "tpi_after": 47.5,
+            "delta": -2.91,
             "main_channel": "eu_demand",
             "indicator_changes": {
               "establishment_count": -1.8,
+              "night_lights": -3.4,
               "unemployment_rate": 4.2
             },
             "exposure_known": true,
-            "rank_before": 2,
-            "rank_after": 2
+            "rank_before": 5,
+            "rank_after": 5
           },
           {
             "territory_id": "TNG-08",
             "territory_name": "Al Hoceïma",
-            "tpi_before": 39.3,
-            "tpi_after": 36.2,
-            "delta": -3.07,
+            "tpi_before": 36.2,
+            "tpi_after": 33.6,
+            "delta": -2.65,
             "main_channel": "remittances",
             "indicator_changes": {
               "establishment_count": -1.8,
+              "night_lights": -3.0,
               "unemployment_rate": 3.3
             },
             "exposure_known": true,
@@ -1660,12 +1681,13 @@
           {
             "territory_id": "TNG-06",
             "territory_name": "Ouezzane",
-            "tpi_before": 18.0,
-            "tpi_after": 15.5,
-            "delta": -2.52,
+            "tpi_before": 17.0,
+            "tpi_after": 14.9,
+            "delta": -2.14,
             "main_channel": "eu_demand",
             "indicator_changes": {
               "establishment_count": -1.1,
+              "night_lights": -2.0,
               "unemployment_rate": 2.5
             },
             "exposure_known": true,
@@ -1675,32 +1697,34 @@
           {
             "territory_id": "TNG-02",
             "territory_name": "M'diq-Fnideq",
-            "tpi_before": 47.6,
-            "tpi_after": 45.1,
-            "delta": -2.5,
+            "tpi_before": 56.2,
+            "tpi_after": 54.1,
+            "delta": -2.1,
             "main_channel": "eu_tourism",
             "indicator_changes": {
               "establishment_count": -1.4,
+              "night_lights": -1.7,
+              "unemployment_rate": 2.0
+            },
+            "exposure_known": true,
+            "rank_before": 3,
+            "rank_after": 2
+          },
+          {
+            "territory_id": "TNG-07",
+            "territory_name": "Chefchaouen",
+            "tpi_before": 41.2,
+            "tpi_after": 40.1,
+            "delta": -1.12,
+            "main_channel": "eu_tourism",
+            "indicator_changes": {
+              "establishment_count": -1.3,
+              "night_lights": -1.7,
               "unemployment_rate": 2.0
             },
             "exposure_known": true,
             "rank_before": 6,
             "rank_after": 6
-          },
-          {
-            "territory_id": "TNG-07",
-            "territory_name": "Chefchaouen",
-            "tpi_before": 49.4,
-            "tpi_after": 48.1,
-            "delta": -1.26,
-            "main_channel": "eu_tourism",
-            "indicator_changes": {
-              "establishment_count": -1.3,
-              "unemployment_rate": 2.0
-            },
-            "exposure_known": true,
-            "rank_before": 5,
-            "rank_after": 5
           }
         ]
       },
@@ -1717,43 +1741,46 @@
           {
             "territory_id": "TNG-02",
             "territory_name": "M'diq-Fnideq",
-            "tpi_before": 47.6,
-            "tpi_after": 24.7,
-            "delta": -22.95,
+            "tpi_before": 56.2,
+            "tpi_after": 37.4,
+            "delta": -18.81,
             "main_channel": "border",
             "indicator_changes": {
               "establishment_count": -26.2,
-              "unemployment_rate": 41.6
+              "unemployment_rate": 41.6,
+              "night_lights": -9.6
             },
             "exposure_known": true,
-            "rank_before": 6,
-            "rank_after": 7
+            "rank_before": 3,
+            "rank_after": 5
           },
           {
             "territory_id": "TNG-03",
             "territory_name": "Tétouan",
-            "tpi_before": 55.9,
-            "tpi_after": 33.8,
-            "delta": -22.08,
+            "tpi_before": 50.8,
+            "tpi_after": 32.9,
+            "delta": -17.82,
             "main_channel": "border",
             "indicator_changes": {
               "establishment_count": -14.0,
-              "unemployment_rate": 22.0
+              "unemployment_rate": 22.0,
+              "night_lights": -6.0
             },
             "exposure_known": true,
-            "rank_before": 3,
+            "rank_before": 4,
             "rank_after": 6
           },
           {
             "territory_id": "TNG-01",
             "territory_name": "Tanger-Assilah",
             "tpi_before": 88.7,
-            "tpi_after": 84.0,
-            "delta": -4.69,
+            "tpi_after": 84.9,
+            "delta": -3.84,
             "main_channel": "eu_tourism",
             "indicator_changes": {
               "establishment_count": -4.0,
-              "unemployment_rate": 5.2
+              "unemployment_rate": 5.2,
+              "night_lights": -2.0
             },
             "exposure_known": true,
             "rank_before": 1,
@@ -1762,73 +1789,78 @@
           {
             "territory_id": "TNG-08",
             "territory_name": "Al Hoceïma",
-            "tpi_before": 39.3,
-            "tpi_after": 35.3,
-            "delta": -3.94,
+            "tpi_before": 36.2,
+            "tpi_after": 32.8,
+            "delta": -3.4,
             "main_channel": "remittances",
             "indicator_changes": {
               "establishment_count": -2.8,
-              "unemployment_rate": 4.0
+              "unemployment_rate": 4.0,
+              "night_lights": -4.0
             },
             "exposure_known": true,
             "rank_before": 7,
-            "rank_after": 5
+            "rank_after": 7
           },
           {
             "territory_id": "TNG-07",
             "territory_name": "Chefchaouen",
-            "tpi_before": 49.4,
-            "tpi_after": 45.6,
-            "delta": -3.76,
+            "tpi_before": 41.2,
+            "tpi_after": 38.1,
+            "delta": -3.14,
             "main_channel": "eu_tourism",
             "indicator_changes": {
               "establishment_count": -4.4,
-              "unemployment_rate": 5.6
+              "unemployment_rate": 5.6,
+              "night_lights": -2.4
             },
             "exposure_known": true,
-            "rank_before": 5,
+            "rank_before": 6,
             "rank_after": 4
           },
           {
             "territory_id": "TNG-04",
             "territory_name": "Fahs-Anjra",
-            "tpi_before": 55.0,
-            "tpi_after": 52.0,
-            "delta": -3.08,
+            "tpi_before": 56.7,
+            "tpi_after": 54.1,
+            "delta": -2.54,
             "main_channel": "border",
             "indicator_changes": {
               "establishment_count": -3.2,
-              "unemployment_rate": 4.8
-            },
-            "exposure_known": true,
-            "rank_before": 4,
-            "rank_after": 3
-          },
-          {
-            "territory_id": "TNG-05",
-            "territory_name": "Larache",
-            "tpi_before": 58.4,
-            "tpi_after": 56.6,
-            "delta": -1.84,
-            "main_channel": "remittances",
-            "indicator_changes": {
-              "establishment_count": -1.4,
-              "unemployment_rate": 2.0
+              "unemployment_rate": 4.8,
+              "night_lights": -1.6
             },
             "exposure_known": true,
             "rank_before": 2,
             "rank_after": 2
           },
           {
+            "territory_id": "TNG-05",
+            "territory_name": "Larache",
+            "tpi_before": 50.5,
+            "tpi_after": 48.9,
+            "delta": -1.6,
+            "main_channel": "remittances",
+            "indicator_changes": {
+              "establishment_count": -1.4,
+              "unemployment_rate": 2.0,
+              "night_lights": -2.0
+            },
+            "exposure_known": true,
+            "rank_before": 5,
+            "rank_after": 3
+          },
+          {
             "territory_id": "TNG-06",
             "territory_name": "Ouezzane",
-            "tpi_before": 18.0,
-            "tpi_after": 16.7,
-            "delta": -1.29,
+            "tpi_before": 17.0,
+            "tpi_after": 15.9,
+            "delta": -1.11,
             "main_channel": "remittances",
             "indicator_changes": {
               "establishment_count": -0.8,
-              "unemployment_rate": 1.2
+              "unemployment_rate": 1.2,
+              "night_lights": -1.2
             },
             "exposure_known": true,
             "rank_before": 8,
@@ -1847,43 +1879,46 @@
           {
             "territory_id": "TNG-02",
             "territory_name": "M'diq-Fnideq",
-            "tpi_before": 47.6,
-            "tpi_after": 22.5,
-            "delta": -25.15,
+            "tpi_before": 56.2,
+            "tpi_after": 35.6,
+            "delta": -20.56,
             "main_channel": "border",
             "indicator_changes": {
               "establishment_count": -30.0,
-              "unemployment_rate": 50.0
-            },
-            "exposure_known": true,
-            "rank_before": 6,
-            "rank_after": 7
-          },
-          {
-            "territory_id": "TNG-03",
-            "territory_name": "Tétouan",
-            "tpi_before": 55.9,
-            "tpi_after": 31.2,
-            "delta": -24.64,
-            "main_channel": "border",
-            "indicator_changes": {
-              "establishment_count": -15.0,
-              "unemployment_rate": 25.0
+              "unemployment_rate": 50.0,
+              "night_lights": -10.0
             },
             "exposure_known": true,
             "rank_before": 3,
             "rank_after": 6
           },
           {
+            "territory_id": "TNG-03",
+            "territory_name": "Tétouan",
+            "tpi_before": 50.8,
+            "tpi_after": 31.0,
+            "delta": -19.75,
+            "main_channel": "border",
+            "indicator_changes": {
+              "establishment_count": -15.0,
+              "unemployment_rate": 25.0,
+              "night_lights": -5.0
+            },
+            "exposure_known": true,
+            "rank_before": 4,
+            "rank_after": 7
+          },
+          {
             "territory_id": "TNG-01",
             "territory_name": "Tanger-Assilah",
             "tpi_before": 88.7,
-            "tpi_after": 84.7,
-            "delta": -4.02,
+            "tpi_after": 85.5,
+            "delta": -3.23,
             "main_channel": "border",
             "indicator_changes": {
               "establishment_count": -3.0,
-              "unemployment_rate": 5.0
+              "unemployment_rate": 5.0,
+              "night_lights": -1.0
             },
             "exposure_known": true,
             "rank_before": 1,
@@ -1892,50 +1927,52 @@
           {
             "territory_id": "TNG-07",
             "territory_name": "Chefchaouen",
-            "tpi_before": 49.4,
-            "tpi_after": 46.2,
-            "delta": -3.14,
+            "tpi_before": 41.2,
+            "tpi_after": 38.7,
+            "delta": -2.55,
             "main_channel": "border",
             "indicator_changes": {
               "establishment_count": -3.0,
-              "unemployment_rate": 5.0
+              "unemployment_rate": 5.0,
+              "night_lights": -1.0
             },
             "exposure_known": true,
-            "rank_before": 5,
+            "rank_before": 6,
             "rank_after": 4
           },
           {
             "territory_id": "TNG-04",
             "territory_name": "Fahs-Anjra",
-            "tpi_before": 55.0,
-            "tpi_after": 51.9,
-            "delta": -3.12,
+            "tpi_before": 56.7,
+            "tpi_after": 54.1,
+            "delta": -2.53,
             "main_channel": "border",
             "indicator_changes": {
               "establishment_count": -3.0,
-              "unemployment_rate": 5.0
+              "unemployment_rate": 5.0,
+              "night_lights": -1.0
             },
-            "exposure_known": true,
-            "rank_before": 4,
-            "rank_after": 3
-          },
-          {
-            "territory_id": "TNG-05",
-            "territory_name": "Larache",
-            "tpi_before": 58.4,
-            "tpi_after": 58.4,
-            "delta": 0.0,
-            "main_channel": null,
-            "indicator_changes": {},
             "exposure_known": true,
             "rank_before": 2,
             "rank_after": 2
           },
           {
+            "territory_id": "TNG-05",
+            "territory_name": "Larache",
+            "tpi_before": 50.5,
+            "tpi_after": 50.5,
+            "delta": 0.0,
+            "main_channel": null,
+            "indicator_changes": {},
+            "exposure_known": true,
+            "rank_before": 5,
+            "rank_after": 3
+          },
+          {
             "territory_id": "TNG-06",
             "territory_name": "Ouezzane",
-            "tpi_before": 18.0,
-            "tpi_after": 18.0,
+            "tpi_before": 17.0,
+            "tpi_after": 17.0,
             "delta": 0.0,
             "main_channel": null,
             "indicator_changes": {},
@@ -1946,8 +1983,8 @@
           {
             "territory_id": "TNG-08",
             "territory_name": "Al Hoceïma",
-            "tpi_before": 39.3,
-            "tpi_after": 39.3,
+            "tpi_before": 36.2,
+            "tpi_after": 36.2,
             "delta": 0.0,
             "main_channel": null,
             "indicator_changes": {},
@@ -1968,12 +2005,13 @@
           {
             "territory_id": "TNG-08",
             "territory_name": "Al Hoceïma",
-            "tpi_before": 39.3,
-            "tpi_after": 33.8,
-            "delta": -5.47,
+            "tpi_before": 36.2,
+            "tpi_after": 31.5,
+            "delta": -4.77,
             "main_channel": "remittances",
             "indicator_changes": {
               "establishment_count": -3.0,
+              "night_lights": -6.0,
               "unemployment_rate": 6.0
             },
             "exposure_known": true,
@@ -1983,57 +2021,61 @@
           {
             "territory_id": "TNG-03",
             "territory_name": "Tétouan",
-            "tpi_before": 55.9,
-            "tpi_after": 53.1,
-            "delta": -2.81,
+            "tpi_before": 50.8,
+            "tpi_after": 48.3,
+            "delta": -2.44,
             "main_channel": "remittances",
             "indicator_changes": {
               "establishment_count": -1.5,
+              "night_lights": -3.0,
               "unemployment_rate": 3.0
             },
             "exposure_known": true,
-            "rank_before": 3,
+            "rank_before": 4,
             "rank_after": 4
           },
           {
             "territory_id": "TNG-02",
             "territory_name": "M'diq-Fnideq",
-            "tpi_before": 47.6,
-            "tpi_after": 44.9,
-            "delta": -2.76,
+            "tpi_before": 56.2,
+            "tpi_after": 53.8,
+            "delta": -2.35,
             "main_channel": "remittances",
             "indicator_changes": {
               "establishment_count": -1.2,
+              "night_lights": -2.4,
               "unemployment_rate": 2.4
             },
             "exposure_known": true,
-            "rank_before": 6,
-            "rank_after": 6
+            "rank_before": 3,
+            "rank_after": 3
           },
           {
             "territory_id": "TNG-05",
             "territory_name": "Larache",
-            "tpi_before": 58.4,
-            "tpi_after": 55.9,
-            "delta": -2.5,
+            "tpi_before": 50.5,
+            "tpi_after": 48.3,
+            "delta": -2.2,
             "main_channel": "remittances",
             "indicator_changes": {
               "establishment_count": -1.5,
+              "night_lights": -3.0,
               "unemployment_rate": 3.0
             },
             "exposure_known": true,
-            "rank_before": 2,
-            "rank_after": 2
+            "rank_before": 5,
+            "rank_after": 5
           },
           {
             "territory_id": "TNG-06",
             "territory_name": "Ouezzane",
-            "tpi_before": 18.0,
-            "tpi_after": 16.2,
-            "delta": -1.85,
+            "tpi_before": 17.0,
+            "tpi_after": 15.4,
+            "delta": -1.59,
             "main_channel": "remittances",
             "indicator_changes": {
               "establishment_count": -0.9,
+              "night_lights": -1.8,
               "unemployment_rate": 1.8
             },
             "exposure_known": true,
@@ -2043,27 +2085,29 @@
           {
             "territory_id": "TNG-07",
             "territory_name": "Chefchaouen",
-            "tpi_before": 49.4,
-            "tpi_after": 47.9,
-            "delta": -1.45,
+            "tpi_before": 41.2,
+            "tpi_after": 39.9,
+            "delta": -1.33,
             "main_channel": "remittances",
             "indicator_changes": {
               "establishment_count": -1.2,
+              "night_lights": -2.4,
               "unemployment_rate": 2.4
             },
             "exposure_known": true,
-            "rank_before": 5,
-            "rank_after": 5
+            "rank_before": 6,
+            "rank_after": 6
           },
           {
             "territory_id": "TNG-01",
             "territory_name": "Tanger-Assilah",
             "tpi_before": 88.7,
-            "tpi_after": 87.4,
-            "delta": -1.34,
+            "tpi_after": 87.5,
+            "delta": -1.19,
             "main_channel": "remittances",
             "indicator_changes": {
               "establishment_count": -0.9,
+              "night_lights": -1.8,
               "unemployment_rate": 1.8
             },
             "exposure_known": true,
@@ -2073,17 +2117,18 @@
           {
             "territory_id": "TNG-04",
             "territory_name": "Fahs-Anjra",
-            "tpi_before": 55.0,
-            "tpi_after": 54.3,
-            "delta": -0.72,
+            "tpi_before": 56.7,
+            "tpi_after": 56.0,
+            "delta": -0.66,
             "main_channel": "remittances",
             "indicator_changes": {
               "establishment_count": -0.6,
+              "night_lights": -1.2,
               "unemployment_rate": 1.2
             },
             "exposure_known": true,
-            "rank_before": 4,
-            "rank_after": 3
+            "rank_before": 2,
+            "rank_after": 2
           }
         ]
       },
@@ -2099,8 +2144,8 @@
             "territory_id": "TNG-01",
             "territory_name": "Tanger-Assilah",
             "tpi_before": 88.7,
-            "tpi_after": 86.7,
-            "delta": -2.04,
+            "tpi_after": 87.1,
+            "delta": -1.6,
             "main_channel": "credit",
             "indicator_changes": {
               "establishment_count": -3.5
@@ -2112,51 +2157,51 @@
           {
             "territory_id": "TNG-03",
             "territory_name": "Tétouan",
-            "tpi_before": 55.9,
-            "tpi_after": 54.6,
-            "delta": -1.23,
+            "tpi_before": 50.8,
+            "tpi_after": 49.8,
+            "delta": -0.96,
             "main_channel": "credit",
             "indicator_changes": {
               "establishment_count": -2.5
+            },
+            "exposure_known": true,
+            "rank_before": 4,
+            "rank_after": 4
+          },
+          {
+            "territory_id": "TNG-05",
+            "territory_name": "Larache",
+            "tpi_before": 50.5,
+            "tpi_after": 49.8,
+            "delta": -0.69,
+            "main_channel": "credit",
+            "indicator_changes": {
+              "establishment_count": -2.0
+            },
+            "exposure_known": true,
+            "rank_before": 5,
+            "rank_after": 5
+          },
+          {
+            "territory_id": "TNG-02",
+            "territory_name": "M'diq-Fnideq",
+            "tpi_before": 56.2,
+            "tpi_after": 55.5,
+            "delta": -0.68,
+            "main_channel": "credit",
+            "indicator_changes": {
+              "establishment_count": -1.5
             },
             "exposure_known": true,
             "rank_before": 3,
             "rank_after": 3
           },
           {
-            "territory_id": "TNG-05",
-            "territory_name": "Larache",
-            "tpi_before": 58.4,
-            "tpi_after": 57.5,
-            "delta": -0.88,
-            "main_channel": "credit",
-            "indicator_changes": {
-              "establishment_count": -2.0
-            },
-            "exposure_known": true,
-            "rank_before": 2,
-            "rank_after": 2
-          },
-          {
-            "territory_id": "TNG-02",
-            "territory_name": "M'diq-Fnideq",
-            "tpi_before": 47.6,
-            "tpi_after": 46.8,
-            "delta": -0.87,
-            "main_channel": "credit",
-            "indicator_changes": {
-              "establishment_count": -1.5
-            },
-            "exposure_known": true,
-            "rank_before": 6,
-            "rank_after": 6
-          },
-          {
             "territory_id": "TNG-08",
             "territory_name": "Al Hoceïma",
-            "tpi_before": 39.3,
-            "tpi_after": 38.7,
-            "delta": -0.55,
+            "tpi_before": 36.2,
+            "tpi_after": 35.8,
+            "delta": -0.43,
             "main_channel": "credit",
             "indicator_changes": {
               "establishment_count": -1.5
@@ -2168,23 +2213,23 @@
           {
             "territory_id": "TNG-04",
             "territory_name": "Fahs-Anjra",
-            "tpi_before": 55.0,
-            "tpi_after": 54.5,
-            "delta": -0.52,
+            "tpi_before": 56.7,
+            "tpi_after": 56.2,
+            "delta": -0.41,
             "main_channel": "credit",
             "indicator_changes": {
               "establishment_count": -2.0
             },
             "exposure_known": true,
-            "rank_before": 4,
-            "rank_after": 4
+            "rank_before": 2,
+            "rank_after": 2
           },
           {
             "territory_id": "TNG-06",
             "territory_name": "Ouezzane",
-            "tpi_before": 18.0,
-            "tpi_after": 17.7,
-            "delta": -0.3,
+            "tpi_before": 17.0,
+            "tpi_after": 16.8,
+            "delta": -0.24,
             "main_channel": "credit",
             "indicator_changes": {
               "establishment_count": -1.0
@@ -2196,16 +2241,16 @@
           {
             "territory_id": "TNG-07",
             "territory_name": "Chefchaouen",
-            "tpi_before": 49.4,
-            "tpi_after": 49.2,
-            "delta": -0.23,
+            "tpi_before": 41.2,
+            "tpi_after": 41.0,
+            "delta": -0.18,
             "main_channel": "credit",
             "indicator_changes": {
               "establishment_count": -1.0
             },
             "exposure_known": true,
-            "rank_before": 5,
-            "rank_after": 5
+            "rank_before": 6,
+            "rank_after": 6
           }
         ]
       },
@@ -2220,11 +2265,12 @@
           {
             "territory_id": "TNG-08",
             "territory_name": "Al Hoceïma",
-            "tpi_before": 39.3,
-            "tpi_after": 35.6,
-            "delta": -3.69,
+            "tpi_before": 36.2,
+            "tpi_after": 32.8,
+            "delta": -3.43,
             "main_channel": "public_invest",
             "indicator_changes": {
+              "night_lights": -6.8,
               "establishment_count": -1.1,
               "unemployment_rate": 4.5
             },
@@ -2235,11 +2281,12 @@
           {
             "territory_id": "TNG-06",
             "territory_name": "Ouezzane",
-            "tpi_before": 18.0,
-            "tpi_after": 14.7,
-            "delta": -3.33,
+            "tpi_before": 17.0,
+            "tpi_after": 14.0,
+            "delta": -3.03,
             "main_channel": "public_invest",
             "indicator_changes": {
+              "night_lights": -5.2,
               "establishment_count": -0.9,
               "unemployment_rate": 3.5
             },
@@ -2250,26 +2297,12 @@
           {
             "territory_id": "TNG-02",
             "territory_name": "M'diq-Fnideq",
-            "tpi_before": 47.6,
-            "tpi_after": 45.1,
-            "delta": -2.51,
+            "tpi_before": 56.2,
+            "tpi_after": 53.9,
+            "delta": -2.27,
             "main_channel": "public_invest",
             "indicator_changes": {
-              "establishment_count": -0.6,
-              "unemployment_rate": 2.5
-            },
-            "exposure_known": true,
-            "rank_before": 6,
-            "rank_after": 6
-          },
-          {
-            "territory_id": "TNG-03",
-            "territory_name": "Tétouan",
-            "tpi_before": 55.9,
-            "tpi_after": 53.8,
-            "delta": -2.03,
-            "main_channel": "public_invest",
-            "indicator_changes": {
+              "night_lights": -3.8,
               "establishment_count": -0.6,
               "unemployment_rate": 2.5
             },
@@ -2278,58 +2311,78 @@
             "rank_after": 3
           },
           {
+            "territory_id": "TNG-03",
+            "territory_name": "Tétouan",
+            "tpi_before": 50.8,
+            "tpi_after": 48.9,
+            "delta": -1.89,
+            "main_channel": "public_invest",
+            "indicator_changes": {
+              "night_lights": -3.8,
+              "establishment_count": -0.6,
+              "unemployment_rate": 2.5
+            },
+            "exposure_known": true,
+            "rank_before": 4,
+            "rank_after": 5
+          },
+          {
             "territory_id": "TNG-07",
             "territory_name": "Chefchaouen",
-            "tpi_before": 49.4,
-            "tpi_after": 47.7,
+            "tpi_before": 41.2,
+            "tpi_after": 39.6,
             "delta": -1.65,
             "main_channel": "public_invest",
             "indicator_changes": {
+              "night_lights": -4.5,
               "establishment_count": -0.8,
               "unemployment_rate": 3.0
             },
             "exposure_known": true,
-            "rank_before": 5,
-            "rank_after": 5
+            "rank_before": 6,
+            "rank_after": 6
           },
           {
             "territory_id": "TNG-04",
             "territory_name": "Fahs-Anjra",
-            "tpi_before": 55.0,
-            "tpi_after": 53.4,
-            "delta": -1.6,
+            "tpi_before": 56.7,
+            "tpi_after": 55.0,
+            "delta": -1.61,
             "main_channel": "public_invest",
             "indicator_changes": {
+              "night_lights": -4.5,
               "establishment_count": -0.8,
               "unemployment_rate": 3.0
-            },
-            "exposure_known": true,
-            "rank_before": 4,
-            "rank_after": 4
-          },
-          {
-            "territory_id": "TNG-05",
-            "territory_name": "Larache",
-            "tpi_before": 58.4,
-            "tpi_after": 57.0,
-            "delta": -1.45,
-            "main_channel": "public_invest",
-            "indicator_changes": {
-              "establishment_count": -0.5,
-              "unemployment_rate": 2.0
             },
             "exposure_known": true,
             "rank_before": 2,
             "rank_after": 2
           },
           {
+            "territory_id": "TNG-05",
+            "territory_name": "Larache",
+            "tpi_before": 50.5,
+            "tpi_after": 49.1,
+            "delta": -1.37,
+            "main_channel": "public_invest",
+            "indicator_changes": {
+              "night_lights": -3.0,
+              "establishment_count": -0.5,
+              "unemployment_rate": 2.0
+            },
+            "exposure_known": true,
+            "rank_before": 5,
+            "rank_after": 4
+          },
+          {
             "territory_id": "TNG-01",
             "territory_name": "Tanger-Assilah",
             "tpi_before": 88.7,
             "tpi_after": 87.5,
-            "delta": -1.2,
+            "delta": -1.17,
             "main_channel": "public_invest",
             "indicator_changes": {
+              "night_lights": -3.0,
               "establishment_count": -0.5,
               "unemployment_rate": 2.0
             },
@@ -2352,72 +2405,77 @@
           {
             "territory_id": "TNG-07",
             "territory_name": "Chefchaouen",
-            "tpi_before": 49.4,
-            "tpi_after": 51.7,
-            "delta": 2.32,
+            "tpi_before": 41.2,
+            "tpi_after": 43.4,
+            "delta": 2.21,
             "main_channel": "public_invest",
             "indicator_changes": {
               "establishment_count": 1.7,
+              "night_lights": 5.2,
               "unemployment_rate": -3.9
-            },
-            "exposure_known": true,
-            "rank_before": 5,
-            "rank_after": 5
-          },
-          {
-            "territory_id": "TNG-05",
-            "territory_name": "Larache",
-            "tpi_before": 58.4,
-            "tpi_after": 61.9,
-            "delta": 3.51,
-            "main_channel": "public_invest",
-            "indicator_changes": {
-              "establishment_count": 1.7,
-              "unemployment_rate": -4.5
-            },
-            "exposure_known": true,
-            "rank_before": 2,
-            "rank_after": 2
-          },
-          {
-            "territory_id": "TNG-02",
-            "territory_name": "M'diq-Fnideq",
-            "tpi_before": 47.6,
-            "tpi_after": 51.6,
-            "delta": 3.94,
-            "main_channel": "eu_tourism",
-            "indicator_changes": {
-              "establishment_count": 1.7,
-              "unemployment_rate": -3.5
             },
             "exposure_known": true,
             "rank_before": 6,
             "rank_after": 6
           },
           {
-            "territory_id": "TNG-03",
-            "territory_name": "Tétouan",
-            "tpi_before": 55.9,
-            "tpi_after": 60.0,
-            "delta": 4.17,
+            "territory_id": "TNG-05",
+            "territory_name": "Larache",
+            "tpi_before": 50.5,
+            "tpi_after": 53.6,
+            "delta": 3.12,
             "main_channel": "public_invest",
             "indicator_changes": {
-              "establishment_count": 1.9,
-              "unemployment_rate": -4.7
+              "establishment_count": 1.7,
+              "night_lights": 4.9,
+              "unemployment_rate": -4.5
+            },
+            "exposure_known": true,
+            "rank_before": 5,
+            "rank_after": 5
+          },
+          {
+            "territory_id": "TNG-02",
+            "territory_name": "M'diq-Fnideq",
+            "tpi_before": 56.2,
+            "tpi_after": 59.6,
+            "delta": 3.43,
+            "main_channel": "eu_tourism",
+            "indicator_changes": {
+              "establishment_count": 1.7,
+              "night_lights": 4.5,
+              "unemployment_rate": -3.5
             },
             "exposure_known": true,
             "rank_before": 3,
+            "rank_after": 3
+          },
+          {
+            "territory_id": "TNG-03",
+            "territory_name": "Tétouan",
+            "tpi_before": 50.8,
+            "tpi_after": 54.4,
+            "delta": 3.68,
+            "main_channel": "public_invest",
+            "indicator_changes": {
+              "establishment_count": 1.9,
+              "night_lights": 5.4,
+              "unemployment_rate": -4.7
+            },
+            "exposure_known": true,
+            "rank_before": 4,
             "rank_after": 4
           },
           {
             "territory_id": "TNG-01",
             "territory_name": "Tanger-Assilah",
             "tpi_before": 88.7,
-            "tpi_after": 93.1,
-            "delta": 4.4,
+            "tpi_after": 92.6,
+            "delta": 3.92,
             "main_channel": "eu_demand",
             "indicator_changes": {
               "establishment_count": 2.6,
+              "night_lights": 6.3,
               "unemployment_rate": -6.3
             },
             "exposure_known": true,
@@ -2427,12 +2485,13 @@
           {
             "territory_id": "TNG-08",
             "territory_name": "Al Hoceïma",
-            "tpi_before": 39.3,
-            "tpi_after": 44.0,
-            "delta": 4.75,
+            "tpi_before": 36.2,
+            "tpi_after": 40.5,
+            "delta": 4.29,
             "main_channel": "public_invest",
             "indicator_changes": {
               "establishment_count": 1.9,
+              "night_lights": 7.5,
               "unemployment_rate": -5.6
             },
             "exposure_known": true,
@@ -2442,12 +2501,13 @@
           {
             "territory_id": "TNG-06",
             "territory_name": "Ouezzane",
-            "tpi_before": 18.0,
-            "tpi_after": 22.9,
-            "delta": 4.87,
+            "tpi_before": 17.0,
+            "tpi_after": 21.3,
+            "delta": 4.3,
             "main_channel": "public_invest",
             "indicator_changes": {
               "establishment_count": 1.5,
+              "night_lights": 6.4,
               "unemployment_rate": -5.0
             },
             "exposure_known": true,
@@ -2457,17 +2517,18 @@
           {
             "territory_id": "TNG-04",
             "territory_name": "Fahs-Anjra",
-            "tpi_before": 55.0,
-            "tpi_after": 60.5,
-            "delta": 5.51,
+            "tpi_before": 56.7,
+            "tpi_after": 61.7,
+            "delta": 5.03,
             "main_channel": "eu_demand",
             "indicator_changes": {
               "establishment_count": 3.5,
+              "night_lights": 9.6,
               "unemployment_rate": -9.8
             },
             "exposure_known": true,
-            "rank_before": 4,
-            "rank_after": 3
+            "rank_before": 2,
+            "rank_after": 2
           }
         ]
       }
@@ -2475,159 +2536,159 @@
     "territories": {
       "TNG-01": {
         "territory_name": "Tanger-Assilah",
-        "mean_loss": -2.93,
+        "mean_loss": -2.46,
         "worst_scenario": "diplomatic_crisis",
         "worst_scenario_label": "Crise diplomatique avec l'Espagne",
-        "worst_loss": -4.69,
+        "worst_loss": -3.84,
         "main_exposure": "credit",
         "main_exposure_label": "Crédit bancaire",
         "losses": {
-          "euro_recession": -4.31,
-          "diplomatic_crisis": -4.69,
-          "border_closure": -4.02,
-          "remittance_drop": -1.34,
-          "credit_tightening": -2.04,
-          "budget_cut": -1.2
+          "euro_recession": -3.75,
+          "diplomatic_crisis": -3.84,
+          "border_closure": -3.23,
+          "remittance_drop": -1.19,
+          "credit_tightening": -1.6,
+          "budget_cut": -1.17
         },
-        "resilience": 82.6,
+        "resilience": 82.8,
         "profile": "Fort mais exposé"
       },
       "TNG-02": {
         "territory_name": "M'diq-Fnideq",
-        "mean_loss": -9.46,
+        "mean_loss": -7.8,
         "worst_scenario": "border_closure",
         "worst_scenario_label": "Fermeture durable de Bab Sebta",
-        "worst_loss": -25.15,
+        "worst_loss": -20.56,
         "main_exposure": "border",
         "main_exposure_label": "Économie frontalière",
         "losses": {
-          "euro_recession": -2.5,
-          "diplomatic_crisis": -22.95,
-          "border_closure": -25.15,
-          "remittance_drop": -2.76,
-          "credit_tightening": -0.87,
-          "budget_cut": -2.51
+          "euro_recession": -2.1,
+          "diplomatic_crisis": -18.81,
+          "border_closure": -20.56,
+          "remittance_drop": -2.35,
+          "credit_tightening": -0.68,
+          "budget_cut": -2.27
         },
         "resilience": 0.0,
-        "profile": "Double vulnérabilité"
+        "profile": "Fort mais exposé"
       },
       "TNG-03": {
         "territory_name": "Tétouan",
-        "mean_loss": -9.38,
+        "mean_loss": -7.64,
         "worst_scenario": "border_closure",
         "worst_scenario_label": "Fermeture durable de Bab Sebta",
-        "worst_loss": -24.64,
+        "worst_loss": -19.75,
         "main_exposure": "eu_tourism",
         "main_exposure_label": "Tourisme européen",
         "losses": {
-          "euro_recession": -3.48,
-          "diplomatic_crisis": -22.08,
-          "border_closure": -24.64,
-          "remittance_drop": -2.81,
-          "credit_tightening": -1.23,
-          "budget_cut": -2.03
+          "euro_recession": -2.97,
+          "diplomatic_crisis": -17.82,
+          "border_closure": -19.75,
+          "remittance_drop": -2.44,
+          "credit_tightening": -0.96,
+          "budget_cut": -1.89
         },
-        "resilience": 1.0,
+        "resilience": 2.5,
         "profile": "Fort mais exposé"
       },
       "TNG-04": {
         "territory_name": "Fahs-Anjra",
-        "mean_loss": -2.36,
+        "mean_loss": -2.05,
         "worst_scenario": "euro_recession",
         "worst_scenario_label": "Récession en zone euro",
-        "worst_loss": -5.1,
+        "worst_loss": -4.54,
         "main_exposure": "eu_demand",
         "main_exposure_label": "Demande européenne",
         "losses": {
-          "euro_recession": -5.1,
-          "diplomatic_crisis": -3.08,
-          "border_closure": -3.12,
-          "remittance_drop": -0.72,
-          "credit_tightening": -0.52,
-          "budget_cut": -1.6
+          "euro_recession": -4.54,
+          "diplomatic_crisis": -2.54,
+          "border_closure": -2.53,
+          "remittance_drop": -0.66,
+          "credit_tightening": -0.41,
+          "budget_cut": -1.61
         },
-        "resilience": 89.8,
+        "resilience": 89.1,
         "profile": "Fort et résilient"
       },
       "TNG-05": {
         "territory_name": "Larache",
-        "mean_loss": -1.67,
+        "mean_loss": -1.46,
         "worst_scenario": "euro_recession",
         "worst_scenario_label": "Récession en zone euro",
-        "worst_loss": -3.37,
+        "worst_loss": -2.91,
         "main_exposure": "remittances",
         "main_exposure_label": "Transferts des MRE",
         "losses": {
-          "euro_recession": -3.37,
-          "diplomatic_crisis": -1.84,
+          "euro_recession": -2.91,
+          "diplomatic_crisis": -1.6,
           "border_closure": 0.0,
-          "remittance_drop": -2.5,
-          "credit_tightening": -0.88,
-          "budget_cut": -1.45
+          "remittance_drop": -2.2,
+          "credit_tightening": -0.69,
+          "budget_cut": -1.37
         },
-        "resilience": 98.5,
-        "profile": "Fort et résilient"
+        "resilience": 98.3,
+        "profile": "Fragile mais abrité"
       },
       "TNG-06": {
         "territory_name": "Ouezzane",
-        "mean_loss": -1.55,
+        "mean_loss": -1.35,
         "worst_scenario": "budget_cut",
         "worst_scenario_label": "Coupe de l'investissement public",
-        "worst_loss": -3.33,
+        "worst_loss": -3.03,
         "main_exposure": "public_invest",
         "main_exposure_label": "Investissement public",
         "losses": {
-          "euro_recession": -2.52,
-          "diplomatic_crisis": -1.29,
+          "euro_recession": -2.14,
+          "diplomatic_crisis": -1.11,
           "border_closure": 0.0,
-          "remittance_drop": -1.85,
-          "credit_tightening": -0.3,
-          "budget_cut": -3.33
+          "remittance_drop": -1.59,
+          "credit_tightening": -0.24,
+          "budget_cut": -3.03
         },
         "resilience": 100.0,
         "profile": "Fragile mais abrité"
       },
       "TNG-07": {
         "territory_name": "Chefchaouen",
-        "mean_loss": -1.92,
+        "mean_loss": -1.66,
         "worst_scenario": "diplomatic_crisis",
         "worst_scenario_label": "Crise diplomatique avec l'Espagne",
-        "worst_loss": -3.76,
+        "worst_loss": -3.14,
         "main_exposure": "eu_tourism",
         "main_exposure_label": "Tourisme européen",
         "losses": {
-          "euro_recession": -1.26,
-          "diplomatic_crisis": -3.76,
-          "border_closure": -3.14,
-          "remittance_drop": -1.45,
-          "credit_tightening": -0.23,
+          "euro_recession": -1.12,
+          "diplomatic_crisis": -3.14,
+          "border_closure": -2.55,
+          "remittance_drop": -1.33,
+          "credit_tightening": -0.18,
           "budget_cut": -1.65
         },
-        "resilience": 95.3,
+        "resilience": 95.2,
         "profile": "Fragile mais abrité"
       },
       "TNG-08": {
         "territory_name": "Al Hoceïma",
-        "mean_loss": -2.79,
+        "mean_loss": -2.45,
         "worst_scenario": "remittance_drop",
         "worst_scenario_label": "Chute des transferts des MRE",
-        "worst_loss": -5.47,
+        "worst_loss": -4.77,
         "main_exposure": "remittances",
         "main_exposure_label": "Transferts des MRE",
         "losses": {
-          "euro_recession": -3.07,
-          "diplomatic_crisis": -3.94,
+          "euro_recession": -2.65,
+          "diplomatic_crisis": -3.4,
           "border_closure": 0.0,
-          "remittance_drop": -5.47,
-          "credit_tightening": -0.55,
-          "budget_cut": -3.69
+          "remittance_drop": -4.77,
+          "credit_tightening": -0.43,
+          "budget_cut": -3.43
         },
-        "resilience": 84.3,
+        "resilience": 82.9,
         "profile": "Double vulnérabilité"
       }
     },
     "measured_finding": "Mesuré (HCP-CEE-2024) : Fahs-Anjra est le territoire le plus exposé au canal « Demande européenne » (85 % de l'emploi permanent dans l'industrie).",
-    "headline": "M'diq-Fnideq est le territoire le plus exposé aux chocs extérieurs (perte moyenne -9,5 pts de TPI, surtout via « Économie frontalière » ; canal non mesuré, hypothèse d'analyste)."
+    "headline": "M'diq-Fnideq est le territoire le plus exposé aux chocs extérieurs (perte moyenne -7,8 pts de TPI, surtout via « Économie frontalière » ; canal non mesuré, hypothèse d'analyste)."
   },
   "budget_optimisation": {
     "budget_mdh": 500,
@@ -2691,73 +2752,73 @@
       {
         "territory_id": "TNG-03",
         "territory_name": "Tétouan",
-        "budget": 95.0,
+        "budget": 100.0,
         "by_lever": {
           "training": 85.0,
-          "entrepreneurship": 10.0
+          "infrastructure": 15.0
         },
-        "tpi_before": 55.9,
-        "tpi_after": 63.4,
-        "gain": 7.58
+        "tpi_before": 50.8,
+        "tpi_after": 56.9,
+        "gain": 6.16
       },
       {
         "territory_id": "TNG-01",
         "territory_name": "Tanger-Assilah",
-        "budget": 90.0,
+        "budget": 75.0,
         "by_lever": {
-          "training": 90.0
+          "training": 75.0
         },
         "tpi_before": 88.7,
-        "tpi_after": 91.4,
-        "gain": 2.7
-      },
-      {
-        "territory_id": "TNG-02",
-        "territory_name": "M'diq-Fnideq",
-        "budget": 70.0,
-        "by_lever": {
-          "training": 45.0,
-          "entrepreneurship": 20.0,
-          "infrastructure": 5.0
-        },
-        "tpi_before": 47.6,
-        "tpi_after": 60.4,
-        "gain": 12.77
-      },
-      {
-        "territory_id": "TNG-05",
-        "territory_name": "Larache",
-        "budget": 65.0,
-        "by_lever": {
-          "training": 65.0
-        },
-        "tpi_before": 58.4,
-        "tpi_after": 64.4,
-        "gain": 6.04
+        "tpi_after": 90.5,
+        "gain": 1.84
       },
       {
         "territory_id": "TNG-06",
         "territory_name": "Ouezzane",
-        "budget": 65.0,
+        "budget": 75.0,
         "by_lever": {
-          "training": 55.0,
-          "entrepreneurship": 5.0,
-          "infrastructure": 5.0
+          "training": 50.0,
+          "infrastructure": 25.0
         },
-        "tpi_before": 18.0,
-        "tpi_after": 29.6,
-        "gain": 11.53
+        "tpi_before": 17.0,
+        "tpi_after": 27.0,
+        "gain": 10.0
       },
       {
         "territory_id": "TNG-08",
         "territory_name": "Al Hoceïma",
+        "budget": 70.0,
+        "by_lever": {
+          "training": 55.0,
+          "infrastructure": 15.0
+        },
+        "tpi_before": 36.2,
+        "tpi_after": 43.2,
+        "gain": 6.97
+      },
+      {
+        "territory_id": "TNG-02",
+        "territory_name": "M'diq-Fnideq",
+        "budget": 65.0,
+        "by_lever": {
+          "training": 40.0,
+          "entrepreneurship": 10.0,
+          "infrastructure": 15.0
+        },
+        "tpi_before": 56.2,
+        "tpi_after": 66.0,
+        "gain": 9.87
+      },
+      {
+        "territory_id": "TNG-05",
+        "territory_name": "Larache",
         "budget": 60.0,
         "by_lever": {
           "training": 60.0
         },
-        "tpi_before": 39.3,
-        "tpi_after": 47.4,
-        "gain": 8.12
+        "tpi_before": 50.5,
+        "tpi_after": 55.0,
+        "gain": 4.53
       },
       {
         "territory_id": "TNG-07",
@@ -2766,9 +2827,9 @@
         "by_lever": {
           "training": 45.0
         },
-        "tpi_before": 49.4,
-        "tpi_after": 53.8,
-        "gain": 4.41
+        "tpi_before": 41.2,
+        "tpi_after": 44.7,
+        "gain": 3.47
       },
       {
         "territory_id": "TNG-04",
@@ -2777,37 +2838,37 @@
         "by_lever": {
           "training": 10.0
         },
-        "tpi_before": 55.0,
-        "tpi_after": 59.0,
-        "gain": 3.99
+        "tpi_before": 56.7,
+        "tpi_after": 59.8,
+        "gain": 3.13
       }
     ],
     "by_lever_total": {
-      "training": 455.0,
-      "entrepreneurship": 35.0,
+      "training": 420.0,
+      "entrepreneurship": 10.0,
       "tourism": 0.0,
-      "infrastructure": 10.0,
+      "infrastructure": 70.0,
       "digital": 0.0
     },
     "metrics": {
       "optimised": {
-        "objective": 8.53,
-        "mean_gain": 5.8,
-        "spread_change": -8.83
+        "objective": 6.876,
+        "mean_gain": 4.57,
+        "spread_change": -8.16
       },
       "saupoudrage": {
-        "objective": 4.246,
-        "mean_gain": 2.83,
-        "spread_change": -5.31
+        "objective": 3.59,
+        "mean_gain": 2.37,
+        "spread_change": -4.39
       },
       "prorata_population": {
-        "objective": 3.986,
-        "mean_gain": 2.86,
-        "spread_change": -1.07
+        "objective": 3.39,
+        "mean_gain": 2.4,
+        "spread_change": -0.84
       }
     },
-    "uplift_vs_best_naive_pct": 100.9,
-    "reading": "Avec 500 MDH, l'allocation optimisée produit +101 % d'amélioration pondérée de plus que la meilleure répartition naïve.",
+    "uplift_vs_best_naive_pct": 91.5,
+    "reading": "Avec 500 MDH, l'allocation optimisée produit +91 % d'amélioration pondérée de plus que la meilleure répartition naïve.",
     "caveat": "Effets des leviers = hypothèses à calibrer (évaluations de programmes). Outil d'aide à l'arbitrage, pas un budget à adopter tel quel.",
     "population": {
       "TNG-01": 1487236.0,
@@ -2834,36 +2895,36 @@
       "points": [
         {
           "equity": 0,
-          "mean_gain": 5.87,
-          "spread_change": -6.04
+          "mean_gain": 4.63,
+          "spread_change": -5.32
         },
         {
           "equity": 0.5,
-          "mean_gain": 5.85,
-          "spread_change": -7.19
+          "mean_gain": 4.61,
+          "spread_change": -7.11
         },
         {
           "equity": 1,
-          "mean_gain": 5.8,
-          "spread_change": -8.83
+          "mean_gain": 4.57,
+          "spread_change": -8.16
         },
         {
           "equity": 2,
-          "mean_gain": 5.68,
-          "spread_change": -11.03
+          "mean_gain": 4.47,
+          "spread_change": -9.75
         },
         {
           "equity": 3,
-          "mean_gain": 5.57,
-          "spread_change": -12.29
+          "mean_gain": 4.35,
+          "spread_change": -10.96
         },
         {
           "equity": 5,
-          "mean_gain": 5.4,
-          "spread_change": -13.74
+          "mean_gain": 4.22,
+          "spread_change": -12.34
         }
       ],
-      "reading": "Passer d'une allocation purement efficace à une allocation très équitable coûte 0.47 pt de gain moyen, mais réduit l'écart entre provinces de 7.7 pts supplémentaires."
+      "reading": "Passer d'une allocation purement efficace à une allocation très équitable coûte 0.41 pt de gain moyen, mais réduit l'écart entre provinces de 7.0 pts supplémentaires."
     }
   },
   "timeseries": {
@@ -2874,90 +2935,90 @@
         "employment": 88.8,
         "business": 88.6,
         "tourism": null,
-        "night_lights": null,
+        "night_lights": 88.6,
         "web": null
       }
     ],
     "TNG-02": [
       {
         "date": "2024-01-01",
-        "pulse_score": 47.6,
+        "pulse_score": 56.2,
         "employment": 14.3,
         "business": 87.6,
         "tourism": null,
-        "night_lights": null,
+        "night_lights": 87.5,
         "web": null
       }
     ],
     "TNG-03": [
       {
         "date": "2024-01-01",
-        "pulse_score": 55.9,
+        "pulse_score": 50.8,
         "employment": 45.3,
         "business": 68.5,
         "tourism": null,
-        "night_lights": null,
+        "night_lights": 32.1,
         "web": null
       }
     ],
     "TNG-04": [
       {
         "date": "2024-01-01",
-        "pulse_score": 55.0,
+        "pulse_score": 56.7,
         "employment": 86.1,
         "business": 17.7,
         "tourism": null,
-        "night_lights": null,
+        "night_lights": 62.6,
         "web": null
       }
     ],
     "TNG-05": [
       {
         "date": "2024-01-01",
-        "pulse_score": 58.4,
+        "pulse_score": 50.5,
         "employment": 59.5,
         "business": 57.1,
         "tourism": null,
-        "night_lights": null,
+        "night_lights": 21.3,
         "web": null
       }
     ],
     "TNG-06": [
       {
         "date": "2024-01-01",
-        "pulse_score": 18.0,
+        "pulse_score": 17.0,
         "employment": 11.1,
         "business": 26.4,
         "tourism": null,
-        "night_lights": null,
+        "night_lights": 13.4,
         "web": null
       }
     ],
     "TNG-07": [
       {
         "date": "2024-01-01",
-        "pulse_score": 49.4,
+        "pulse_score": 41.2,
         "employment": 81.8,
         "business": 10.5,
         "tourism": null,
-        "night_lights": null,
+        "night_lights": 11.2,
         "web": null
       }
     ],
     "TNG-08": [
       {
         "date": "2024-01-01",
-        "pulse_score": 39.3,
+        "pulse_score": 36.2,
         "employment": 38.3,
         "business": 40.5,
         "tourism": null,
-        "night_lights": null,
+        "night_lights": 25.2,
         "web": null
       }
     ]
   },
   "regional_timeseries": {
-    "2024-01-01": 51.5
+    "2024-01-01": 49.7
   },
   "nowcast_history": {},
   "ai_pipeline": [
@@ -2966,7 +3027,7 @@
       "name": "Pondération apprise",
       "ai_type": "Apprentissage non supervisé (ACP, entropie)",
       "what": "Les poids de l'indice sont aussi appris à partir des données, puis comparés aux poids d'experts.",
-      "proof": "Classement quasi identique quelle que soit la méthode (ρ de Spearman ≥ 0,93).",
+      "proof": "Classement quasi identique quelle que soit la méthode (ρ de Spearman ≥ 0,86).",
       "anchor": "methode",
       "output_key": "validation.weight_sensitivity",
       "stage_label": "Mesurer",
@@ -2978,7 +3039,7 @@
       "name": "Typologie des territoires",
       "ai_type": "Clustering (K-Means)",
       "what": "Regroupe automatiquement les provinces aux profils économiques proches.",
-      "proof": "4 groupes, silhouette 0,41.",
+      "proof": "3 groupes, silhouette 0,32.",
       "anchor": "fiche",
       "output_key": "typology, territories[].typology_explanation",
       "stage_label": "Mesurer",
@@ -3026,7 +3087,7 @@
       "name": "Recommandations",
       "ai_type": "IA symbolique (système expert à règles)",
       "what": "Transforme les signaux en pistes d'action, avec la règle et les chiffres qui les justifient.",
-      "proof": "7 règles explicites, 4 recommandations générées, chacune avec ses preuves.",
+      "proof": "7 règles explicites, 7 recommandations générées, chacune avec ses preuves.",
       "anchor": "fiche",
       "output_key": "territories[].recommendations",
       "stage_label": "Agir",
@@ -3038,7 +3099,7 @@
       "name": "Optimiseur de budget",
       "ai_type": "Optimisation (IA prescriptive)",
       "what": "Répartit une enveloppe entre provinces et leviers, avec un réglage efficacité ↔ équité.",
-      "proof": "+101 % d'amélioration face à la meilleure répartition naïve.",
+      "proof": "+92 % d'amélioration face à la meilleure répartition naïve.",
       "anchor": "optim",
       "output_key": "budget_optimisation",
       "stage_label": "Agir",
