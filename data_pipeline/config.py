@@ -479,6 +479,51 @@ TOURISM_DESTINATIONS = {
 }
 
 # ---------------------------------------------------------------------------
+# Tourisme — saisie manuelle depuis les publications de l'Observatoire
+# ---------------------------------------------------------------------------
+#
+# Pourquoi une saisie manuelle (regle 3)
+# --------------------------------------
+# L'Observatoire du Tourisme publie les nuitees par destination, mais ses
+# publications exigent un compte. Le pipeline ne cree pas de compte a la
+# place de quelqu'un. Aucune source ouverte ne fournit l'equivalent recent :
+# data.gov.ma s'arrete en 2020 et ne couvre qu'une destination de la region,
+# et la base regionale du HCP est injoignable (verifie trois fois).
+#
+# La voie prevue par la regle 3 est donc appliquee : la donnee est saisie a
+# la main depuis le document source, et c'est la TRACABILITE qui fait la
+# difference entre une saisie serieuse et un chiffre sorti de nulle part.
+# Chaque ligne porte sa page de PDF et son commentaire.
+
+TOURISM_MANUAL_SOURCE_ID = "OBS-TOUR-MANUEL"
+TOURISM_MANUAL_TEMPLATE = "data/raw/_modele_nuitees_manuel.csv"
+
+# Correspondance destination touristique -> territoire.
+#
+# Une destination n'est PAS une province. Trois cas :
+#   - correspondance nette          -> territory_id
+#   - destination a cheval          -> None, et JAMAIS de repartition inventee
+#   - territoire sans destination   -> absent de cette table
+#
+# Regle 1 : repartir une destination entre deux provinces au prorata de
+# quoi que ce soit serait fabriquer de la donnee. On laisse vide.
+TOURISM_DESTINATIONS_MANUEL: dict[str, str | None] = {
+    "tanger": "TNG-01",
+    "tetouan": "TNG-03",
+    "larache": "TNG-05",
+    "chefchaouen": "TNG-07",
+    "al-hoceima": "TNG-08",
+    # A cheval sur M'diq-Fnideq et la cote de Tetouan : non attribuable.
+    "tamuda-bay": None,
+    "mdiq-fnideq": "TNG-02",
+}
+
+# Territoires qui ne sont pas des destinations suivies : leur absence est
+# attendue, pas une anomalie.
+TOURISM_SANS_DESTINATION = ("TNG-04", "TNG-06")
+
+
+# ---------------------------------------------------------------------------
 # Sources locales : alimentees par un fichier depose dans data/raw/,
 # pas par une requete au portail RGPH.
 # ---------------------------------------------------------------------------
@@ -510,8 +555,31 @@ LOCAL_EXTRACTIONS: list[dict] = [
         },
     },
     {
+        "source_id": TOURISM_MANUAL_SOURCE_ID,
+        "indicator_key": "tourism_activity",
+        # L'annee vient de la saisie elle-meme, pas d'une constante : le
+        # document source peut etre 2023 ou 2024 selon ce qui est publie.
+        "year": None,
+        "additive": True,
+        "region_row": False,
+        "description": "nuitees-saisies",
+        # Le millesime est lu dans le fichier, pas fige ici : il depend du
+        # document saisi.
+        "year_column": "annee",
+        "file_glob": f"{TOURISM_MANUAL_SOURCE_ID}__nuitees-saisies__*.csv",
+        "columns": {
+            "region": "libelle_region",
+            "province": "libelle_province",
+            "indicator": "indicateur",
+            "value": VALUE_LABEL,
+        },
+    },
+    {
         "source_id": "DATAGOV-NUITEES-DEST",
         "indicator_key": "tourism_activity",
+        # Source de repli : ouverte mais ancienne (2019) et 1 territoire sur 8.
+        # Elle est remplacee des que la saisie manuelle existe (entree suivante),
+        # car melanger 2019 et 2024 dans une meme colonne serait incoherent.
         "year": TOURISM_YEAR,
         # Des nuitees s'additionnent, mais la source ne couvre qu'UN des huit
         # territoires et ne publie aucun total regional : il n'y a donc rien

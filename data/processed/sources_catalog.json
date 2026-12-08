@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T20:14:42+00:00",
+  "generated_at": "2026-12-08T16:55:39+00:00",
   "sources": {
     "HCP-RGPH-2024-POP": {
       "organisme": "Haut-Commissariat au Plan",
@@ -221,8 +221,60 @@
         "night_lights"
       ],
       "note": "Calcul zonal fait cote serveur. Les limites envoyees sont celles du pipeline (geoBoundaries ADM2), simplifiees a 0.001 degre, soit 0.037 pour cent d'ecart de surface. Signal INDIRECT : voir les limites d'interpretation.",
-      "fichier_origine": null,
-      "provenance": null
+      "fichier_origine": "data/raw/VIIRS-GEE-V22__radiance-zonale__2026-12-08.normalise.csv",
+      "provenance": {
+        "source_id": "VIIRS-GEE-V22",
+        "fichier": "VIIRS-GEE-V22__radiance-zonale__2026-12-08.normalise.csv",
+        "export_origine": "VIIRS-GEE-V22__radiance-zonale__2026-12-08.csv",
+        "plateforme": "Google Earth Engine",
+        "jeu": "NOAA/VIIRS/DNB/ANNUAL_V22",
+        "bande": "average_masked",
+        "annee": 2023,
+        "resolution_m": 463.83,
+        "date_extraction": "2026-12-08",
+        "limites": "geoBoundaries ADM2 (ODbL), simplifiees a 0.001 degre",
+        "ecart_surface_simplification": "0.037 pour cent",
+        "methode": "ee.Reducer.mean() sur le polygone de chaque territoire",
+        "statistiques_par_territoire": {
+          "TNG-01": {
+            "moyenne": 10.880150238815538,
+            "pixels": 6113
+          },
+          "TNG-02": {
+            "moyenne": 10.497095703709642,
+            "pixels": 1475
+          },
+          "TNG-03": {
+            "moyenne": 1.4288655579506675,
+            "pixels": 11310
+          },
+          "TNG-04": {
+            "moyenne": 4.720238650678017,
+            "pixels": 4248
+          },
+          "TNG-05": {
+            "moyenne": 0.7958617974806191,
+            "pixels": 15882
+          },
+          "TNG-06": {
+            "moyenne": 0.4380459683411136,
+            "pixels": 12473
+          },
+          "TNG-07": {
+            "moyenne": 0.3541952588960879,
+            "pixels": 22603
+          },
+          "TNG-08": {
+            "moyenne": 1.0020331597809082,
+            "pixels": 20500
+          }
+        },
+        "limites_interpretation": [
+          "Signal INDIRECT, pas une mesure economique.",
+          "Sensible a l'eclairage public, aux zones portuaires, a la couverture nuageuse et au passage au LED, qui fait baisser la radiance SANS baisse d'activite.",
+          "A lire comme une tendance relative, jamais comme un niveau absolu ni comme un substitut de PIB local."
+        ]
+      }
     },
     "VIIRS-EOG-V22": {
       "organisme": "Earth Observation Group, Colorado School of Mines",

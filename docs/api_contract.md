@@ -65,7 +65,7 @@ officiel. Vérifié le 2026-11-30. Il n'est **pas** inventé (règle 1).
 | `population` | **Population municipale** | habitants | `int` | `> 0` | ✅ **Renseigné, 8/8** |
 | `establishment_count` | Établissements **à but lucratif** | unités | `int` | `>= 0` | ✅ **Renseigné, 8/8** |
 | `tourism_activity` | Nuitées dans les hébergements classés | nuitées | `int` | `>= 0` | ⚠️ Destination, pas province |
-| `night_lights` | Radiance nocturne moyenne (VIIRS) | nW·cm⁻²·sr⁻¹ | `float` | `>= 0` | ⛔ Accès bloqué, voir `data_sources.md` |
+| `night_lights` | Radiance nocturne moyenne (VIIRS) | nW·cm⁻²·sr⁻¹ | `float` | `>= 0` | ✅ **Renseigné, 8/8** — voir `data_sources.md` |
 
 Niveaux vérifiés le 2026-11-30 source par source. Le détail est dans
 [`data_sources.md`](data_sources.md).
@@ -192,7 +192,7 @@ bloc `metadata`.
 | 12 | `src_population` | texte \| vide | `HCP-RGPH-2024-POP` |
 | 13 | `src_establishment_count` | texte \| vide | `HCP-CEE-2024` |
 | 14 | `src_tourism_activity` | texte \| vide | `OBS-TOUR-TBN` |
-| 15 | `src_night_lights` | texte \| vide | `VIIRS-EOG-V22` |
+| 15 | `src_night_lights` | texte \| vide | `VIIRS-GEE-V22` |
 | 16 | `yr_unemployment_rate` | entier \| vide | `2024` |
 | 17 | `yr_population` | entier \| vide | `2024` |
 | 18 | `yr_establishment_count` | entier \| vide | `2024` |
@@ -377,11 +377,12 @@ Trois points où le contrat initial était ambigu. Ils sont **proposés**, pas i
 | Q2 | `establishment_count` : quel type ? | **À but lucratif seuls** | Mesure l'activité marchande. Exclut les 147 062 établissements de services publics, dont le nombre reflète l'implantation administrative. |
 | Q3 | Source alternative | **VIIRS conservé**, compte EOG créé par la propriétaire du projet | Le contrat reste intact. L'intégration suit à l'étape 5. |
 | Q4 | Garder `tourism_activity` malgré 1/8 et 2019 ? | **Gardé** | L'indicateur reste dans le contrat et dans les livrables. Les garde-fous d'affichage de la section 8.2 deviennent donc obligatoires, pas optionnels. |
-| Q5 | Abandonner `night_lights` pour le MVP ? | **Abandonné** le 2026-12-03 | La colonne reste dans le contrat, vide. Aucune source accessible ne permet de la remplir dans le temps du projet. |
+| Q5 | Abandonner `night_lights` pour le MVP ? | **Abandonné** le 2026-12-03, puis **✅ levé le 2026-12-08** | L'enregistrement Earth Engine a été validé, l'export a tourné, et l'indicateur est renseigné pour les 8 territoires. |
 
-#### Q5 en détail — ce qui a été tenté avant d'abandonner
+#### Q5 en détail — le chemin parcouru, de l'abandon au déblocage
 
-L'abandon n'est pas un renoncement de confort. Le chemin parcouru est daté et vérifiable :
+La décision Q5 est conservée telle qu'elle a été prise : un journal qu'on réécrit après
+coup ne vaut rien. Le parcours est daté et vérifiable :
 
 | Étape | Résultat |
 |---|---|
@@ -391,11 +392,25 @@ L'abandon n'est pas un renoncement de confort. Le chemin parcouru est daté et v
 | Test de connexion fourni par EOG | ⛔ Échoue aussi — l'accès gratuit est bien fermé |
 | Bascule sur Google Earth Engine | ✅ Même produit, script autonome écrit et convertisseur testé |
 | Compte et projet Cloud Earth Engine | ✅ Créés |
-| Enregistrement non commercial du projet | ⛔ Validation d'éligibilité encore en attente |
+| Enregistrement non commercial du projet | ⛔ En attente de validation au 2026-12-03 — **motif de l'abandon** |
+| Activation de l'API Earth Engine sur le projet | ✅ Le 2026-12-08 |
+| Enregistrement du projet auprès d'Earth Engine | ✅ Le 2026-12-08 — l'étape distincte de l'activation de l'API |
+| Exécution du script et export | ✅ **8 territoires sur 8**, millésime 2023 |
 
-**Conséquence à assumer.** Le cahier des charges demandait « au moins une source alternative réellement exploitée ». En l'état, **aucune ne l'est** : Google Trends ne descend pas sous le niveau régional et son indice est relatif, donc il ne différencie pas les provinces.
+**Exigence satisfaite.** Le cahier des charges demandait « au moins une source
+alternative réellement exploitée ». Elle l'est : la radiance nocturne VIIRS est
+calculée sur les 8 territoires, depuis un satellite, par agrégation zonale sur leurs
+limites administratives réelles.
 
-**Recours disponible si l'exigence doit être satisfaite :** OpenStreetMap via un extrait Geofabrik — aucun compte, aucune API, aucune autorisation. Coût estimé : un téléchargement de 244 Mo et une agrégation à écrire. L'indicateur deviendrait une densité d'activité au lieu d'une radiance, ce qui **serait un changement de contrat**, annoncé et versionné comme les précédents.
+**Le recours OpenStreetMap devient inutile.** Il reste documenté en section 5.3 du
+registre des sources au cas où, mais il n'y a plus de raison d'y aller.
+
+> **La leçon de Q5, qui vaut pour le rapport.** L'abandon était justifié au moment où
+> il a été pris : l'accès était réellement bloqué. Ce qui a débloqué la situation n'est
+> pas un contournement mais une distinction mal comprise au départ — **activer l'API
+> Earth Engine sur un projet Cloud et enregistrer ce projet auprès d'Earth Engine sont
+> deux démarches différentes**. Tant que la seconde manquait, le service refusait,
+> API activée ou non.
 
 **Pourquoi Q4 méritait d'être posée.** Un indicateur renseigné pour un seul territoire
 sur huit, avec cinq ans de décalage, apporte peu au baromètre et peut induire en erreur
@@ -406,15 +421,27 @@ code, pour que l'interface n'ait pas à se fier à la bonne mémoire de qui la d
 
 ### 8.2 Taux de remplissage réel
 
-Mesuré par `data_quality_report.json` le 2026-11-30 : **24 cellules sur 40, soit 60 %**.
+Mesuré par `data_quality_report.json` le 2026-12-08 : **33 cellules sur 40, soit 82 %**.
 
 | Indicateur | État | Couverture |
 |---|---|---|
 | `unemployment_rate` | ✅ réel | 8/8 — année 2024 |
 | `population` | ✅ réel | 8/8 — année 2024 |
 | `establishment_count` | ✅ réel | 8/8 — année 2024 |
-| `tourism_activity` | ⚠️ partiel | **1/8 — année 2019**, voir avertissement ci-dessous |
-| `night_lights` | ⬜ vide | 0/8 — **abandonné pour le MVP** (décision Q5), aucune source accessible |
+| `night_lights` | ✅ réel | 8/8 — année 2023, voir avertissement ci-dessous |
+| `tourism_activity` | ⚠️ partiel | **1/8 — année 2024**, voir avertissement ci-dessous |
+
+> ⚠️ **`night_lights` est une DENSITÉ, pas une quantité.** C'est une radiance moyenne
+> par unité de surface : un petit territoire très urbain sort haut, une province
+> étendue dont la ville est noyée dans la campagne sort bas. M'diq-Fnideq (252 000
+> habitants, 1 475 pixels) affiche 10,50 quand Tétouan (608 000 habitants, 11 310
+> pixels) affiche 1,43.
+>
+> **Mesuré sur les 8 territoires :** la moyenne corrèle à **+0,45** avec la population,
+> le total (moyenne × pixels) à **+0,88**. À présenter comme une *intensité
+> d'urbanisation*, jamais comme un classement de poids économique. Le nombre de pixels
+> est conservé dans la fiche de provenance, donc le total se recalcule sans refaire
+> l'export.
 
 > ⚠️ **`tourism_activity` demande une précaution d'affichage.** Une seule valeur existe,
 > pour Tanger-Assilah, et elle date de **2019** alors que tout le reste est en 2024.

@@ -2,7 +2,7 @@
   "metadata": {
     "dataset_version": "0.3.0",
     "contract_version": "0.3.0",
-    "generated_at": "2026-12-02T20:14:42+00:00",
+    "generated_at": "2026-12-08T16:55:39+00:00",
     "region_scope": [
       "Tanger-Tétouan-Al Hoceïma"
     ],
@@ -28,22 +28,22 @@
         "unemployment_rate": 15.3,
         "population": 1487236,
         "establishment_count": 57771,
-        "tourism_activity": 1451707,
-        "night_lights": null
+        "tourism_activity": 1772044,
+        "night_lights": 10.8802
       },
       "sources": {
         "unemployment_rate": "HCP-RGPH-2024-ACT",
         "population": "HCP-RGPH-2024-POP",
         "establishment_count": "HCP-CEE-2024",
-        "tourism_activity": "DATAGOV-NUITEES-DEST",
-        "night_lights": null
+        "tourism_activity": "OBS-TOUR-MANUEL",
+        "night_lights": "VIIRS-GEE-V22"
       },
       "indicator_years": {
         "unemployment_rate": 2024,
         "population": 2024,
         "establishment_count": 2024,
-        "tourism_activity": 2019,
-        "night_lights": null
+        "tourism_activity": 2024,
+        "night_lights": 2023
       }
     },
     {
@@ -57,21 +57,21 @@
         "population": 252283,
         "establishment_count": 9719,
         "tourism_activity": null,
-        "night_lights": null
+        "night_lights": 10.4971
       },
       "sources": {
         "unemployment_rate": "HCP-RGPH-2024-ACT",
         "population": "HCP-RGPH-2024-POP",
         "establishment_count": "HCP-CEE-2024",
         "tourism_activity": null,
-        "night_lights": null
+        "night_lights": "VIIRS-GEE-V22"
       },
       "indicator_years": {
         "unemployment_rate": 2024,
         "population": 2024,
         "establishment_count": 2024,
         "tourism_activity": null,
-        "night_lights": null
+        "night_lights": 2023
       }
     },
     {
@@ -85,21 +85,21 @@
         "population": 607887,
         "establishment_count": 19907,
         "tourism_activity": null,
-        "night_lights": null
+        "night_lights": 1.4289
       },
       "sources": {
         "unemployment_rate": "HCP-RGPH-2024-ACT",
         "population": "HCP-RGPH-2024-POP",
         "establishment_count": "HCP-CEE-2024",
         "tourism_activity": null,
-        "night_lights": null
+        "night_lights": "VIIRS-GEE-V22"
       },
       "indicator_years": {
         "unemployment_rate": 2024,
         "population": 2024,
         "establishment_count": 2024,
         "tourism_activity": null,
-        "night_lights": null
+        "night_lights": 2023
       }
     },
     {
@@ -113,21 +113,21 @@
         "population": 99401,
         "establishment_count": 1725,
         "tourism_activity": null,
-        "night_lights": null
+        "night_lights": 4.7202
       },
       "sources": {
         "unemployment_rate": "HCP-RGPH-2024-ACT",
         "population": "HCP-RGPH-2024-POP",
         "establishment_count": "HCP-CEE-2024",
         "tourism_activity": null,
-        "night_lights": null
+        "night_lights": "VIIRS-GEE-V22"
       },
       "indicator_years": {
         "unemployment_rate": 2024,
         "population": 2024,
         "establishment_count": 2024,
         "tourism_activity": null,
-        "night_lights": null
+        "night_lights": 2023
       }
     },
     {
@@ -141,21 +141,21 @@
         "population": 508287,
         "establishment_count": 14892,
         "tourism_activity": null,
-        "night_lights": null
+        "night_lights": 0.7959
       },
       "sources": {
         "unemployment_rate": "HCP-RGPH-2024-ACT",
         "population": "HCP-RGPH-2024-POP",
         "establishment_count": "HCP-CEE-2024",
         "tourism_activity": null,
-        "night_lights": null
+        "night_lights": "VIIRS-GEE-V22"
       },
       "indicator_years": {
         "unemployment_rate": 2024,
         "population": 2024,
         "establishment_count": 2024,
         "tourism_activity": null,
-        "night_lights": null
+        "night_lights": 2023
       }
     },
     {
@@ -169,21 +169,21 @@
         "population": 272113,
         "establishment_count": 5433,
         "tourism_activity": null,
-        "night_lights": null
+        "night_lights": 0.438
       },
       "sources": {
         "unemployment_rate": "HCP-RGPH-2024-ACT",
         "population": "HCP-RGPH-2024-POP",
         "establishment_count": "HCP-CEE-2024",
         "tourism_activity": null,
-        "night_lights": null
+        "night_lights": "VIIRS-GEE-V22"
       },
       "indicator_years": {
         "unemployment_rate": 2024,
         "population": 2024,
         "establishment_count": 2024,
         "tourism_activity": null,
-        "night_lights": null
+        "night_lights": 2023
       }
     },
     {
@@ -197,21 +197,21 @@
         "population": 411977,
         "establishment_count": 6248,
         "tourism_activity": null,
-        "night_lights": null
+        "night_lights": 0.3542
       },
       "sources": {
         "unemployment_rate": "HCP-RGPH-2024-ACT",
         "population": "HCP-RGPH-2024-POP",
         "establishment_count": "HCP-CEE-2024",
         "tourism_activity": null,
-        "night_lights": null
+        "night_lights": "VIIRS-GEE-V22"
       },
       "indicator_years": {
         "unemployment_rate": 2024,
         "population": 2024,
         "establishment_count": 2024,
         "tourism_activity": null,
-        "night_lights": null
+        "night_lights": 2023
       }
     },
     {
@@ -225,21 +225,21 @@
         "population": 369471,
         "establishment_count": 8958,
         "tourism_activity": null,
-        "night_lights": null
+        "night_lights": 1.002
       },
       "sources": {
         "unemployment_rate": "HCP-RGPH-2024-ACT",
         "population": "HCP-RGPH-2024-POP",
         "establishment_count": "HCP-CEE-2024",
         "tourism_activity": null,
-        "night_lights": null
+        "night_lights": "VIIRS-GEE-V22"
       },
       "indicator_years": {
         "unemployment_rate": 2024,
         "population": 2024,
         "establishment_count": 2024,
         "tourism_activity": null,
-        "night_lights": null
+        "night_lights": 2023
       }
     }
   ]

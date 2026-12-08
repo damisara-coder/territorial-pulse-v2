@@ -72,6 +72,16 @@ PRECAUTIONS: dict[str, list[str]] = {
         "passage au LED, qui fait baisser la radiance SANS baisse d'activite.",
         "A lire comme une tendance relative, jamais comme un niveau absolu ni comme "
         "un substitut de PIB local.",
+        "C'est une MOYENNE par unite de surface, donc une DENSITE d'eclairage, pas "
+        "une quantite. Un petit territoire tres urbain (M'diq-Fnideq, 1 475 pixels) "
+        "sort aussi haut qu'une grande prefecture (Tanger-Assilah, 6 113 pixels), et "
+        "une province etendue dont la ville est noyee dans la campagne sort bas "
+        "(Tetouan, 11 310 pixels). Ne pas lire ce classement comme un classement de "
+        "poids economique.",
+        "Mesure sur les 8 territoires : la moyenne correle a +0,45 avec la "
+        "population, le total (moyenne x pixels) a +0,88. Pour une lecture en "
+        "'masse economique', c'est le total qu'il faudrait, et il se recalcule a "
+        "partir du nombre de pixels conserve dans la fiche de provenance.",
     ],
 }
 

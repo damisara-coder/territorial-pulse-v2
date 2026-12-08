@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T20:14:42+00:00",
+  "generated_at": "2026-12-08T16:55:39+00:00",
   "pipeline_version": "0.3.0",
   "dataset_version": "0.3.0",
   "contract_version": "0.3.0",
@@ -8,8 +8,8 @@
     "territories_present": 8,
     "indicators_expected": 5,
     "cells_expected": 40,
-    "cells_filled": 25,
-    "completeness_rate": 0.625,
+    "cells_filled": 33,
+    "completeness_rate": 0.825,
     "by_indicator": {
       "unemployment_rate": {
         "remplis": 8,
@@ -32,42 +32,20 @@
         "taux": 0.125
       },
       "night_lights": {
-        "remplis": 0,
+        "remplis": 8,
         "attendus": 8,
-        "taux": 0.0
+        "taux": 1.0
       }
     }
   },
   "missing": [
     {
-      "territory_id": "TNG-01",
-      "territory_name": "Tanger-Assilah",
-      "indicator": "night_lights",
-      "reason": "L'Earth Observation Group reserve ses composites aux abonnes payants depuis le 1er juin 2026. La voie retenue passe desormais par Google Earth Engine, qui heberge le meme produit : lancer le script data_pipeline/earthengine/viirs_zonal.js dans leur editeur, puis 'python -m data_pipeline.scripts.extract_viirs_gee'. En attente de l'export.",
-      "sources_searched": [
-        "VIIRS-GEE-V22",
-        "VIIRS-EOG-V22"
-      ],
-      "action": "laisse vide (NaN) — aucune estimation"
-    },
-    {
       "territory_id": "TNG-02",
       "territory_name": "M'diq-Fnideq",
       "indicator": "tourism_activity",
       "reason": "Territoire absent de la source : les nuitees sont publiees par 'destination touristique' et non par province. Sur les 12 destinations du Maroc listees, une seule appartient a la region. Les publications de l'Observatoire du Tourisme, qui seraient plus completes, exigent un compte.",
       "sources_searched": [
         "OBS-TOUR-TBN"
-      ],
-      "action": "laisse vide (NaN) — aucune estimation"
-    },
-    {
-      "territory_id": "TNG-02",
-      "territory_name": "M'diq-Fnideq",
-      "indicator": "night_lights",
-      "reason": "L'Earth Observation Group reserve ses composites aux abonnes payants depuis le 1er juin 2026. La voie retenue passe desormais par Google Earth Engine, qui heberge le meme produit : lancer le script data_pipeline/earthengine/viirs_zonal.js dans leur editeur, puis 'python -m data_pipeline.scripts.extract_viirs_gee'. En attente de l'export.",
-      "sources_searched": [
-        "VIIRS-GEE-V22",
-        "VIIRS-EOG-V22"
       ],
       "action": "laisse vide (NaN) — aucune estimation"
     },
@@ -82,34 +60,12 @@
       "action": "laisse vide (NaN) — aucune estimation"
     },
     {
-      "territory_id": "TNG-03",
-      "territory_name": "Tétouan",
-      "indicator": "night_lights",
-      "reason": "L'Earth Observation Group reserve ses composites aux abonnes payants depuis le 1er juin 2026. La voie retenue passe desormais par Google Earth Engine, qui heberge le meme produit : lancer le script data_pipeline/earthengine/viirs_zonal.js dans leur editeur, puis 'python -m data_pipeline.scripts.extract_viirs_gee'. En attente de l'export.",
-      "sources_searched": [
-        "VIIRS-GEE-V22",
-        "VIIRS-EOG-V22"
-      ],
-      "action": "laisse vide (NaN) — aucune estimation"
-    },
-    {
       "territory_id": "TNG-04",
       "territory_name": "Fahs-Anjra",
       "indicator": "tourism_activity",
       "reason": "Territoire absent de la source : les nuitees sont publiees par 'destination touristique' et non par province. Sur les 12 destinations du Maroc listees, une seule appartient a la region. Les publications de l'Observatoire du Tourisme, qui seraient plus completes, exigent un compte.",
       "sources_searched": [
         "OBS-TOUR-TBN"
-      ],
-      "action": "laisse vide (NaN) — aucune estimation"
-    },
-    {
-      "territory_id": "TNG-04",
-      "territory_name": "Fahs-Anjra",
-      "indicator": "night_lights",
-      "reason": "L'Earth Observation Group reserve ses composites aux abonnes payants depuis le 1er juin 2026. La voie retenue passe desormais par Google Earth Engine, qui heberge le meme produit : lancer le script data_pipeline/earthengine/viirs_zonal.js dans leur editeur, puis 'python -m data_pipeline.scripts.extract_viirs_gee'. En attente de l'export.",
-      "sources_searched": [
-        "VIIRS-GEE-V22",
-        "VIIRS-EOG-V22"
       ],
       "action": "laisse vide (NaN) — aucune estimation"
     },
@@ -124,34 +80,12 @@
       "action": "laisse vide (NaN) — aucune estimation"
     },
     {
-      "territory_id": "TNG-05",
-      "territory_name": "Larache",
-      "indicator": "night_lights",
-      "reason": "L'Earth Observation Group reserve ses composites aux abonnes payants depuis le 1er juin 2026. La voie retenue passe desormais par Google Earth Engine, qui heberge le meme produit : lancer le script data_pipeline/earthengine/viirs_zonal.js dans leur editeur, puis 'python -m data_pipeline.scripts.extract_viirs_gee'. En attente de l'export.",
-      "sources_searched": [
-        "VIIRS-GEE-V22",
-        "VIIRS-EOG-V22"
-      ],
-      "action": "laisse vide (NaN) — aucune estimation"
-    },
-    {
       "territory_id": "TNG-06",
       "territory_name": "Ouezzane",
       "indicator": "tourism_activity",
       "reason": "Territoire absent de la source : les nuitees sont publiees par 'destination touristique' et non par province. Sur les 12 destinations du Maroc listees, une seule appartient a la region. Les publications de l'Observatoire du Tourisme, qui seraient plus completes, exigent un compte.",
       "sources_searched": [
         "OBS-TOUR-TBN"
-      ],
-      "action": "laisse vide (NaN) — aucune estimation"
-    },
-    {
-      "territory_id": "TNG-06",
-      "territory_name": "Ouezzane",
-      "indicator": "night_lights",
-      "reason": "L'Earth Observation Group reserve ses composites aux abonnes payants depuis le 1er juin 2026. La voie retenue passe desormais par Google Earth Engine, qui heberge le meme produit : lancer le script data_pipeline/earthengine/viirs_zonal.js dans leur editeur, puis 'python -m data_pipeline.scripts.extract_viirs_gee'. En attente de l'export.",
-      "sources_searched": [
-        "VIIRS-GEE-V22",
-        "VIIRS-EOG-V22"
       ],
       "action": "laisse vide (NaN) — aucune estimation"
     },
@@ -166,34 +100,12 @@
       "action": "laisse vide (NaN) — aucune estimation"
     },
     {
-      "territory_id": "TNG-07",
-      "territory_name": "Chefchaouen",
-      "indicator": "night_lights",
-      "reason": "L'Earth Observation Group reserve ses composites aux abonnes payants depuis le 1er juin 2026. La voie retenue passe desormais par Google Earth Engine, qui heberge le meme produit : lancer le script data_pipeline/earthengine/viirs_zonal.js dans leur editeur, puis 'python -m data_pipeline.scripts.extract_viirs_gee'. En attente de l'export.",
-      "sources_searched": [
-        "VIIRS-GEE-V22",
-        "VIIRS-EOG-V22"
-      ],
-      "action": "laisse vide (NaN) — aucune estimation"
-    },
-    {
       "territory_id": "TNG-08",
       "territory_name": "Al Hoceïma",
       "indicator": "tourism_activity",
       "reason": "Territoire absent de la source : les nuitees sont publiees par 'destination touristique' et non par province. Sur les 12 destinations du Maroc listees, une seule appartient a la region. Les publications de l'Observatoire du Tourisme, qui seraient plus completes, exigent un compte.",
       "sources_searched": [
         "OBS-TOUR-TBN"
-      ],
-      "action": "laisse vide (NaN) — aucune estimation"
-    },
-    {
-      "territory_id": "TNG-08",
-      "territory_name": "Al Hoceïma",
-      "indicator": "night_lights",
-      "reason": "L'Earth Observation Group reserve ses composites aux abonnes payants depuis le 1er juin 2026. La voie retenue passe desormais par Google Earth Engine, qui heberge le meme produit : lancer le script data_pipeline/earthengine/viirs_zonal.js dans leur editeur, puis 'python -m data_pipeline.scripts.extract_viirs_gee'. En attente de l'export.",
-      "sources_searched": [
-        "VIIRS-GEE-V22",
-        "VIIRS-EOG-V22"
       ],
       "action": "laisse vide (NaN) — aucune estimation"
     }
@@ -220,6 +132,18 @@
       "bounds": [
         -6718.0,
         27858.0
+      ],
+      "interpretation": "Ecart statistique sur 8 observations seulement. Peut refleter une realite (metropole) plutot qu'une erreur. A verifier manuellement.",
+      "action": "conserve et marque"
+    },
+    {
+      "territory_id": "TNG-01",
+      "indicator": "night_lights",
+      "value": 10.8802,
+      "method": "IQR x1.5",
+      "bounds": [
+        -5.0906,
+        10.6067
       ],
       "interpretation": "Ecart statistique sur 8 observations seulement. Peut refleter une realite (metropole) plutot qu'une erreur. A verifier manuellement.",
       "action": "conserve et marque"
@@ -258,6 +182,18 @@
       "comment": "La somme des 8 provinces egale le total regional publie."
     },
     {
+      "indicator": "night_lights",
+      "type": "aucun",
+      "status": "skipped",
+      "comment": "La source ne publie pas de total regional : aucune confrontation possible."
+    },
+    {
+      "indicator": "tourism_activity",
+      "type": "aucun",
+      "status": "skipped",
+      "comment": "La source ne publie pas de total regional : aucune confrontation possible."
+    },
+    {
       "indicator": "tourism_activity",
       "type": "aucun",
       "status": "skipped",
@@ -273,10 +209,11 @@
     }
   ],
   "sources_used": [
-    "DATAGOV-NUITEES-DEST",
     "HCP-CEE-2024",
     "HCP-RGPH-2024-ACT",
-    "HCP-RGPH-2024-POP"
+    "HCP-RGPH-2024-POP",
+    "OBS-TOUR-MANUEL",
+    "VIIRS-GEE-V22"
   ],
   "checks": [
     {
@@ -360,31 +297,33 @@
     "tourism_activity": {
       "coverage": "1/8",
       "years_present": [
-        2019
+        2024
       ],
       "blank_means": "non mesure — surtout pas zero",
-      "show_year_required": true,
+      "show_year_required": false,
       "partial_coverage": true,
       "notes": [
         "Etablissements d'hebergement CLASSES uniquement : exclut locations entre particuliers, maisons d'hotes non classees et hebergement informel. Sous-estime structurellement les zones rurales.",
         "Publie par 'destination touristique', pas par province.",
-        "Couverture partielle : 1 territoire(s) sur 8. Une carte doit distinguer visuellement 'non mesure' de 'faible'.",
-        "Millesime 2019, different de l'annee de reference 2024. L'annee DOIT etre affichee a cote de la valeur."
+        "Couverture partielle : 1 territoire(s) sur 8. Une carte doit distinguer visuellement 'non mesure' de 'faible'."
       ]
     },
     "night_lights": {
-      "coverage": "0/8",
-      "years_present": [],
+      "coverage": "8/8",
+      "years_present": [
+        2023
+      ],
       "blank_means": "non mesure — surtout pas zero",
-      "show_year_required": false,
+      "show_year_required": true,
       "partial_coverage": false,
       "notes": [
         "SIGNAL INDIRECT, pas une mesure economique. Sensible a l'eclairage public (decision politique), aux zones portuaires, a la couverture nuageuse et au passage au LED, qui fait baisser la radiance SANS baisse d'activite.",
-        "A lire comme une tendance relative, jamais comme un niveau absolu ni comme un substitut de PIB local."
+        "A lire comme une tendance relative, jamais comme un niveau absolu ni comme un substitut de PIB local.",
+        "C'est une MOYENNE par unite de surface, donc une DENSITE d'eclairage, pas une quantite. Un petit territoire tres urbain (M'diq-Fnideq, 1 475 pixels) sort aussi haut qu'une grande prefecture (Tanger-Assilah, 6 113 pixels), et une province etendue dont la ville est noyee dans la campagne sort bas (Tetouan, 11 310 pixels). Ne pas lire ce classement comme un classement de poids economique.",
+        "Mesure sur les 8 territoires : la moyenne correle a +0,45 avec la population, le total (moyenne x pixels) a +0,88. Pour une lecture en 'masse economique', c'est le total qu'il faudrait, et il se recalcule a partir du nombre de pixels conserve dans la fiche de provenance.",
+        "Millesime 2023, different de l'annee de reference 2024. L'annee DOIT etre affichee a cote de la valeur."
       ]
     }
   },
-  "warnings": [
-    "night_lights : aucune valeur. Colonne entierement vide dans les livrables."
-  ]
+  "warnings": []
 }

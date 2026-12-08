@@ -65,6 +65,27 @@ def lire_csv(chemin: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(fh))
 
 
+def annee_du_fichier(extraction: dict) -> int | None:
+    """Millesime lu DANS le fichier, quand la source le porte elle-meme.
+
+    Certaines sources ne sont pas rattachees a une annee fixe : une saisie
+    manuelle vaut pour l'annee du document saisi, qui peut changer d'une
+    campagne a l'autre. La colonne voyage donc avec les valeurs, plutot que
+    d'etre figee dans la configuration.
+    """
+    colonne = extraction.get("year_column")
+    if not colonne:
+        return None
+    chemin = dernier_fichier(extraction["source_id"], extraction.get("file_glob"))
+    if chemin is None:
+        return None
+    for ligne in lire_csv(chemin):
+        brut = (ligne.get(colonne) or "").strip()
+        if brut.isdigit():
+            return int(brut)
+    return None
+
+
 def valeur_numerique(brut: str | None) -> float | None:
     if brut is None:
         return None
@@ -157,13 +178,29 @@ def construire_territoires() -> tuple[list[dict], list[str]]:
 
     for extraction in toutes_les_extractions():
         cle = extraction["indicator_key"]
+
+        # Un indicateur peut avoir PLUSIEURS sources declarees, par ordre de
+        # preference : la premiere qui porte des valeurs gagne, les suivantes
+        # sont des replis. On ne melange jamais deux sources dans une meme
+        # colonne — ce serait reunir des millesimes et des perimetres
+        # differents sous un seul chiffre.
+        if collecte.get(cle):
+            print(f"  {cle:22s} : repli {extraction['source_id']} non utilise "
+                  f"(source preferee deja renseignee)")
+            continue
+
         valeurs, avs = extraire(extraction)
         collecte[cle] = valeurs
         sources_par_cle[cle] = extraction["source_id"]
         # Chaque source porte son propre millesime : VIIRS n'est pas en 2024.
-        annees_par_cle[cle] = extraction.get("year", config.REFERENCE_YEAR)
+        # Priorite a l'annee lue dans le fichier quand la source la porte.
+        annee = annee_du_fichier(extraction)
+        if annee is None:
+            annee = extraction.get("year") or config.REFERENCE_YEAR
+        annees_par_cle[cle] = annee
         avertissements.extend(avs)
-        print(f"  {cle:22s} : {len(valeurs)}/{len(config.TERRITORIES)} territoires")
+        print(f"  {cle:22s} : {len(valeurs)}/{len(config.TERRITORIES)} territoires"
+              f"  [{extraction['source_id']}]")
 
     for cle, source_id in NON_INTEGRES.items():
         collecte[cle] = {}

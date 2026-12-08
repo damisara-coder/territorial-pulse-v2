@@ -22,10 +22,10 @@ l'existence et l'accessibilité des sources, elle ne collecte pas.
 | `unemployment_rate` | `HCP-RGPH-2024-ACT` | ✅ `intégrée` | **8/8 territoires** | 2024 |
 | `population` | `HCP-RGPH-2024-POP` | ✅ `intégrée` | **8/8 territoires** | 2024 |
 | `establishment_count` | `HCP-CEE-2024` | ✅ `intégrée` | **8/8 territoires** | 2024 |
-| `tourism_activity` | `DATAGOV-NUITEES-DEST` | ⚠️ `intégrée, partielle` | **1/8** | 2019 |
-| `night_lights` | — | ⛔ `abandonné (Q5)` | 0/8 | — |
+| `tourism_activity` | `OBS-TOUR-MANUEL` | ⚠️ `intégrée, partielle` | **1/8** | **2024** |
+| `night_lights` | `VIIRS-GEE-V22` | ✅ `intégrée` | **8/8 territoires** | 2023 |
 
-**Taux de remplissage réel : 25 cellules sur 40, soit 62 %.**
+**Taux de remplissage réel : 33 cellules sur 40, soit 82 %.**
 
 Les trois indicateurs intégrés passent un contrôle de cohérence contre le chiffre
 régional publié par la même source :
@@ -348,7 +348,21 @@ s'additionne au trou de couverture au lieu de le compenser.
 L'exigence du projet est d'exploiter réellement **au moins une** source alternative.
 La vérification a invalidé le premier choix.
 
-### 5.0bis Décision Q5 — `night_lights` abandonné pour le MVP, le 2026-12-03
+### 5.0bis Décision Q5 — ✅ **levée le 2026-12-08**
+
+> **La décision Q5 est caduque.** Elle est conservée ci-dessous telle qu'elle a été
+> prise, parce qu'un journal de décisions qu'on réécrit après coup ne vaut rien.
+>
+> **Ce qui a changé :** l'enregistrement non commercial d'Earth Engine a été validé,
+> le script a tourné, et l'export couvre les **8 territoires sur 8**. L'indicateur
+> `night_lights` est intégré, en millésime 2023.
+>
+> **Conséquence :** l'exigence « au moins une source alternative réellement
+> exploitée » est satisfaite, et le repli vers OpenStreetMap devient inutile.
+
+---
+
+#### Texte d'origine de la décision Q5, le 2026-12-03
 
 > **Aucune source de radiance nocturne n'est accessible dans le temps du projet.**
 > EOG a fermé l'accès gratuit, et l'enregistrement non commercial d'Earth Engine
@@ -364,11 +378,12 @@ La vérification a invalidé le premier choix.
 > être satisfaite, est OpenStreetMap via Geofabrik — sans compte ni API, mais avec un
 > changement d'indicateur, donc de contrat.
 
-### 5.0 `VIIRS-GEE-V22` — voie préparée, non aboutie
+### 5.0 `VIIRS-GEE-V22` — ✅ la source retenue, intégrée
 
 ```yaml
 source_id:            VIIRS-GEE-V22
-statut:               en attente de l'export
+statut:               intégrée, 8/8 territoires
+date_export:          2026-12-08
 plateforme:           Google Earth Engine
 jeu:                  NOAA/VIIRS/DNB/ANNUAL_V22
 bande:                average_masked
@@ -392,6 +407,34 @@ face à des pixels de 463 m. Trois conséquences :
 - chaque polygone porte déjà son `territory_id`, donc **aucun rapprochement de
   noms** n'est nécessaire en sortie ;
 - les limites utilisées sont exactement celles du reste du pipeline.
+
+#### Les valeurs obtenues, et comment les lire
+
+| Territoire | Radiance moyenne | Pixels | Total (moyenne × pixels) |
+|---|---|---|---|
+| Tanger-Assilah | 10,88 | 6 113 | 66 510 |
+| M'diq-Fnideq | 10,50 | 1 475 | 15 483 |
+| Fahs-Anjra | 4,72 | 4 248 | 20 052 |
+| Tétouan | 1,43 | 11 310 | 16 160 |
+| Al Hoceïma | 1,00 | 20 500 | 20 542 |
+| Larache | 0,80 | 15 882 | 12 640 |
+| Ouezzane | 0,44 | 12 473 | 5 464 |
+| Chefchaouen | 0,35 | 22 603 | 8 006 |
+
+> ⚠️ **La moyenne est une DENSITÉ, pas une quantité — et ça change le classement.**
+>
+> M'diq-Fnideq, petite préfecture côtière de 1 475 pixels, sort presque au niveau de
+> Tanger-Assilah, qui en fait 6 113. À l'inverse Tétouan, dont la ville est noyée dans
+> une province de 11 310 pixels, tombe à 1,43.
+>
+> **Mesuré sur les 8 territoires :** la moyenne corrèle à **+0,45** avec la population,
+> le total à **+0,88**. Pour une lecture en « poids économique », c'est le total qu'il
+> faudrait ; pour une lecture en « intensité d'urbanisation », la moyenne convient.
+>
+> Le contrat retient la **moyenne**, conformément au dictionnaire des indicateurs. Le
+> nombre de pixels est conservé dans la fiche de provenance, donc le total se recalcule
+> sans refaire l'export. **Ajouter le total comme second champ serait un changement de
+> contrat, à annoncer avant d'être fait.**
 
 **Le circuit :** coller le script dans `code.earthengine.google.com` → lancer la
 tâche d'export → récupérer le CSV dans Google Drive → le déposer dans

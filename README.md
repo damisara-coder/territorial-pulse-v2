@@ -214,19 +214,25 @@ Les étapes peuvent aussi se lancer séparément : `extract_rgph`, `transform`,
 - [x] **Étape 3** — transformation vers le contrat de données
 - [x] **Étape 4** — contrôle qualité et `data_quality_report.json`
 - [x] **Étape 5** — `unemployment_rate` débloqué par extraction filtrée
-- [—] **Étape 6** — VIIRS : **abandonné pour le MVP** (décision Q5, 2026-12-03).
-      EOG a réservé ses composites aux abonnés payants le 1er juin 2026, et
-      l'enregistrement non commercial d'Earth Engine attend une validation. Tout le
-      code reste écrit et testé : script Earth Engine autonome, convertisseur,
-      agrégation zonale locale, limites administratives. Rien à refaire si l'accès
-      s'ouvre
+- [x] **Étape 6** — VIIRS : **intégré le 2026-12-08, 8 territoires sur 8**, via Google
+      Earth Engine. La décision Q5 du 2026-12-03, qui l'abandonnait faute d'accès, est
+      levée : EOG avait bien fermé l'accès gratuit, mais l'enregistrement Earth Engine
+      a été validé depuis. L'exigence « au moins une source alternative réellement
+      exploitée » est satisfaite
 - [~] **Étape 7** — tourisme : source ouverte intégrée, mais 1 territoire sur 8
       seulement, et en millésime 2019
 
-**État des données réelles au 2026-11-30 : 25 cellules sur 40 (62 %).**
-`unemployment_rate`, `population` et `establishment_count` sont renseignés pour les
-8 territoires et passent les contrôles de cohérence contre le chiffre régional publié.
-Chaque lacune restante est documentée dans `data_quality_report.json`.
+**État des données réelles au 2026-12-08 : 33 cellules sur 40 (82 %).**
+`unemployment_rate`, `population`, `establishment_count` et `night_lights` sont
+renseignés pour les 8 territoires. Les trois premiers passent les contrôles de
+cohérence contre le chiffre régional publié. Seul `tourism_activity` reste partiel,
+et sa lacune est documentée dans `data_quality_report.json`.
+
+> ⚠️ **`night_lights` est une densité, pas une quantité.** C'est une radiance moyenne
+> par unité de surface : un petit territoire très urbain sort haut, une province
+> étendue dont la ville est noyée dans la campagne sort bas. Sur les 8 territoires, la
+> moyenne corrèle à +0,45 avec la population, le total à +0,88. À présenter comme une
+> intensité d'urbanisation, jamais comme un classement de poids économique.
 
 > ⚠️ **`tourism_activity` : une seule valeur, et elle date de 2019.** La source publie
 > par « destination touristique », pas par province : sur 12 destinations marocaines,
