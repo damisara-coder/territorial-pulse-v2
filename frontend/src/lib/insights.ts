@@ -8,6 +8,7 @@
  */
 
 import { componentRows } from "./analytics";
+import { vulnerabilityExtremes } from "./stress";
 import type { AnalyticsResult, AnalyticsSummaryResponse, RankingItem, Recommendation } from "../types/contracts";
 
 // ---------------------------------------------------------------- navigation
@@ -209,6 +210,20 @@ export function buildPresentationSteps(
       title: "Comparer en un clic",
       text: "Studio de comparaison : scores et intervalles de rang, écarts sur les composantes mesurées, exposition aux chocs extérieurs.",
       to: `/comparer?ids=${ids.map(encodeURIComponent).join(",")}&t=${encodeURIComponent(first.territory_id)}`,
+    });
+  }
+  const stress = summary?.stress_test;
+  const exposed = stress ? vulnerabilityExtremes(stress)?.mostVulnerable : undefined;
+  if (stress && exposed) {
+    const worstKey = stress.territories[exposed.id]?.worst_scenario ?? "";
+    const scenarioCount = Object.keys(stress.scenarios).length;
+    const favourable = Object.values(stress.scenarios).filter((s) => s.positive).length;
+    steps.push({
+      id: "crash",
+      title: "Crash test géopolitique",
+      text: `${stress.headline ?? `${exposed.name} est le territoire le plus exposé aux chocs extérieurs.`} ${scenarioCount} scénarios simulés par le moteur, dont ${favourable} favorable. Ce sont des simulations de stress, pas des prévisions.`,
+      to: `/crash-test?scenario=${encodeURIComponent(worstKey)}&t=${encodeURIComponent(exposed.id)}`,
+      anchor: "comparateur",
     });
   }
   steps.push(

@@ -302,22 +302,81 @@ export interface RegionSummary {
   [extra: string]: unknown;
 }
 
-export interface StressScenario {
-  label: string;
-  story: string;
-  positive: boolean;
-  shocks: Record<string, number>;
+/** Conséquence d'un scénario pour un territoire (stress_test.scenarios[k].territories[]). */
+export interface StressScenarioRow {
+  territory_id: string;
+  territory_name: string;
+  /** Pulse Score avant et après le choc, recalculés par le moteur. */
+  tpi_before: number;
+  tpi_after: number;
+  /** Variation en points (négative = perte, positive = gain). */
+  delta: number;
+  /** Canal de plus forte contribution (exposition × |choc|), ou null. */
+  main_channel: string | null;
+  /** Variation relative de chaque indicateur touché, en % (ex. -30 = -30 %). */
+  indicator_changes: Record<string, number>;
+  /** L'exposition du territoire est renseignée dans le moteur. */
+  exposure_known: boolean;
+  /** Rangs avant / après, tous les territoires subissant le même scénario. */
+  rank_before: number;
+  rank_after: number;
   [extra: string]: unknown;
 }
 
-/** Crash-test géopolitique du moteur. Les expositions sont mesurées ou des hypothèses d'analyste. */
+export interface StressScenario {
+  label: string;
+  story: string;
+  /** Scénario favorable (gains) : ne compte pas dans les pertes ni la résilience. */
+  positive: boolean;
+  /** Choc par canal, relatif (ex. -0.25 = -25 %). */
+  shocks: Record<string, number>;
+  territories: StressScenarioRow[];
+  [extra: string]: unknown;
+}
+
+/** Synthèse par territoire, sur les seuls scénarios défavorables (stress_test.territories[id]). */
+export interface StressTerritory {
+  territory_name: string;
+  mean_loss: number;
+  worst_scenario: string;
+  worst_scenario_label: string;
+  worst_loss: number;
+  main_exposure: string | null;
+  main_exposure_label: string | null;
+  losses: Record<string, number>;
+  /** 0–100, relative au panel : 100 = plus petite perte moyenne, 0 = plus grande. */
+  resilience: number;
+  profile: string;
+  [extra: string]: unknown;
+}
+
+export interface StressChannel {
+  label: string;
+  detail: string;
+  calibrate_with: string;
+  [extra: string]: unknown;
+}
+
+export interface StressCalibration {
+  /** « mesuré », « mesuré (proxy) » ou « hypothèse ». */
+  status: string;
+  source: string | null;
+  note: string;
+  [extra: string]: unknown;
+}
+
 export interface StressTest {
   method: string;
   headline: string | null;
   measured_finding: string | null;
   scenarios: Record<string, StressScenario>;
-  channels: Record<string, { label: string; detail: string; [extra: string]: unknown }>;
-  calibration: Record<string, { status: string; source: string | null; note: string; [extra: string]: unknown }>;
+  channels: Record<string, StressChannel>;
+  calibration: Record<string, StressCalibration>;
+  /** Exposition de chaque territoire (par nom) à chaque canal, 0 à 1. */
+  exposure: Record<string, Record<string, number>>;
+  /** Variation relative d'un indicateur par unité d'exposition × choc, par canal. */
+  elasticities: Record<string, Record<string, number>>;
+  territories: Record<string, StressTerritory>;
   [extra: string]: unknown;
 }
 

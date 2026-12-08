@@ -1,7 +1,10 @@
 import { useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router";
 
 import { ChartFrame } from "../charts/ChartFrame";
 import { Heatmap, RampLegend } from "../charts/Heatmap";
+import { DivergingLegend, StressMatrix } from "../charts/StressMatrix";
+import { STRESS_WARNING } from "../components/stress/StressParts";
 import { ScatterChart, shapePath, type ReferenceLine } from "../charts/ScatterChart";
 import { PageHeader } from "../components/layout/PageHeader";
 import { AsyncContent } from "../components/states/AsyncContent";
@@ -13,7 +16,6 @@ import { usePanel } from "../hooks/usePanel";
 import {
   PANEL_VARIABLES,
   componentMatrix,
-  exposureMatrix,
   filterByProfile,
   getVariable,
   hypothesisShare,
@@ -23,6 +25,7 @@ import {
   type PanelVariable,
 } from "../lib/engine";
 import { cn } from "../lib/cn";
+import { maxAbsDelta, scenarioViews } from "../lib/stress";
 import { formatNumber } from "../lib/format";
 import { endpoints } from "../services/endpoints";
 import type { AnalyticsSummaryResponse, DashboardResponse } from "../types/contracts";
@@ -67,13 +70,16 @@ function VariableSelect({
 }
 
 function MatrixSection({ rows, summary, focusId, onFocus }: { rows: DashboardResponse[]; summary: AnalyticsSummaryResponse | undefined; focusId: string | null; onFocus: (id: string) => void }) {
+  const navigate = useNavigate();
   const stress = summary?.stress_test ?? null;
-  const hasStress = rows.some((row) => row.analytics && "geopolitical_exposure" in row.analytics);
+  const hasStress = !!stress && Object.keys(stress.scenarios).length > 0;
   const [mode, setMode] = useState<MatrixMode>("components");
   const active: MatrixMode = mode === "stress" && hasStress ? "stress" : "components";
-  const matrix = active === "components" ? componentMatrix(rows, summary?.methodology?.weights) : exposureMatrix(rows, stress);
-  const maxLoss = Math.max(1, ...matrix.rows.flatMap((r) => r.values.filter((v): v is number => v !== null).map(Math.abs)));
+  const matrix = componentMatrix(rows, summary?.methodology?.weights);
+  const views = useMemo(() => (stress ? scenarioViews(stress) : []), [stress]);
+  const maxAbs = stress ? maxAbsDelta(stress) : 0;
   const share = hypothesisShare(stress);
+  const territories = rows.map((r) => ({ id: r.territory.territory_id, name: r.territory.territory_name }));
   const unmeasured = matrix.columns.filter((_, i) => matrix.rows.every((r) => r.values[i] === null)).map((c) => c.label);
 
   return (
@@ -82,7 +88,7 @@ function MatrixSection({ rows, summary, focusId, onFocus }: { rows: DashboardRes
       subtitle={
         active === "components"
           ? "Score de chaque composante du Pulse Score, sur 100. Colonnes triées par poids dans l'indice."
-          : "Perte de Pulse Score (en points) si le scénario se produisait, selon le crash-test du module d'analyse. Plus la teinte est claire, plus la perte est forte."
+          : "Variation du Pulse Score (en points) si le scénario se produisait, selon le crash-test du module d'analyse : pertes en corail, gains du scénario favorable en teal. Cliquez sur une case pour l'analyse détaillée."
       }
       controls={
         <div className="flex rounded-control border border-line p-0.5" role="group" aria-label="Matrice affichée">
@@ -112,7 +118,7 @@ function MatrixSection({ rows, summary, focusId, onFocus }: { rows: DashboardRes
         active === "components" ? (
           <RampLegend ramp="seq" domain={[0, 100]} label="Score sur 100" />
         ) : (
-          <RampLegend ramp="exp" domain={[0, maxLoss]} label="Perte (points)" format={(v) => formatNumber(v, 1) ?? ""} />
+          <DivergingLegend maxAbs={maxAbs} />
         )
       }
       footnote={
@@ -121,26 +127,42 @@ function MatrixSection({ rows, summary, focusId, onFocus }: { rows: DashboardRes
         ) : (
           <>
             {share && `${share.hypotheses} canaux d'exposition sur ${share.total} reposent sur des hypothèses d'analyste, pas sur des mesures. `}
-            {matrix.excluded && matrix.excluded.length > 0 && `Scénarios sans perte calculée par le moteur, non affichés : ${matrix.excluded.join(", ")}. `}
-            {stress?.headline}
+            {STRESS_WARNING}{" "}
+            <Link to="/crash-test" className="font-medium text-pulse-strong hover:underline">
+              Ouvrir le Crash Test géopolitique
+            </Link>
           </>
         )
       }
-      csv={{
-        headers: ["Territoire", ...matrix.columns.map((c) => c.label)],
-        rows: matrix.rows.map((r) => [r.territoryName, ...r.values]),
-      }}
+      csv={
+        active === "components"
+          ? { headers: ["Territoire", ...matrix.columns.map((c) => c.label)], rows: matrix.rows.map((r) => [r.territoryName, ...r.values]) }
+          : {
+              headers: ["Territoire", ...views.map((v) => `${v.label}${v.positive ? " (favorable)" : ""}`)],
+              rows: territories.map((t) => [t.name, ...views.map((v) => v.rows.find((r) => r.territory_id === t.id)?.delta ?? null)]),
+            }
+      }
     >
+      {active === "stress" && stress ? (
+        <StressMatrix
+          stress={stress}
+          scenarios={views}
+          territories={territories}
+          maxAbs={maxAbs}
+          focusId={focusId}
+          onSelect={(t, s) => navigate(`/crash-test?scenario=${encodeURIComponent(s)}&t=${encodeURIComponent(t)}#consequences`)}
+        />
+      ) : (
       <Heatmap
         matrix={matrix}
-        ramp={active === "components" ? "seq" : "exp"}
-        domain={active === "components" ? [0, 100] : [0, maxLoss]}
-        intensity={active === "components" ? undefined : Math.abs}
+        ramp="seq"
+        domain={[0, 100]}
         format={(v) => formatNumber(v, 1) ?? ""}
-        valueLabel={active === "components" ? "Score" : "Perte de Pulse Score"}
+        valueLabel="Score"
         focusId={focusId}
         onFocus={onFocus}
       />
+      )}
     </ChartFrame>
   );
 }

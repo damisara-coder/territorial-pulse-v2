@@ -240,3 +240,27 @@ def test_real_vintages_are_preserved(real_api):
     dashboard = real_api.dashboard("TNG-01")
     assert dashboard.indicator_years["tourism_activity"] == 2019  # millésime antérieur, jamais présenté comme 2024
     assert dashboard.territory.year == 2024
+
+
+@needs_real
+def test_real_stress_test_serves_every_field_the_crash_test_page_reads(real_api, engine_output):
+    """La page Crash Test lit ces champs : ils doivent arriver intacts, scénario favorable compris."""
+    stress = real_api.analytics_summary().model_dump(mode="json")["stress_test"]
+    for key in ("method", "headline", "measured_finding", "channels", "calibration", "exposure", "elasticities", "scenarios", "territories"):
+        assert key in stress, key
+    scenarios = stress["scenarios"]
+    assert len(scenarios) == len(engine_output["stress_test"]["scenarios"])
+    favourable = [s for s in scenarios.values() if s["positive"]]
+    assert favourable, "le scénario favorable du moteur doit être transmis"
+    assert all(row["delta"] >= 0 for s in favourable for row in s["territories"])
+    row_fields = {"territory_id", "tpi_before", "tpi_after", "delta", "rank_before", "rank_after", "main_channel", "indicator_changes"}
+    for scenario in scenarios.values():
+        assert scenario["story"] and scenario["shocks"]
+        for row in scenario["territories"]:
+            assert row_fields <= set(row)
+    for territory in stress["territories"].values():
+        assert {"resilience", "profile", "mean_loss", "worst_scenario", "losses"} <= set(territory)
+        assert territory["territory_name"] in stress["exposure"]
+    for channel in stress["channels"]:
+        assert {"label", "detail", "calibrate_with"} <= set(stress["channels"][channel])
+        assert "status" in stress["calibration"][channel]

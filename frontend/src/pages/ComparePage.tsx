@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 
 import { ChartFrame } from "../charts/ChartFrame";
 import { GroupedBars } from "../charts/GroupedBars";
@@ -7,6 +7,8 @@ import { RadarChart } from "../charts/RadarChart";
 import { RankTrack } from "../charts/RankTrack";
 import { PriorityBadge } from "../components/data/PriorityBadge";
 import { InfoTip } from "../components/ui/InfoTip";
+import { STRESS_WARNING } from "../components/stress/StressParts";
+import { signedPoints } from "../lib/stress";
 import { AnalyticsFictiveBadge } from "../components/data/AnalyticsFictiveBadge";
 import { SourceNote } from "../components/data/SourceNote";
 import { VintageNote } from "../components/data/VintageNote";
@@ -260,7 +262,8 @@ function ExposureRadar({ data, summary }: { data: CompareResponse; summary: Anal
   }
   const present = new Set(exposures.flatMap((e) => Object.keys(e?.losses ?? {})));
   const keys = (stress ? Object.keys(stress.scenarios) : [...present]).filter((key) => present.has(key));
-  const excluded = stress ? Object.keys(stress.scenarios).filter((key) => !present.has(key)).map((key) => stress.scenarios[key]?.label ?? key) : [];
+  // Scénarios favorables (gains) : calculés par le moteur, présentés à part (le radar ne montre que des pertes).
+  const favourable = Object.entries(stress?.scenarios ?? {}).filter(([, s]) => s.positive);
   const axes = keys.map((key) => ({ key, label: stress?.scenarios[key]?.label ?? key }));
   const series = data.territories.map((t, i) => ({
     id: t.territory.territory_id,
@@ -276,7 +279,7 @@ function ExposureRadar({ data, summary }: { data: CompareResponse; summary: Anal
   return (
     <ChartFrame
       title="Exposition aux chocs extérieurs"
-      subtitle="Points de Pulse Score perdus si chaque scénario se produisait (crash-test du module d'analyse). Plus la forme est grande, plus le territoire est exposé."
+      subtitle="Points de Pulse Score perdus dans chaque scénario de crise (crash-test du module d'analyse). Plus la forme est grande, plus le territoire est exposé. Le scénario favorable figure sous le graphique."
       legend={data.territories.map((t, i) => (
         <span key={t.territory.territory_id} className="flex items-center gap-1.5">
           <Swatch index={i} /> {t.territory.territory_name}
@@ -286,13 +289,33 @@ function ExposureRadar({ data, summary }: { data: CompareResponse; summary: Anal
         <>
           {share && <strong className="font-medium text-fictive-text">{share.hypotheses} canaux sur {share.total} reposent sur des hypothèses d'analyste. </strong>}
           {stress?.method}
-          {excluded.length > 0 && ` Scénarios sans perte calculée, non affichés : ${excluded.join(", ")}.`}
+          {` ${STRESS_WARNING} `}
+          <Link to={`/crash-test?t=${encodeURIComponent(data.territories[0]?.territory.territory_id ?? "")}`} className="font-medium text-pulse-strong hover:underline">
+            Analyse complète dans le Crash Test géopolitique
+          </Link>
         </>
       }
       csv={{ headers: ["Scénario", ...series.map((s) => s.name)], rows: axes.map((axis, i) => [axis.label, ...series.map((s) => s.values[i] ?? null)]) }}
       delay={1}
     >
       <RadarChart axes={axes} series={series} max={Math.ceil(max)} unit="pts perdus" />
+      {favourable.map(([key, scenario]) => (
+        <div key={key} className="mt-4 rounded-control border border-pulse/40 bg-pulse-wash/40 p-3">
+          <p className="text-caption font-medium text-pulse-strong">Scénario favorable : {scenario.label}</p>
+          <ul className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
+            {data.territories.map((t, i) => {
+              const row = scenario.territories.find((r) => r.territory_id === t.territory.territory_id);
+              return (
+                <li key={t.territory.territory_id} className="flex items-center gap-1.5 text-small">
+                  <Swatch index={i} />
+                  <span className="text-ink">{t.territory.territory_name}</span>
+                  <span className="font-semibold text-pulse-strong tabular-nums">{row ? signedPoints(row.delta) : "non calculé"}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
     </ChartFrame>
   );
 }

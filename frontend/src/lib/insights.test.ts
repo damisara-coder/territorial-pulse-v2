@@ -95,6 +95,26 @@ describe("parcours de présentation", () => {
     expect(steps[6]?.text).toContain("4 recommandations de priorité haute");
   });
 
+  it("adds a crash-test step built from the engine's stress test", () => {
+    const withStress = {
+      ...summary,
+      stress_test: {
+        headline: "TB est le territoire le plus exposé.",
+        scenarios: { closure: { positive: false }, boom: { positive: true } },
+        territories: {
+          A: { territory_name: "TA", mean_loss: -1, resilience: 100, profile: "p", worst_scenario: "boom", worst_scenario_label: "", worst_loss: -1 },
+          B: { territory_name: "TB", mean_loss: -9.5, resilience: 0, profile: "p", worst_scenario: "closure", worst_scenario_label: "", worst_loss: -25 },
+        },
+      },
+    } as unknown as AnalyticsSummaryResponse;
+    const steps = buildPresentationSteps(ranking, withStress, 4);
+    const crash = steps.find((s) => s.id === "crash");
+    expect(steps.map((s) => s.id)).toEqual(["region", "leader", "fragile", "sheet", "compare", "crash", "profiles", "decisions"]);
+    expect(crash).toMatchObject({ to: "/crash-test?scenario=closure&t=B", anchor: "comparateur" });
+    expect(crash?.text).toContain("TB est le territoire le plus exposé.");
+    expect(crash?.text).toContain("2 scénarios simulés par le moteur, dont 1 favorable");
+  });
+
   it("stays truthful when data is missing", () => {
     const steps = buildPresentationSteps([], null, null);
     expect(steps.map((s) => s.id)).toEqual(["region", "profiles", "decisions"]);

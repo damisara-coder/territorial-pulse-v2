@@ -5,6 +5,7 @@ import { DataStatusProvider } from "./context/DataStatusContext";
 import { PresentationProvider } from "./context/Presentation";
 import { AnalysesPage } from "./pages/AnalysesPage";
 import { ComparePage } from "./pages/ComparePage";
+import { CrashTestPage } from "./pages/CrashTestPage";
 import { DecisionPage } from "./pages/DecisionPage";
 import { MethodologyPage } from "./pages/MethodologyPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
@@ -21,6 +22,7 @@ export function App() {
             <Route index element={<OverviewPage />} />
             <Route path="analyses" element={<AnalysesPage />} />
             <Route path="comparer" element={<ComparePage />} />
+            <Route path="crash-test" element={<CrashTestPage />} />
             <Route path="decisions" element={<DecisionPage />} />
             {/* Ancienne adresse de la liste des recommandations : même contenu, même filtre ?priorite= */}
             <Route path="recommandations" element={<DecisionPage />} />

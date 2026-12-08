@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { seqColor, stepBounds, stepOf, textOnStep } from "./colors";
+import { divergingFill, lossColor, rampColor, seqColor, stepBounds, stepOf, textOnStep } from "./colors";
 
 describe("échelles de couleur", () => {
   it("bins values into 5 steps within the domain", () => {
@@ -16,5 +16,19 @@ describe("échelles de couleur", () => {
     expect(seqColor(4)).toBe("var(--color-seq-5)");
     expect(textOnStep(0)).toBe("var(--color-on-strong)");
     expect(textOnStep(3)).toBe("var(--color-on-bright)");
+  });
+});
+
+describe("pertes et gains du crash-test", () => {
+  it("colours a loss in coral and a gain in teal, by magnitude", () => {
+    expect(divergingFill(-25, 25)).toEqual({ background: "var(--color-loss-5)", color: "var(--color-on-bright)", step: 4 });
+    expect(divergingFill(-1, 25)).toEqual({ background: "var(--color-loss-1)", color: "var(--color-on-strong)", step: 0 });
+    expect(divergingFill(5.5, 25)).toMatchObject({ background: "var(--color-seq-2)", step: 1 });
+    expect(lossColor(9)).toBe("var(--color-loss-5)");
+    expect(rampColor("exp", 0)).toBe("var(--color-exp-1)");
+  });
+
+  it("keeps an exact zero neutral (no shock felt), never coloured as a loss", () => {
+    expect(divergingFill(0, 25)).toEqual({ background: "var(--color-surface-3)", color: "var(--color-ink-2)", step: null });
   });
 });

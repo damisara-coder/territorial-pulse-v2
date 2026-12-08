@@ -12,9 +12,10 @@ import { PriorityBadge } from "../components/data/PriorityBadge";
 import { Icon, type IconName } from "../components/ui/Icon";
 import { formatCoverage } from "../lib/analytics";
 import { cn } from "../lib/cn";
-import { SEQ_STEPS, seqColor, stepBounds, stepOf } from "../lib/colors";
+import { SEQ_STEPS, rampColor, seqColor, stepOf } from "../lib/colors";
 import { formatRank, formatScore } from "../lib/format";
 import { kmPerLonDegree, largestPolygon, niceScaleKm, rewindGeometry } from "../lib/geo";
+import { layerColor, layerStep, legendBounds, pulseLayer, type MapLayer } from "../lib/mapLayers";
 import { motionDuration } from "../lib/motion";
 import { byPriority } from "../lib/insights";
 import { calloutEnd, labelBox, placeLabels } from "../lib/labels";
@@ -38,6 +39,8 @@ interface TerritoryMapProps {
   /** Commandes facultatives affichées avec le zoom. */
   fullscreen?: { active: boolean; onToggle: () => void };
   panel?: { open: boolean; onToggle: () => void };
+  /** Couche de couleur (Pulse Score par défaut) : résilience, perte, gain, exposition à un canal. */
+  layer?: MapLayer;
 }
 
 type Props = { territory_id: string; territory_name?: string };
@@ -54,7 +57,7 @@ const DOMAIN = [0, 100] as const;
  * Clic = focus (la carte se recentre sur le territoire si « Suivre la sélection » est actif) ;
  * double-clic ou Entrée = fiche du territoire.
  */
-export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds = null, height: fixedHeight, onFocus, onOpen, fullscreen, panel }: TerritoryMapProps) {
+export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds = null, height: fixedHeight, onFocus, onOpen, fullscreen, panel, layer }: TerritoryMapProps) {
   const { ref, width } = useElementWidth<HTMLDivElement>(720);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const zoomRef = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null);
@@ -70,6 +73,12 @@ export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds
   const height = fixedHeight ?? Math.round(Math.max(340, Math.min(560, width * 0.7)));
 
   const byId = useMemo(() => new Map(rows.map((row) => [row.territory.territory_id, row])), [rows]);
+  const active = useMemo(() => layer ?? pulseLayer(rows), [layer, rows]);
+  // Nouvelle couche : la mise en évidence d'une classe de la légende ne s'applique plus.
+  useEffect(() => {
+    setLegendLock(null);
+    setLegendHover(null);
+  }, [active.id]);
   const territories = useMemo(
     () =>
       ({
@@ -194,11 +203,7 @@ export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds
     return niceScaleKm(((b[0] - a[0]) * k) / (0.5 * kmPerLonDegree(lat)));
   }, [projection, width, height, k]);
 
-  const scoreOf = (id: string) => byId.get(id)?.analytics?.pulse_score ?? null;
-  const stepFor = (id: string) => {
-    const score = scoreOf(id);
-    return score === null ? null : stepOf(score, DOMAIN);
-  };
+  const stepFor = (id: string) => layerStep(active, active.value(id));
   const legendStep = legendLock ?? legendHover;
   const isDimmed = (id: string) => (visibleIds !== null && !visibleIds.has(id)) || (legendStep !== null && stepFor(id) !== legendStep);
 
@@ -230,18 +235,20 @@ export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds
       ];
     });
     return placeLabels(candidates, { width, height });
-  }, [territories, anchors, transform, focusId, hoverId, byId, width, height, regionCenter, visibleIds, legendStep]);
+  }, [territories, anchors, transform, focusId, hoverId, byId, width, height, regionCenter, visibleIds, legendStep, active]);
 
   const counts = useMemo(() => {
     const result = Array.from({ length: SEQ_STEPS }, () => 0);
     let missing = 0;
+    let zero = 0;
     for (const feature of territories.features) {
       const step = stepFor(feature.properties.territory_id);
       if (step === null) missing += 1;
+      else if (step === "zero") zero += 1;
       else result[step] = (result[step] ?? 0) + 1;
     }
-    return { result, missing };
-  }, [territories, byId]);
+    return { result, missing, zero };
+  }, [territories, active]);
 
   const tooltipFor = (id: string, fallbackName: string): ReactNode => {
     const row = byId.get(id);
@@ -250,12 +257,22 @@ export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds
     const interval = row?.rank?.rank_interval;
     const total = row?.rank?.total ?? 0;
     const top = a ? byPriority(a.recommendations)[0] : undefined;
+    const layerText = active.kind === "pulse" ? null : active.text(id);
     return (
       <div className="flex flex-col gap-2">
         <div>
           <p className="font-semibold text-ink">{row?.territory.territory_name ?? fallbackName}</p>
           {a?.typology && <p className="text-caption text-ink-3">{a.typology}</p>}
         </div>
+        {active.kind !== "pulse" && (
+          <div className="rounded-control border border-line bg-surface-2/60 px-2.5 py-1.5">
+            <p className="text-caption text-ink-3">{active.title}</p>
+            <p className="text-small font-semibold text-ink tabular-nums">
+              {active.valueLabel} : {layerText ?? "non disponible"}
+            </p>
+            {active.hatched && <p className="text-caption text-fictive-text">Valeur d'hypothèse d'analyste</p>}
+          </div>
+        )}
         <div className="flex items-end justify-between gap-3">
           <p className="flex items-baseline gap-1">
             <span className="text-title font-semibold text-pulse-strong tabular-nums">{score === null ? "—" : formatScore(score)}</span>
@@ -337,6 +354,9 @@ export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds
                 <feMergeNode in="SourceGraphic" />
               </feMerge>
             </filter>
+            <pattern id="map-hypothesis" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(135)">
+              <line x1="0" y1="0" x2="0" y2="7" stroke="var(--color-paper)" strokeOpacity="0.55" strokeWidth="2" />
+            </pattern>
             <radialGradient id="map-vignette" cx="50%" cy="45%" r="70%">
               <stop offset="0%" stopColor="var(--color-pulse)" stopOpacity="0.07" />
               <stop offset="100%" stopColor="var(--color-paper)" stopOpacity="0" />
@@ -369,7 +389,7 @@ export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds
                 <path
                   key={id}
                   d={path(feature) ?? undefined}
-                  fill={score === null ? "url(#map-missing)" : seqColor(stepOf(score, DOMAIN))}
+                  fill={layerColor(active, active.value(id))}
                   fillOpacity={isDimmed(id) ? 0.2 : 1}
                   stroke="var(--color-paper)"
                   strokeWidth={1.1 / k}
@@ -377,7 +397,7 @@ export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds
                   tabIndex={0}
                   role="button"
                   aria-pressed={id === focusId}
-                  aria-label={`${name} : Pulse Score ${score === null ? "non disponible" : formatScore(score)}${row?.rank ? `, ${formatRank(row.rank.position)} sur ${row.rank.total}` : ""}`}
+                  aria-label={`${name} : ${active.kind === "pulse" ? `Pulse Score ${score === null ? "non disponible" : formatScore(score)}` : `${active.valueLabel} ${active.text(id) ?? "non disponible"}`}${row?.rank ? `, ${formatRank(row.rank.position)} sur ${row.rank.total}` : ""}`}
                   className="map-territory animate-fade cursor-pointer outline-none"
                   style={{ animationDelay: `${index * 70}ms` }}
                   onClick={() => onFocus(id)}
@@ -399,6 +419,15 @@ export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds
                 />
               );
             })}
+
+            {/* Couche d'hypothèses : hachures par-dessus la couleur (la valeur reste lisible) */}
+            {active.hatched && (
+              <g aria-hidden="true" className="pointer-events-none">
+                {territories.features.map((feature) => (
+                  <path key={feature.properties.territory_id} d={path(feature) ?? undefined} fill="url(#map-hypothesis)" />
+                ))}
+              </g>
+            )}
 
             {/* Survol : liseré teal lumineux, dessiné au-dessus des voisins */}
             {hoverFeature && (
@@ -446,7 +475,7 @@ export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds
             {placed.map((label) => {
               const row = byId.get(label.id);
               const name = row?.territory.territory_name ?? label.id;
-              const score = row?.analytics?.pulse_score;
+              const value = active.text(label.id);
               const [ex, ey] = calloutEnd(label.anchorX, label.anchorY, labelBox(label.x, label.y, name.length * 6.2 + 8));
               return (
                 <g key={label.id} className="map-label-group">
@@ -457,12 +486,12 @@ export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds
                     </>
                   )}
                   <text x={label.x} y={label.y} textAnchor="middle" className="map-label">
-                    <tspan x={label.x} dy={typeof score === "number" ? "-0.2em" : "0.32em"} className={label.id === focusId ? "fill-focus-strong font-semibold" : "fill-ink font-medium"}>
+                    <tspan x={label.x} dy={value !== null ? "-0.2em" : "0.32em"} className={label.id === focusId ? "fill-focus-strong font-semibold" : "fill-ink font-medium"}>
                       {name}
                     </tspan>
-                    {typeof score === "number" && (
+                    {value !== null && (
                       <tspan x={label.x} dy="1.15em" className="fill-ink-2 tabular-nums">
-                        {formatScore(score)}
+                        {value}
                       </tspan>
                     )}
                   </text>
@@ -515,8 +544,10 @@ export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds
       </div>
 
       <MapLegend
+        layer={active}
         counts={counts.result}
         missing={counts.missing}
+        zero={counts.zero}
         active={legendStep}
         locked={legendLock}
         onHover={setLegendHover}
@@ -526,17 +557,23 @@ export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds
   );
 }
 
+const HATCH = "repeating-linear-gradient(135deg, color-mix(in oklab, var(--color-paper) 55%, transparent) 0 2px, transparent 2px 6px)";
+
 /** Légende interactive : survol = met en évidence la classe, clic = la verrouille. */
 function MapLegend({
+  layer,
   counts,
   missing,
+  zero,
   active,
   locked,
   onHover,
   onLock,
 }: {
+  layer: MapLayer;
   counts: number[];
   missing: number;
+  zero: number;
   active: number | null;
   locked: number | null;
   onHover: (step: number | null) => void;
@@ -544,10 +581,12 @@ function MapLegend({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <span className="text-caption text-ink-3">Pulse Score</span>
-      <div className="flex flex-wrap gap-1" role="group" aria-label="Classes de Pulse Score : survolez ou cliquez pour mettre en évidence">
+      <span className="text-caption text-ink-3">{layer.valueLabel}</span>
+      <div className="flex flex-wrap gap-1" role="group" aria-label={`Classes de ${layer.valueLabel.toLowerCase()} : survolez ou cliquez pour mettre en évidence`}>
         {counts.map((count, step) => {
-          const [low, high] = stepBounds(step, DOMAIN);
+          const [lowValue, highValue] = legendBounds(layer, step);
+          const low = layer.format(lowValue);
+          const high = layer.format(highValue);
           return (
             <button
               key={step}
@@ -566,7 +605,10 @@ function MapLegend({
                 locked === step && "ring-1 ring-pulse-strong",
               )}
             >
-              <span className="h-2.5 w-12 rounded-full transition-transform duration-200 group-hover:scale-y-125" style={{ backgroundColor: seqColor(step) }} />
+              <span
+                className="h-2.5 w-12 rounded-full transition-transform duration-200 group-hover:scale-y-125"
+                style={{ backgroundColor: rampColor(layer.ramp, step), backgroundImage: layer.hatched ? HATCH : undefined }}
+              />
               <span className="text-caption text-ink-2 tabular-nums">
                 {low}–{high}
                 <span className="ml-1 text-ink-3">({count})</span>
@@ -575,11 +617,17 @@ function MapLegend({
           );
         })}
       </div>
+      {zero > 0 && (
+        <span className="flex items-center gap-1.5 text-caption text-ink-2">
+          <span className="h-2.5 w-6 rounded-full bg-surface-3" /> aucune variation ({zero})
+        </span>
+      )}
       {missing > 0 && (
         <span className="flex items-center gap-1.5 text-caption text-ink-2">
           <span className="bg-hatch-missing h-2.5 w-6 rounded-full" /> non mesuré ({missing})
         </span>
       )}
+      {layer.hatched && <span className="text-caption text-fictive-text">Hachures : valeurs d'hypothèse d'analyste</span>}
       {locked !== null && (
         <button type="button" onClick={() => onLock(locked)} className="text-caption text-pulse-strong hover:underline">
           Tout afficher
