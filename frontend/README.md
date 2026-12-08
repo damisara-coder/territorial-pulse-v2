@@ -61,6 +61,7 @@ src/
 | `/` | Indicateurs clés, exploration cartographique (carte, panneau du territoire masquable, plein écran, navigation précédent / suivant), classement animé | `/api/dashboard`, `/api/ranking`, `/api/analytics/summary`, `/api/geo/territories` |
 | `/analyses` | Matrice territoires × composantes (ou × scénarios du crash-test), nuage de points à axes choisis | `/api/dashboard/{id}` pour chaque territoire, `/api/analytics/summary` |
 | `/comparer?ids=` | Studio de 2 à 3 territoires : scores et intervalles de rang, écarts sur les composantes mesurées, forces et vigilance, exposition aux chocs (radar), composantes, indicateurs | `/api/compare`, `/api/analytics/summary` |
+| `/crash-test?scenario=&t=` | Crash Test géopolitique : vue globale des risques, 7 scénarios (dont le favorable), comparateur à barres divergentes, matrices territoires × scénarios et × canaux, conséquences détaillées, carte à couches, résilience, canaux et calibration | `/api/analytics/summary` (`stress_test`), `/api/dashboard/{id}`, `/api/geo/territories`, `/api/ranking` |
 | `/decisions` | Forces, fragilités, fiabilité, résilience, levier et recommandations par territoire | `/api/dashboard/{id}`, `/api/recommendations` |
 | `/territoires/:id` | Fiche en sections (synthèse, composantes, forces et vigilance, recommandations, moteur, indicateurs) avec sommaire collant et navigation précédent / suivant (← →) | `/api/dashboard/{id}`, `/api/indicators/{id}`, `/api/recommendations/{id}`, `/api/ranking` |
 
@@ -103,6 +104,31 @@ Les scénarios sans aucune perte calculée sont retirés et cités en note.
   système demande moins d'animations (`index.css`, `lib/motion.ts`). La bibliothèque Motion
   n'est pas utilisée : elle n'a pas pu être installée ni vérifiée lors de cette étape. Les
   entrées de page sont centralisées dans `AppShell` (`page-enter`) pour pouvoir l'y brancher.
+
+### Crash test géopolitique
+
+Lecture du bloc `stress_test` du moteur (Personne 2), transmis tel quel par
+`/api/analytics/summary` et typé dans `types/contracts.ts` (`StressTest`, `StressScenario`,
+`StressScenarioRow`, `StressTerritory`, `StressChannel`, `StressCalibration`).
+
+- `lib/stress.ts` (testé) : scénarios triés, territoires les plus touchés, résilience,
+  conséquences d'un scénario pour un territoire (canal principal, exposition, indicateurs),
+  statut de calibration (mesuré, proxy, hypothèse), indicateurs réellement touchés.
+  Aucun score n'est recalculé.
+- Le scénario favorable (`positive: true`, Nearshoring 2030) est affiché comme un **gain** ;
+  il n'entre ni dans les pertes ni dans la résilience, comme dans le moteur. Une variation de 0
+  est un résultat calculé (aucun choc ressenti), affichée en gris, jamais comme une absence.
+- Couleurs : pertes en corail (`--color-loss-1..5`, rampe validée), gains en teal, exposition
+  en violet ; hachures = hypothèse d'analyste.
+- `lib/mapLayers.ts` (testé) : couches de la carte (Pulse Score, résilience, perte, gain,
+  exposition à un canal), sélectionnées par `components/stress/MapLayerPicker.tsx`, sur la carte
+  d'accueil comme sur la page Crash Test. Géométries et interactions inchangées.
+- Composants : `charts/DivergingBars`, `charts/StressMatrix`, `charts/ExposureMatrix`,
+  `charts/Resilience` (classement et quadrant des profils), `components/stress/StressParts`
+  (avertissement, cartes de scénario, conséquences, canaux).
+- Le crash-test apparaît aussi dans les fiches territoires (section « Crash test »), le Centre
+  de décision (matrice des risques), la Méthodologie (méthode et calibration), l'Explorer, le
+  Studio de comparaison et le mode présentation.
 
 ### Carte
 

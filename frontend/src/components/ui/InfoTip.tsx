@@ -11,7 +11,7 @@ export function InfoTip({ label, children }: { label: string; children: ReactNod
       </button>
       <span
         role="tooltip"
-        className="pointer-events-none invisible absolute top-full left-1/2 z-30 mt-2 w-72 -translate-x-1/2 rounded-control border border-line-strong bg-surface-3 px-3 py-2 text-caption font-normal text-ink opacity-0 shadow-xl transition-opacity duration-150 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100"
+        className="pointer-events-none absolute top-full left-1/2 z-30 mt-2 hidden w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2 animate-fade rounded-control border border-line-strong bg-surface-3 px-3 py-2 text-caption font-normal text-ink shadow-xl group-focus-within:block group-hover:block"
       >
         {children}
       </span>

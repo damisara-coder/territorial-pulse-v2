@@ -23,6 +23,7 @@ const PATHS = {
   target: "M12 3v3m0 12v3M3 12h3m12 0h3m-9 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z",
   present: "M4 5h16v10H4V5Zm8 10v4m-4 0h8M10 8.5v3.5l3-1.75-3-1.75Z",
   info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-5v-4.5m0-3h.01",
+  stress: "M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z",
 } as const;
 
 export type IconName = keyof typeof PATHS;

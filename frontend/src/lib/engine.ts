@@ -204,8 +204,6 @@ export interface MatrixColumn {
 
 export interface Matrix {
   columns: MatrixColumn[];
-  /** Colonnes connues du moteur mais sans aucune valeur pour ce panel (retirées, signalées en note). */
-  excluded?: string[];
   rows: Array<{ territoryId: string; territoryName: string; values: Array<number | null> }>;
 }
 
@@ -225,26 +223,6 @@ export function componentMatrix(rows: DashboardResponse[], weights: Record<strin
       territoryName: row.territory.territory_name,
       values: keys.map((key) => num(row.analytics?.scores[key])),
     })),
-  };
-}
-
-/** Territoires × scénarios du crash-test (pertes de Pulse Score, en points). */
-export function exposureMatrix(rows: DashboardResponse[], stress: StressTest | null | undefined): Matrix {
-  const present = new Set(rows.flatMap((row) => Object.keys(readExposure(row.analytics)?.losses ?? {})));
-  const all = stress ? Object.keys(stress.scenarios) : [...present];
-  const keys = all.filter((key) => present.has(key));
-  const label = (key: string) => stress?.scenarios[key]?.label ?? key;
-  return {
-    columns: keys.map((key) => ({ key, label: label(key), note: null })),
-    excluded: all.filter((key) => !present.has(key)).map(label),
-    rows: rows.map((row) => {
-      const losses = readExposure(row.analytics)?.losses ?? {};
-      return {
-        territoryId: row.territory.territory_id,
-        territoryName: row.territory.territory_name,
-        values: keys.map((key) => losses[key] ?? null),
-      };
-    }),
   };
 }
 

@@ -23,6 +23,9 @@ import { cn } from "../lib/cn";
 import { seqColor, stepOf } from "../lib/colors";
 import { readExposure, readGapToRegionalMean, readInvestment, readLever, readTypologyExplanation } from "../lib/engine";
 import { componentExtremes, neighbors } from "../lib/insights";
+import { maxAbsDelta, scenarioViews, signedPoints } from "../lib/stress";
+import { DivergingBars } from "../charts/DivergingBars";
+import { ConsequencePanel, StressWarning } from "../components/stress/StressParts";
 import { TrendLabel } from "../components/data/TrendLabel";
 import { EmptyState } from "../components/states/EmptyState";
 import { formatCoverage, formatRankInterval, reliabilityNotice } from "../lib/analytics";
@@ -162,6 +165,7 @@ const SECTIONS = [
   { id: "composantes", label: "Composantes" },
   { id: "forces", label: "Forces et vigilance" },
   { id: "recommandations", label: "Recommandations" },
+  { id: "crash-test", label: "Crash test" },
   { id: "moteur", label: "Moteur d'analyse" },
   { id: "indicateurs", label: "Indicateurs" },
 ] as const;
@@ -335,6 +339,63 @@ function Strengths({ data, weights }: { data: DashboardResponse; weights: Record
   );
 }
 
+/** Crash test du territoire : variation dans les 7 scénarios et explication du scénario choisi. */
+function TerritoryStress({ territoryId, summary }: { territoryId: string; summary: AnalyticsSummaryResponse | undefined }) {
+  const navigate = useNavigate();
+  const stress = summary?.stress_test ?? null;
+  const info = stress?.territories[territoryId];
+  const [chosen, setChosen] = useState<string | null>(null);
+  if (!stress || !info) {
+    return <EmptyState title="Crash test indisponible" message="Le module d'analyse n'a pas fourni de crash-test pour ce territoire : aucun scénario n'est affiché." />;
+  }
+  const views = scenarioViews(stress);
+  const scenarioKey = chosen && stress.scenarios[chosen] ? chosen : info.worst_scenario;
+  return (
+    <div className="flex flex-col gap-5">
+      <StressWarning />
+      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Fact label="Résilience (relative au panel)" hint={info.profile}>
+          {formatScore(info.resilience)} / 100
+        </Fact>
+        <Fact label="Perte moyenne (scénarios de crise)">{signedPoints(info.mean_loss)}</Fact>
+        <Fact label="Pire scénario" hint={signedPoints(info.worst_loss)}>
+          {info.worst_scenario_label}
+        </Fact>
+        <Fact label="Exposition la plus forte" hint="Canal de plus forte exposition dans le moteur">
+          {info.main_exposure_label ?? "—"}
+        </Fact>
+      </dl>
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
+        <div>
+          <p className="mb-2 text-caption text-ink-3">Variation du Pulse Score dans chaque scénario (cliquez pour l'explication)</p>
+          <DivergingBars
+            ariaLabel={`Variation du Pulse Score de ${info.territory_name} dans chaque scénario`}
+            maxAbs={maxAbsDelta(stress)}
+            selectedId={scenarioKey}
+            onSelect={setChosen}
+            rows={views.flatMap((v) => {
+              const row = v.rows.find((r) => r.territory_id === territoryId);
+              return row
+                ? [{ id: v.key, label: v.label, value: row.delta, before: row.tpi_before, after: row.tpi_after, rankBefore: row.rank_before, rankAfter: row.rank_after, hint: v.positive ? "Scénario favorable" : `rang ${row.rank_before} → ${row.rank_after}` }]
+                : [];
+            })}
+          />
+          <button
+            type="button"
+            onClick={() => navigate(`/crash-test?scenario=${encodeURIComponent(scenarioKey)}&t=${encodeURIComponent(territoryId)}`)}
+            className="mt-3 inline-flex items-center gap-1.5 text-small font-medium text-pulse-strong hover:underline"
+          >
+            <Icon name="stress" /> Ouvrir dans le Crash Test géopolitique
+          </button>
+        </div>
+        <div className="rounded-panel border border-line p-4">
+          <ConsequencePanel stress={stress} scenarioKey={scenarioKey} territoryId={territoryId} indicators={summary?.methodology?.indicators} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** Informations complémentaires du moteur : priorité d'investissement, exposition aux chocs, méthode. */
 function EngineDetails({ data, summary }: { data: DashboardResponse; summary: AnalyticsSummaryResponse | undefined }) {
   const analytics = data.analytics;
@@ -479,6 +540,12 @@ export function TerritoryPage() {
             >
               {(data) => <RecommendationsList data={data} />}
             </AsyncContent>
+          </Panel>
+        </section>
+
+        <section id="crash-test" className="section-anchor">
+          <Panel title="Crash test géopolitique" description="Ce que deviendrait le Pulse Score du territoire dans chacun des 7 scénarios du module d'analyse, et pourquoi." actions={<AnalyticsFictiveBadge />}>
+            <TerritoryStress territoryId={territoryId} summary={summary.data} />
           </Panel>
         </section>
 

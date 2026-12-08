@@ -1,5 +1,10 @@
 import { useMemo, type ReactNode } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
+
+import { ChartFrame } from "../charts/ChartFrame";
+import { DivergingLegend, StressMatrix } from "../charts/StressMatrix";
+import { STRESS_WARNING } from "../components/stress/StressParts";
+import { maxAbsDelta, scenarioViews } from "../lib/stress";
 
 import { AnalyticsFictiveBadge } from "../components/data/AnalyticsFictiveBadge";
 import { PriorityBadge } from "../components/data/PriorityBadge";
@@ -142,6 +147,7 @@ export function DecisionPage() {
   const { rows } = usePanel();
   const summary = useApiQuery(endpoints.analyticsSummary());
   const stress = summary.data?.stress_test;
+  const navigate = useNavigate();
 
   const ordered = useMemo(() => {
     const list = filterByProfile(rows.data ?? [], profile);
@@ -178,6 +184,31 @@ export function DecisionPage() {
             {stress.headline}
             {stress.measured_finding && <span className="mt-1 block text-ink-2">{stress.measured_finding}</span>}
           </Notice>
+        )}
+        {stress && ordered.length > 0 && (
+          <ChartFrame
+            title="Carte des risques : où chaque choc frapperait"
+            subtitle="Variation du Pulse Score de chaque territoire dans les 7 scénarios du crash-test (pertes en corail, gains en teal), dans l'ordre des cartes ci-dessous. Cliquez sur une case pour comprendre le résultat."
+            legend={<DivergingLegend maxAbs={maxAbsDelta(stress)} />}
+            footnote={
+              <>
+                {STRESS_WARNING}{" "}
+                <Link to="/crash-test" className="font-medium text-pulse-strong hover:underline">
+                  Ouvrir le Crash Test géopolitique
+                </Link>
+              </>
+            }
+          >
+            <StressMatrix
+              compact
+              stress={stress}
+              scenarios={scenarioViews(stress)}
+              territories={ordered.map((r) => ({ id: r.territory.territory_id, name: r.territory.territory_name }))}
+              maxAbs={maxAbsDelta(stress)}
+              focusId={focusId}
+              onSelect={(t, sc) => navigate(`/crash-test?scenario=${encodeURIComponent(sc)}&t=${encodeURIComponent(t)}#consequences`)}
+            />
+          </ChartFrame>
         )}
         <p className="text-small text-ink-2">
           Territoires classés par priorité d'investissement (module d'analyse){focusId ? ", le territoire en focus en premier" : ""}.

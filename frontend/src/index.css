@@ -80,6 +80,16 @@
   --color-exp-4: #c4b5fd;
   --color-exp-5: #ddd6fe;
 
+  /* Pertes de Pulse Score (crash-test) : corail, intensité croissante avec la perte.
+     Rampe validée (validate_palette.js --ordinal, fond #17263b) : une teinte, luminosité
+     monotone, extrémité la plus sombre à 2,51:1. Avec la rampe teal des gains, les deux pôles
+     restent distincts en daltonisme (ΔE 16). Le texte est blanc sur loss-1, sombre ensuite. */
+  --color-loss-1: #ad3b38;
+  --color-loss-2: #d0504a;
+  --color-loss-3: #e96a5e;
+  --color-loss-4: #f58a7b;
+  --color-loss-5: #fbb0a3;
+
   --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --text-caption: 0.75rem;

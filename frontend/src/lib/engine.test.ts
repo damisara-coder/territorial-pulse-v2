@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import type { DashboardResponse, StressTest } from "../types/contracts";
 import {
   componentMatrix,
-  exposureMatrix,
   filterByProfile,
   getVariable,
   hypothesisShare,
@@ -110,16 +109,11 @@ describe("matrices de la heatmap", () => {
     expect(matrix.rows[0]?.values).toEqual([40, 60, null]);
   });
 
-  it("builds the stress-test matrix from engine scenarios", () => {
+  it("counts analyst hypotheses among crash-test channels", () => {
+    // La matrice territoires × scénarios du crash-test est construite par lib/stress.ts (testée à part).
     const stress = {
-      scenarios: { euro_recession: { label: "Récession en zone euro" }, budget_cut: { label: "Coupe budgétaire" } },
       calibration: { eu_demand: { status: "mesuré (proxy)" }, credit: { status: "hypothèse" }, border: { status: "hypothèse" } },
     } as unknown as StressTest;
-    const matrix = exposureMatrix([row("A", {}, exposure)], stress);
-    // « Coupe budgétaire » n'a aucune perte calculée pour ce panel : retirée et signalée.
-    expect(matrix.columns.map((c) => c.label)).toEqual(["Récession en zone euro"]);
-    expect(matrix.excluded).toEqual(["Coupe budgétaire"]);
-    expect(matrix.rows[0]?.values).toEqual([-4.31]);
     expect(hypothesisShare(stress)).toEqual({ hypotheses: 2, total: 3 });
   });
 });

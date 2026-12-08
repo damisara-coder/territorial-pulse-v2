@@ -7,6 +7,7 @@
 export const SEQ_STEPS = 5;
 const SEQ = ["--color-seq-1", "--color-seq-2", "--color-seq-3", "--color-seq-4", "--color-seq-5"] as const;
 const EXP = ["--color-exp-1", "--color-exp-2", "--color-exp-3", "--color-exp-4", "--color-exp-5"] as const;
+const LOSS = ["--color-loss-1", "--color-loss-2", "--color-loss-3", "--color-loss-4", "--color-loss-5"] as const;
 export const CATEGORICAL = ["var(--color-cat-1)", "var(--color-cat-2)", "var(--color-cat-3)"] as const;
 
 /** Classe (0–4) d'une valeur dans un domaine, bornée. */
@@ -25,8 +26,33 @@ export function expColor(step: number): string {
   return `var(${EXP[Math.max(0, Math.min(SEQ_STEPS - 1, step))]})`;
 }
 
+/** Perte (crash-test) : corail, plus clair = perte plus forte (même convention que les autres rampes). */
+export function lossColor(step: number): string {
+  return `var(${LOSS[Math.max(0, Math.min(SEQ_STEPS - 1, step))]})`;
+}
+
+export type Ramp = "seq" | "exp" | "loss";
+
+export function rampColor(ramp: Ramp, step: number): string {
+  return ramp === "seq" ? seqColor(step) : ramp === "exp" ? expColor(step) : lossColor(step);
+}
+
+/**
+ * Variation signée (perte ou gain de points) → fond et texte d'une case.
+ * Teal pour un gain, corail pour une perte, intensité proportionnelle à |valeur| / maxAbs ;
+ * 0 exact = fond neutre (pas de choc ressenti). null n'est jamais passé ici (non mesuré ≠ 0).
+ */
+export function divergingFill(value: number, maxAbs: number): { background: string; color: string; step: number | null } {
+  if (value === 0 || maxAbs <= 0) return { background: "var(--color-surface-3)", color: "var(--color-ink-2)", step: null };
+  const step = stepOf(Math.abs(value), [0, maxAbs]);
+  return value > 0
+    ? { background: seqColor(step), color: textOnStep(step, "seq"), step }
+    : { background: lossColor(step), color: textOnStep(step, "loss"), step };
+}
+
 /** Couleur du texte posé sur une case colorée : claire sur les 2 teintes foncées, sombre sinon (contrastes vérifiés). */
-export function textOnStep(step: number, ramp: "seq" | "exp" = "seq"): string {
+export function textOnStep(step: number, ramp: Ramp = "seq"): string {
+  if (ramp === "loss") return step <= 0 ? "var(--color-on-strong)" : "var(--color-on-bright)";
   if (ramp === "exp") return step <= 1 ? "var(--color-on-strong)" : "var(--color-on-bright)";
   return step <= 1 ? "var(--color-on-strong)" : "var(--color-on-bright)";
 }

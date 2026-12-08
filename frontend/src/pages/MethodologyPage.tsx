@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router";
 
+import { ChannelPanel, StressWarning } from "../components/stress/StressParts";
+import { channelCounts, shockedIndicators } from "../lib/stress";
 import { PageHeader } from "../components/layout/PageHeader";
 import { AsyncContent } from "../components/states/AsyncContent";
 import { Badge } from "../components/ui/Badge";
@@ -13,7 +16,7 @@ import { describeSource } from "../lib/dataNature";
 import { formatDate, formatNumber } from "../lib/format";
 import { INDICATORS, getScoreDimension } from "../lib/indicatorCatalog";
 import { endpoints } from "../services/endpoints";
-import type { AnalyticsSummaryResponse, EngineIndicator, HealthResponse, SourceStatus } from "../types/contracts";
+import type { AnalyticsSummaryResponse, EngineIndicator, HealthResponse, SourceStatus, StressTest } from "../types/contracts";
 
 function SourceRow({ label, producer, status }: { label: string; producer: string; status: SourceStatus }) {
   return (
@@ -244,6 +247,24 @@ function EngineIndicators({ summary }: { summary: AnalyticsSummaryResponse }) {
   );
 }
 
+/** Décompte mesuré / proxy / hypothèse et indicateurs réellement touchés par les chocs. */
+function StressCalibrationSummary({ stress }: { stress: StressTest }) {
+  const counts = channelCounts(stress);
+  const { affected, inert } = shockedIndicators(stress);
+  return (
+    <ul className="flex flex-col gap-1 text-small text-ink-2">
+      <li>
+        Canaux : {counts.measured} mesuré{counts.measured > 1 ? "s" : ""}, {counts.proxy} proxy mesuré{counts.proxy > 1 ? "s" : ""}, {counts.hypothesis} hypothèse{counts.hypothesis > 1 ? "s" : ""} d'analyste
+        {counts.unknown > 0 ? `, ${counts.unknown} sans statut` : ""} (sur {counts.total}).
+      </li>
+      <li>Indicateurs effectivement touchés par les chocs avec les données actuelles : {affected.join(", ") || "aucun"}.</li>
+      {inert.length > 0 && <li>Prévus par les élasticités mais absents des données (sans effet) : {inert.join(", ")}.</li>}
+      <li>Les scores étant bornés entre 0 et 100, un indicateur déjà au plancher ne peut plus baisser : la perte d'un territoire fragile peut être sous-estimée.</li>
+      <li>La résilience (0–100) est relative au panel des 8 territoires ; ce n'est pas une probabilité de résister à un choc.</li>
+    </ul>
+  );
+}
+
 export function MethodologyPage() {
   useDocumentTitle("Méthodologie");
   const { health, nature } = useDataStatus();
@@ -275,6 +296,25 @@ export function MethodologyPage() {
               <EngineLimits summary={engine} />
             </Panel>
           </>
+        )}
+
+        {engine?.stress_test && (
+          <Panel
+            title="Crash-test géopolitique : méthode et calibration"
+            description="Comment le module d'analyse simule les chocs extérieurs, et ce qui est mesuré, approché par un proxy ou posé par hypothèse."
+            footnote={
+              <Link to="/crash-test" className="font-medium text-pulse-strong hover:underline">
+                Résultats complets dans le Crash Test géopolitique
+              </Link>
+            }
+          >
+            <div className="flex flex-col gap-4">
+              <StressWarning />
+              <p className="max-w-[90ch] text-small text-ink">{engine.stress_test.method}</p>
+              <StressCalibrationSummary stress={engine.stress_test} />
+              <ChannelPanel stress={engine.stress_test} indicators={engine.methodology?.indicators} />
+            </div>
+          </Panel>
         )}
 
         <Panel title="Lire le Pulse Score">

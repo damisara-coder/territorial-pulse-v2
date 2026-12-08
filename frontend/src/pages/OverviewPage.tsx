@@ -6,6 +6,7 @@ import { RankingChart } from "../charts/RankingChart";
 import { SourceNote } from "../components/data/SourceNote";
 import { PageHeader } from "../components/layout/PageHeader";
 import { AsyncContent } from "../components/states/AsyncContent";
+import { useMapLayer } from "../components/stress/MapLayerPicker";
 import { TerritoryExplorer } from "../components/territory/TerritoryExplorer";
 import { KpiCard } from "../components/ui/KpiCard";
 import { Notice } from "../components/ui/Notice";
@@ -42,6 +43,7 @@ export function OverviewPage() {
     () => (profile ? new Set(filterByProfile(panel, profile).map((r) => r.territory.territory_id)) : null),
     [panel, profile],
   );
+  const map = useMapLayer(engine?.stress_test, panel);
   const openSheet = (id: string) => navigate(withGlobals(`/territoires/${encodeURIComponent(id)}`));
   const meta = ranking.data?.meta;
 
@@ -101,6 +103,8 @@ export function OverviewPage() {
           visibleIds={visibleIds}
           onFocus={setFocus}
           onOpen={openSheet}
+          layer={map.layer}
+          layerControls={map.controls}
           attribution={geo.data?.available ? <BoundariesNote geo={geo.data} /> : "Les limites géographiques sont produites par le pipeline de données (Personne 1)."}
           csv={
             ranking.data && {

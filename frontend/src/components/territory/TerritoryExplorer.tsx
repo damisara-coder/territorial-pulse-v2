@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { ChartFrame } from "../../charts/ChartFrame";
 import { RampLegend } from "../../charts/Heatmap";
 import { cn } from "../../lib/cn";
+import type { MapLayer } from "../../lib/mapLayers";
 import { MapFallbackGrid } from "../../maps/MapFallbackGrid";
 import { TerritoryMap } from "../../maps/TerritoryMap";
 import type { DashboardResponse, GeoResponse, RankingItem } from "../../types/contracts";
@@ -24,6 +25,11 @@ interface TerritoryExplorerProps {
   /** Provenance des limites (attribution obligatoire). */
   attribution: ReactNode;
   csv?: Parameters<typeof ChartFrame>[0]["csv"];
+  /** Couche de couleur de la carte (Pulse Score par défaut) et son sélecteur. */
+  layer?: MapLayer;
+  layerControls?: ReactNode;
+  /** Identifiant de l'ancre (défilement du mode présentation). */
+  anchorId?: string;
 }
 
 function useWindowHeight(): number {
@@ -40,7 +46,7 @@ function useWindowHeight(): number {
  * Exploration territoriale : carte, panneau du territoire en focus (masquable), navigation
  * précédent / suivant et mode plein écran (API Fullscreen si disponible, sinon calque fixe).
  */
-export function TerritoryExplorer({ geo, rows, ranking, focus, selectedId, visibleIds, onFocus, onOpen, attribution, csv }: TerritoryExplorerProps) {
+export function TerritoryExplorer({ geo, rows, ranking, focus, selectedId, visibleIds, onFocus, onOpen, attribution, csv, layer, layerControls, anchorId = "exploration" }: TerritoryExplorerProps) {
   const box = useRef<HTMLDivElement | null>(null);
   const [full, setFull] = useState(false);
   const [panelOpen, setPanelOpen] = useState(true);
@@ -94,6 +100,7 @@ export function TerritoryExplorer({ geo, rows, ranking, focus, selectedId, visib
       height={mapHeight}
       onFocus={onFocus}
       onOpen={onOpen}
+      layer={layer}
       fullscreen={{ active: full, onToggle: toggleFull }}
       panel={{ open: panelOpen, onToggle: () => setPanelOpen((open) => !open) }}
     />
@@ -123,9 +130,10 @@ export function TerritoryExplorer({ geo, rows, ranking, focus, selectedId, visib
       <div ref={box} className="fixed inset-0 z-50 flex flex-col gap-3 bg-paper p-3 sm:p-4" role="dialog" aria-modal="true" aria-label="Exploration de la carte en plein écran">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-title font-semibold text-ink">Exploration territoriale</h2>
+            <h2 className="text-title font-semibold text-ink">{layer && layer.kind !== "pulse" ? layer.title : "Exploration territoriale"}</h2>
             <p className="text-caption text-ink-3">← → : territoire précédent ou suivant · Échap : quitter le plein écran</p>
           </div>
+          {layerControls}
           <button type="button" onClick={exit} className="inline-flex items-center gap-2 rounded-control border border-line-strong px-3 py-1.5 text-small text-ink transition-all hover:bg-surface-2 active:scale-[0.98]">
             <Icon name="exitFullscreen" /> Quitter le plein écran
           </button>
@@ -142,10 +150,16 @@ export function TerritoryExplorer({ geo, rows, ranking, focus, selectedId, visib
   }
 
   return (
-    <div ref={box} id="exploration" className={cn("grid scroll-mt-4 items-start gap-5", panelOpen && "xl:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]")}>
+    <div ref={box} id={anchorId} className={cn("grid scroll-mt-4 items-start gap-5", panelOpen && "xl:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]")}>
       <ChartFrame
-        title="Pulse Score par territoire"
-        subtitle="Plus la teinte est claire, plus le score est élevé. Cliquez sur un territoire pour le mettre en focus et zoomer dessus, double-cliquez pour ouvrir sa fiche. Survolez la légende pour isoler une classe de score."
+        title={layer?.title ?? "Pulse Score par territoire"}
+        subtitle={
+          <>
+            {layer?.note ? `${layer.note} ` : "Plus la teinte est claire, plus la valeur est élevée. "}
+            Cliquez sur un territoire pour le mettre en focus et zoomer dessus, double-cliquez pour ouvrir sa fiche. Survolez la légende pour isoler une classe.
+          </>
+        }
+        controls={layerControls}
         legend={!loading && !geo.available ? <RampLegend ramp="seq" domain={[0, 100]} label="Pulse Score" /> : undefined}
         footnote={attribution}
         csv={csv}
