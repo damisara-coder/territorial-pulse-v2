@@ -133,11 +133,10 @@ flowchart LR
 8. [Tests et assurance qualité](#s8)
 9. [Résultats clés](#s9)
 10. [Limites connues](#s10)
-11. [Feuille de route](#s11)
-12. [Démarrage rapide](#s12)
-13. [Structure du dépôt](#s13)
-14. [Chronologie](#s14)
-15. [Avertissements d'interprétation](#s15)
+11. [Démarrage rapide](#s11)
+12. [Structure du dépôt](#s12)
+13. [Chronologie](#s13)
+14. [Avertissements d'interprétation](#s14)
 
 </details>
 
@@ -827,25 +826,10 @@ $$
 
 ---
 
-<a id="s11"></a>
-
-## 11. Feuille de route
-
-- [ ] **Fusionner** `features/analytics-engine` dans `main`, aligner `dev`, ajouter `OBS-TOUR-MANUEL` au catalogue des sources
-- [ ] **Lumière nocturne en masse** : ajouter le total (moyenne × pixels) au contrat ; rafraîchir avec le millésime 2024
-- [ ] **Dimension temporelle** : créations d'entreprises, offres d'emploi, recherches web, VIIRS antérieurs → tendances, alertes, nowcast (24 mois)
-- [ ] **Retenter la base régionale du HCP** : seule piste pour le tourisme provincial
-- [ ] **Calibrer** crash-test et optimiseur (douanes, transferts, crédit, évaluations ; choc réel de 2020–2022)
-- [ ] **Étendre** à d'autres régions (changer la région dans la configuration)
-- [ ] **Intégration continue** : brancher les suites de tests sur un workflow automatisé
-- [x] ~~Carte choroplèthe~~ — livrée le 5 décembre
-- [x] ~~Indicateur satellitaire 8/8~~ — livré le 8 décembre
-
----
 
 <a id="s12"></a>
 
-## 12. Démarrage rapide
+## 11. Démarrage rapide
 
 ```bash
 git clone https://github.com/damisara-coder/territorial-pulse-v2.git
@@ -898,7 +882,7 @@ npm run dev
 
 <a id="s13"></a>
 
-## 13. Structure du dépôt
+## 12. Structure du dépôt
 
 ```text
 territorial-pulse-v2/
@@ -918,7 +902,7 @@ territorial-pulse-v2/
 
 <a id="s14"></a>
 
-## 14. Chronologie
+## 13. Chronologie
 
 ```mermaid
 gantt
@@ -947,7 +931,7 @@ gantt
 
 <a id="s15"></a>
 
-## 15. Avertissements d'interprétation
+## 14. Avertissements d'interprétation
 
 | Indicateur | Limite à énoncer **chaque fois** qu'il est affiché |
 |---|---|
