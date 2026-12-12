@@ -115,14 +115,16 @@ export function ProfileQuadrant({ points, focusId, onFocus }: { points: Quadrant
   const placed = placeLabels(
     points.map((p) => {
       const w = p.name.length * 6.2 + 8;
+      // Étiquette à droite du point, ou à gauche si elle déborderait du graphique.
+      const left = x(p.pulse) + w + 13 > width - 4;
       return {
         id: p.id,
-        x: x(p.pulse) + w / 2 + 9,
+        x: left ? x(p.pulse) - w / 2 - 9 : x(p.pulse) + w / 2 + 9,
         y: y(p.resilience) - 4,
         width: w,
         priority: p.id === focusId ? 10 : 1,
         small: false,
-        direction: [1, 0] as [number, number],
+        direction: (left ? [-1, 0] : [1, 0]) as [number, number],
         required: true,
       };
     }),

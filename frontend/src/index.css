@@ -90,6 +90,25 @@
   --color-loss-4: #f58a7b;
   --color-loss-5: #fbb0a3;
 
+  /* Luminosité nocturne (radiance VIIRS) : bleu nuit → clair, teinte libre (le teal porte le
+     score, le violet l'exposition, le corail les pertes, l'ambre les données fictives).
+     Rampe validée (validate_palette.js --ordinal, fond #17263b) : une teinte (écart 9°),
+     luminosité monotone, extrémité la plus sombre à 2,58:1. Texte blanc sur night-1
+     (5,9:1), sombre ensuite (≥ 4,7:1). */
+  --color-night-1: #2563b8;
+  --color-night-2: #3b82d9;
+  --color-night-3: #60a5ee;
+  --color-night-4: #93c5f7;
+  --color-night-5: #cfe6fd;
+  /* Fond de la carte en rendu « nuit » : ciel et terres voisines, plus sombres que le fond. */
+  --color-night-sky: #060b14;
+  --color-night-land: #0d1626;
+  --color-night-province: #111d33;
+  /* Points lumineux du rendu nuit (image de lumière, pas une couleur de donnée) : blanc chaud → doré. */
+  --color-citylight-core: #fff4d6;
+  --color-citylight: #ffd682;
+  --color-citylight-glow: #f4b43c;
+
   --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --text-caption: 0.75rem;

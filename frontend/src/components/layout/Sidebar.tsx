@@ -10,6 +10,7 @@ const ITEMS: Array<{ to: string; label: string; icon: IconName; end?: boolean; h
   { to: "/analyses", label: "Explorer", icon: "explore", hint: "Classement, heatmap, nuage de points" },
   { to: "/comparer", label: "Studio de comparaison", icon: "compare", hint: "2 ou 3 territoires" },
   { to: "/crash-test", label: "Crash Test géopolitique", icon: "stress", hint: "Scénarios de choc, vulnérabilités, résilience" },
+  { to: "/luminosite", label: "Luminosité nocturne", icon: "moon", hint: "Radiance satellite VIIRS par province" },
   { to: "/decisions", label: "Centre de décision", icon: "decision", hint: "Forces, fiabilité, priorités" },
   { to: "/territoires", label: "Fiches territoires", icon: "territory", hint: "Indicateurs et sources" },
   { to: "/methodologie", label: "Méthodologie", icon: "method", hint: "Calcul et limites" },

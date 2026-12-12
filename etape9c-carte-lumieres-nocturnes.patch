@@ -1,0 +1,498 @@
+diff --git a/frontend/src/charts/Resilience.tsx b/frontend/src/charts/Resilience.tsx
+index 75925be..d670726 100644
+--- a/frontend/src/charts/Resilience.tsx
++++ b/frontend/src/charts/Resilience.tsx
+@@ -115,14 +115,16 @@ export function ProfileQuadrant({ points, focusId, onFocus }: { points: Quadrant
+   const placed = placeLabels(
+     points.map((p) => {
+       const w = p.name.length * 6.2 + 8;
++      // Étiquette à droite du point, ou à gauche si elle déborderait du graphique.
++      const left = x(p.pulse) + w + 13 > width - 4;
+       return {
+         id: p.id,
+-        x: x(p.pulse) + w / 2 + 9,
++        x: left ? x(p.pulse) - w / 2 - 9 : x(p.pulse) + w / 2 + 9,
+         y: y(p.resilience) - 4,
+         width: w,
+         priority: p.id === focusId ? 10 : 1,
+         small: false,
+-        direction: [1, 0] as [number, number],
++        direction: (left ? [-1, 0] : [1, 0]) as [number, number],
+         required: true,
+       };
+     }),
+diff --git a/frontend/src/components/territory/TerritoryExplorer.tsx b/frontend/src/components/territory/TerritoryExplorer.tsx
+index d22ec8f..5c82a9d 100644
+--- a/frontend/src/components/territory/TerritoryExplorer.tsx
++++ b/frontend/src/components/territory/TerritoryExplorer.tsx
+@@ -101,6 +101,7 @@ export function TerritoryExplorer({ geo, rows, ranking, focus, selectedId, visib
+       onFocus={onFocus}
+       onOpen={onOpen}
+       layer={layer}
++      appearance={layer?.kind === "night_lights" ? "night" : "default"}
+       fullscreen={{ active: full, onToggle: toggleFull }}
+       panel={{ open: panelOpen, onToggle: () => setPanelOpen((open) => !open) }}
+     />
+diff --git a/frontend/src/index.css b/frontend/src/index.css
+index 98360f8..8d94e43 100644
+--- a/frontend/src/index.css
++++ b/frontend/src/index.css
+@@ -103,6 +103,11 @@
+   /* Fond de la carte en rendu « nuit » : ciel et terres voisines, plus sombres que le fond. */
+   --color-night-sky: #060b14;
+   --color-night-land: #0d1626;
++  --color-night-province: #111d33;
++  /* Points lumineux du rendu nuit (image de lumière, pas une couleur de donnée) : blanc chaud → doré. */
++  --color-citylight-core: #fff4d6;
++  --color-citylight: #ffd682;
++  --color-citylight-glow: #f4b43c;
+ 
+   --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+ 
+diff --git a/frontend/src/lib/labels.test.ts b/frontend/src/lib/labels.test.ts
+index 00360e5..83c1d6d 100644
+--- a/frontend/src/lib/labels.test.ts
++++ b/frontend/src/lib/labels.test.ts
+@@ -56,3 +56,15 @@ describe("placement des étiquettes", () => {
+     expect(y).toBeCloseTo(117, 5);
+   });
+ });
++
++describe("placement de secours", () => {
++  it("separates two labels whose points almost coincide at the bottom edge", () => {
++    const candidate = (id: string, x: number, y: number) => ({ id, x: x + 40, y, width: 70, priority: 1, small: false, direction: [1, 0] as [number, number], required: true });
++    const obstacles = [{ left: 300, right: 420, top: 255, bottom: 270 }, { left: 0, right: 140, top: 255, bottom: 270 }];
++    const placed = placeLabels([candidate("a", 280, 262), candidate("b", 300, 266)], { width: 440, height: 280 }, { callout: 34, obstacles });
++    expect(placed).toHaveLength(2);
++    const [p, q] = placed.map((l) => labelBox(l.x, l.y, 70));
++    const overlap = p!.left < q!.right && q!.left < p!.right && p!.top < q!.bottom && q!.top < p!.bottom;
++    expect(overlap).toBe(false);
++  });
++});
+diff --git a/frontend/src/lib/labels.ts b/frontend/src/lib/labels.ts
+index a046ecc..7323101 100644
+--- a/frontend/src/lib/labels.ts
++++ b/frontend/src/lib/labels.ts
+@@ -81,6 +81,14 @@ export function placeLabels(
+         positions.push({ x: label.x + dx * distance, y: label.y + dy * distance, callout: true });
+       }
+     }
++    // Positions de secours, essayées en dernier (les placements qui réussissaient ne changent pas) :
++    // directions perpendiculaires et arrière, puis plus loin, pour les points collés à un bord.
++    for (const distance of [callout, callout * 1.6, callout * 2.4]) {
++      for (const angle of distance === callout * 2.4 ? [0, 35, -35, 70, -70, 90, -90, 110, -110, 145, -145, 180] : [90, -90, 145, -145]) {
++        const [dx, dy] = rotate(base, angle);
++        positions.push({ x: label.x + dx * distance, y: label.y + dy * distance, callout: true });
++      }
++    }
+     const free = positions.find((p) => {
+       const box = labelBox(p.x, p.y, label.width);
+       return inside(box) && !taken.some((other) => overlaps(box, other));
+diff --git a/frontend/src/lib/lightDots.test.ts b/frontend/src/lib/lightDots.test.ts
+new file mode 100644
+index 0000000..a8300ad
+--- /dev/null
++++ b/frontend/src/lib/lightDots.test.ts
+@@ -0,0 +1,53 @@
++import { geoArea, geoContains } from "d3-geo";
++import type { Feature, Polygon } from "geojson";
++import { describe, expect, it } from "vitest";
++
++import { rewindGeometry } from "./geo";
++import { dotCounts, lightDots, seededRandom } from "./lightDots";
++
++/** Carré de côté `size` degrés, au format attendu par d3 (orientation corrigée comme sur la carte). */
++const square = (id: string, lon: number, lat: number, size: number): Feature<Polygon, { territory_id: string }> => ({
++  type: "Feature",
++  properties: { territory_id: id },
++  geometry: rewindGeometry({
++    type: "Polygon",
++    coordinates: [[[lon, lat], [lon + size, lat], [lon + size, lat + size], [lon, lat + size], [lon, lat]]],
++  }),
++});
++
++const A = square("A", -6, 35, 0.2);
++const B = square("B", -5, 35, 0.4); // quatre fois la surface de A
++
++describe("carte de densité de points lumineux", () => {
++  it("gives each territory dots in proportion to radiance × area, so dot density follows radiance", () => {
++    const values: Record<string, number> = { A: 10, B: 2.5 };
++    const counts = dotCounts([A, B], (id) => values[id] ?? null, 1000);
++    // Même radiance × surface (10 × 1 = 2,5 × 4) : même nombre de points…
++    expect(Math.abs((counts.get("A") ?? 0) - (counts.get("B") ?? 0)) <= 2).toBe(true);
++    // … donc une densité 4 fois plus forte pour A, la plus lumineuse.
++    const density = (id: string, f: typeof A) => (counts.get(id) ?? 0) / geoArea(f);
++    expect(density("A", A) / density("B", B)).toBeCloseTo(4, 1);
++  });
++
++  it("never lights a territory without a measured radiance", () => {
++    const counts = dotCounts([A, B], (id) => (id === "A" ? 3 : null), 500);
++    expect(counts.get("B")).toBe(0);
++    expect(counts.get("A")).toBe(500);
++    expect(lightDots([A, B], (id) => (id === "A" ? 3 : null), 200).every((d) => d.territoryId === "A")).toBe(true);
++  });
++
++  it("places every dot inside its real geometry, deterministically", () => {
++    const first = lightDots([A, B], () => 1, 300);
++    const second = lightDots([A, B], () => 1, 300);
++    expect(first).toEqual(second);
++    expect(first.length).toBeGreaterThan(290);
++    for (const dot of first) expect(geoContains(dot.territoryId === "A" ? A : B, [dot.lon, dot.lat])).toBe(true);
++  });
++
++  it("uses a stable pseudo-random sequence", () => {
++    const r = seededRandom(42);
++    const values = [r(), r(), r()];
++    expect(values.every((v) => v >= 0 && v < 1)).toBe(true);
++    expect(seededRandom(42)()).toBe(values[0]);
++  });
++});
+diff --git a/frontend/src/lib/lightDots.ts b/frontend/src/lib/lightDots.ts
+new file mode 100644
+index 0000000..ca9c4a1
+--- /dev/null
++++ b/frontend/src/lib/lightDots.ts
+@@ -0,0 +1,84 @@
++/**
++ * Carte de densité de points pour la luminosité nocturne (dot density map).
++ *
++ * Chaque province reçoit un nombre de points proportionnel à sa radiance moyenne × sa surface :
++ * la densité visuelle des points (points par km²) suit donc la radiance mesurée, qui est elle-même
++ * une moyenne par pixel. Les points sont placés AU HASARD dans la province (tirage déterministe,
++ * graine dérivée de l'identifiant) : leur position ne représente pas l'emplacement réel des
++ * lumières, que l'API ne fournit pas (seule la moyenne provinciale est servie). La légende le dit.
++ */
++
++import { geoArea, geoBounds, geoContains } from "d3-geo";
++import type { Feature, MultiPolygon, Polygon } from "geojson";
++
++export interface LightDot {
++  territoryId: string;
++  lon: number;
++  lat: number;
++  /** Facteur de taille 0,6–1,6, tiré au hasard, pour un rendu moins mécanique. */
++  size: number;
++  /** Tirage uniforme 0–1, pour varier l'intensité. */
++  u: number;
++}
++
++type TerritoryFeature = Feature<Polygon | MultiPolygon, { territory_id: string }>;
++
++/** Générateur pseudo-aléatoire déterministe (mulberry32). */
++export function seededRandom(seed: number): () => number {
++  let a = seed >>> 0;
++  return () => {
++    a = (a + 0x6d2b79f5) >>> 0;
++    let t = a;
++    t = Math.imul(t ^ (t >>> 15), t | 1);
++    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
++    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
++  };
++}
++
++function hash(text: string): number {
++  let h = 2166136261;
++  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
++  return h >>> 0;
++}
++
++/**
++ * Nombre de points par territoire : `budget` points répartis au prorata de radiance × surface.
++ * Un territoire sans valeur (null) ou à radiance nulle n'a aucun point ; jamais de minimum
++ * artificiel, pour ne pas allumer une province qui ne l'est pas.
++ */
++export function dotCounts(
++  features: readonly TerritoryFeature[],
++  valueOf: (territoryId: string) => number | null,
++  budget: number,
++): Map<string, number> {
++  const weights = features.map((f) => {
++    const v = valueOf(f.properties.territory_id);
++    return { id: f.properties.territory_id, w: v !== null && v > 0 ? v * geoArea(f) : 0 };
++  });
++  const total = weights.reduce((sum, x) => sum + x.w, 0);
++  const counts = new Map<string, number>();
++  for (const { id, w } of weights) counts.set(id, total > 0 ? Math.round((budget * w) / total) : 0);
++  return counts;
++}
++
++/** Points lumineux de tous les territoires, positions tirées dans la géométrie réelle. */
++export function lightDots(features: readonly TerritoryFeature[], valueOf: (territoryId: string) => number | null, budget = 2600): LightDot[] {
++  const counts = dotCounts(features, valueOf, budget);
++  const dots: LightDot[] = [];
++  for (const feature of features) {
++    const id = feature.properties.territory_id;
++    const n = counts.get(id) ?? 0;
++    if (n === 0) continue;
++    const random = seededRandom(hash(id));
++    const [[lon0, lat0], [lon1, lat1]] = geoBounds(feature);
++    let placed = 0;
++    for (let attempt = 0; placed < n && attempt < n * 80; attempt++) {
++      const lon = lon0 + random() * (lon1 - lon0);
++      const lat = lat0 + random() * (lat1 - lat0);
++      if (!geoContains(feature, [lon, lat])) continue;
++      dots.push({ territoryId: id, lon, lat, size: 0.6 + random(), u: random() });
++      placed++;
++    }
++  }
++  return dots;
++}
+diff --git a/frontend/src/maps/TerritoryMap.tsx b/frontend/src/maps/TerritoryMap.tsx
+index ce77140..c72bc5c 100644
+--- a/frontend/src/maps/TerritoryMap.tsx
++++ b/frontend/src/maps/TerritoryMap.tsx
+@@ -15,6 +15,7 @@ import { cn } from "../lib/cn";
+ import { SEQ_STEPS, rampColor, seqColor, stepOf } from "../lib/colors";
+ import { formatRank, formatScore } from "../lib/format";
+ import { kmPerLonDegree, largestPolygon, niceScaleKm, rewindGeometry } from "../lib/geo";
++import { lightDots, seededRandom } from "../lib/lightDots";
+ import { layerColor, layerStep, legendBounds, pulseLayer, type MapLayer } from "../lib/mapLayers";
+ import { motionDuration } from "../lib/motion";
+ import { byPriority } from "../lib/insights";
+@@ -109,6 +110,18 @@ export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds
+     );
+     return { path: geoPath(projection), projection };
+   }, [territories, width, height]);
++  // Rendu nuit : points tirés une fois par jeu de données (géographiques), projetés à chaque redimensionnement.
++  const dots = useMemo(() => (night ? lightDots(territories.features, (id) => active.value(id)) : []), [night, territories, active]);
++  // Taille des points proportionnée à la largeur de la carte (mobile : points plus fins, même densité).
++  const dotScale = Math.min(1, Math.max(0.5, width / 680));
++  const projectedDots = useMemo(
++    () =>
++      dots.flatMap((dot) => {
++        const point = projection([dot.lon, dot.lat]);
++        return point ? [{ x: point[0], y: point[1], size: dot.size, u: dot.u, territoryId: dot.territoryId }] : [];
++      }),
++    [dots, projection],
++  );
+ 
+   const regionCenter = useMemo(() => path.centroid(territories), [path, territories]);
+   const graticule = useMemo(() => geoGraticule().extent([[-8, 33.5], [-2, 37]]).step([0.5, 0.5])(), []);
+@@ -364,9 +377,13 @@ export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds
+             <pattern id="map-hypothesis" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(135)">
+               <line x1="0" y1="0" x2="0" y2="7" stroke="var(--color-paper)" strokeOpacity="0.55" strokeWidth="2" />
+             </pattern>
+-            <filter id="map-night-glow" x="-40%" y="-40%" width="180%" height="180%">
+-              <feGaussianBlur in="SourceGraphic" stdDeviation={10 / k} />
+-            </filter>
++            {/* Point lumineux du rendu nuit : cœur blanc chaud, halo doré qui s'éteint */}
++            <radialGradient id="map-city-light">
++              <stop offset="0%" stopColor="var(--color-citylight-core)" stopOpacity="1" />
++              <stop offset="18%" stopColor="var(--color-citylight)" stopOpacity="0.85" />
++              <stop offset="45%" stopColor="var(--color-citylight-glow)" stopOpacity="0.25" />
++              <stop offset="100%" stopColor="var(--color-citylight-glow)" stopOpacity="0" />
++            </radialGradient>
+             <radialGradient id="map-vignette" cx="50%" cy="45%" r="70%">
+               <stop offset="0%" stopColor="var(--color-pulse)" stopOpacity="0.07" />
+               <stop offset="100%" stopColor="var(--color-paper)" stopOpacity="0" />
+@@ -393,28 +410,6 @@ export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds
+               ))}
+             </g>
+ 
+-            {/* Rendu nuit : halo flou de la couleur de la couche, plus intense pour les classes hautes */}
+-            {night && (
+-              <g aria-hidden="true" className="pointer-events-none" filter="url(#map-night-glow)">
+-                {territories.features.map((feature) => {
+-                  const id = feature.properties.territory_id;
+-                  const step = stepFor(id);
+-                  if (typeof step !== "number") return null;
+-                  return (
+-                    <path
+-                      key={id}
+-                      d={path(feature) ?? undefined}
+-                      fill={layerColor(active, active.value(id))}
+-                      fillOpacity={isDimmed(id) ? 0.05 : 0.18 + step * 0.16}
+-                      stroke={layerColor(active, active.value(id))}
+-                      strokeOpacity={isDimmed(id) ? 0.05 : 0.18 + step * 0.16}
+-                      strokeWidth={6 / k}
+-                    />
+-                  );
+-                })}
+-              </g>
+-            )}
+-
+             {territories.features.map((feature, index) => {
+               const id = feature.properties.territory_id;
+               const row = byId.get(id);
+@@ -429,9 +424,9 @@ export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds
+                 <path
+                   key={id}
+                   d={path(feature) ?? undefined}
+-                  fill={layerColor(active, active.value(id))}
++                  fill={night ? (active.value(id) === null ? "url(#map-missing)" : "var(--color-night-province)") : layerColor(active, active.value(id))}
+                   fillOpacity={isDimmed(id) ? 0.2 : 1}
+-                  stroke={night ? "var(--color-night-sky)" : "var(--color-paper)"}
++                  stroke={night ? "var(--color-line-strong)" : "var(--color-paper)"}
+                   strokeWidth={1.1 / k}
+                   strokeLinejoin="round"
+                   tabIndex={0}
+@@ -460,6 +455,22 @@ export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds
+               );
+             })}
+ 
++            {/* Rendu nuit : points lumineux, densité ∝ radiance mesurée, position tirée au hasard dans la province */}
++            {night && (
++              <g aria-hidden="true" className="pointer-events-none" style={{ mixBlendMode: "screen" }} data-testid="map-light-dots">
++                {projectedDots.map((dot, index) => (
++                  <circle
++                    key={index}
++                    cx={dot.x}
++                    cy={dot.y}
++                    r={(2.4 * dotScale * dot.size) / Math.sqrt(k)}
++                    fill="url(#map-city-light)"
++                    opacity={isDimmed(dot.territoryId) ? 0.07 : (0.55 + 0.45 * dot.u) * dotIntensity(stepFor(dot.territoryId))}
++                  />
++                ))}
++              </g>
++            )}
++
+             {/* Couche d'hypothèses : hachures par-dessus la couleur (la valeur reste lisible) */}
+             {active.hatched && (
+               <g aria-hidden="true" className="pointer-events-none">
+@@ -584,6 +595,7 @@ export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds
+       </div>
+ 
+       <MapLegend
++        night={night}
+         layer={active}
+         counts={counts.result}
+         missing={counts.missing}
+@@ -601,6 +613,7 @@ const HATCH = "repeating-linear-gradient(135deg, color-mix(in oklab, var(--color
+ 
+ /** Légende interactive : survol = met en évidence la classe, clic = la verrouille. */
+ function MapLegend({
++  night,
+   layer,
+   counts,
+   missing,
+@@ -610,6 +623,7 @@ function MapLegend({
+   onHover,
+   onLock,
+ }: {
++  night: boolean;
+   layer: MapLayer;
+   counts: number[];
+   missing: number;
+@@ -645,10 +659,14 @@ function MapLegend({
+                 locked === step && "ring-1 ring-pulse-strong",
+               )}
+             >
+-              <span
+-                className="h-2.5 w-12 rounded-full transition-transform duration-200 group-hover:scale-y-125"
+-                style={{ backgroundColor: rampColor(layer.ramp, step), backgroundImage: layer.hatched ? HATCH : undefined }}
+-              />
++              {night ? (
++                <DotSwatch step={step} share={legendShare(layer, step)} intensity={dotIntensity(step)} />
++              ) : (
++                <span
++                  className="h-2.5 w-12 rounded-full transition-transform duration-200 group-hover:scale-y-125"
++                  style={{ backgroundColor: rampColor(layer.ramp, step), backgroundImage: layer.hatched ? HATCH : undefined }}
++                />
++              )}
+               <span className="text-caption text-ink-2 tabular-nums">
+                 {low}–{high}
+                 <span className="ml-1 text-ink-3">({count})</span>
+@@ -668,6 +686,12 @@ function MapLegend({
+         </span>
+       )}
+       {layer.hatched && <span className="text-caption text-fictive-text">Hachures : valeurs d'hypothèse d'analyste</span>}
++      {night && (
++        <span className="max-w-[46ch] text-caption text-ink-3">
++          Densité et éclat des points suivent la radiance moyenne mesurée ; les points sont répartis au hasard dans chaque province, leur
++          position n'est pas celle des lumières réelles.
++        </span>
++      )}
+       {locked !== null && (
+         <button type="button" onClick={() => onLock(locked)} className="text-caption text-pulse-strong hover:underline">
+           Tout afficher
+@@ -676,3 +700,41 @@ function MapLegend({
+     </div>
+   );
+ }
++
++/**
++ * Éclat des points selon la classe de la valeur (0–4) : la radiance est encodée par la densité
++ * ET par l'éclat, comme sur une image satellite de nuit où une zone peu éclairée est aussi plus terne.
++ */
++function dotIntensity(step: number | "zero" | null): number {
++  return typeof step === "number" ? 0.3 + 0.175 * step : 0;
++}
++
++/** Part (0–1) de la valeur centrale d'une classe par rapport au maximum du domaine. */
++function legendShare(layer: MapLayer, step: number): number {
++  const [low, high] = legendBounds(layer, step);
++  const mid = layer.scale === "log" ? Math.sqrt(low * high) : (low + high) / 2;
++  return layer.domain[1] > 0 ? Math.max(0, mid / layer.domain[1]) : 0;
++}
++
++/** Vignette de légende du rendu nuit : autant de points que la classe en mériterait sur la carte. */
++function DotSwatch({ step, share, intensity }: { step: number; share: number; intensity: number }) {
++  const random = seededRandom(step + 1);
++  const count = Math.max(1, Math.round(26 * share));
++  const dots = Array.from({ length: count }, () => ({ x: 2 + random() * 44, y: 2 + random() * 8, o: 0.55 + 0.45 * random() }));
++  return (
++    <svg width="48" height="12" viewBox="0 0 48 12" aria-hidden="true" className="overflow-hidden rounded-full" style={{ background: "var(--color-night-sky)" }}>
++      <g style={{ mixBlendMode: "screen" }}>
++        {dots.map((d, i) => (
++          <circle key={i} cx={d.x} cy={d.y} r={2.2} fill="url(#legend-city-light)" opacity={d.o * intensity} />
++        ))}
++      </g>
++      <defs>
++        <radialGradient id="legend-city-light">
++          <stop offset="0%" stopColor="var(--color-citylight-core)" stopOpacity="1" />
++          <stop offset="30%" stopColor="var(--color-citylight)" stopOpacity="0.8" />
++          <stop offset="100%" stopColor="var(--color-citylight-glow)" stopOpacity="0" />
++        </radialGradient>
++      </defs>
++    </svg>
++  );
++}
+diff --git a/frontend/src/pages/NightLightsPage.tsx b/frontend/src/pages/NightLightsPage.tsx
+index dbfa5fb..4df1fc9 100644
+--- a/frontend/src/pages/NightLightsPage.tsx
++++ b/frontend/src/pages/NightLightsPage.tsx
+@@ -14,7 +14,6 @@ import { useApiQuery } from "../hooks/useApiQuery";
+ import { useDocumentTitle } from "../hooks/useDocumentTitle";
+ import { usePanel } from "../hooks/usePanel";
+ import { cn } from "../lib/cn";
+-import { nightColor } from "../lib/colors";
+ import { formatDate, formatNumber, formatRank, formatScore } from "../lib/format";
+ import { getIndicator } from "../lib/indicatorCatalog";
+ import { indicatorInIndex, layerStep, nightLightsLayer, type MapLayer } from "../lib/mapLayers";
+@@ -23,6 +22,9 @@ import { TerritoryMap } from "../maps/TerritoryMap";
+ import { endpoints } from "../services/endpoints";
+ import type { DashboardResponse, GeoResponse } from "../types/contracts";
+ 
++/** Couleur et éclat d'une classe de radiance (0–4), alignés sur les points lumineux de la carte. */
++const lightStyle = (step: number) => ({ backgroundColor: "var(--color-citylight)", opacity: 0.3 + 0.175 * step });
++
+ /** Radiance avec 2 décimales sous 1, 1 au-delà (même règle que la carte). */
+ const radiance = (v: number | null): string => (v === null ? "—" : (formatNumber(v, v < 1 ? 2 : 1) ?? "—"));
+ const UNIT = getIndicator(NIGHT_LIGHTS_KEY).unit;
+@@ -129,7 +131,7 @@ function NightLightsContent({
+       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
+         <ChartFrame
+           title={message}
+-          subtitle={`${layer.note ?? ""} Plus une province est claire et lumineuse, plus sa radiance moyenne est forte. Cliquez pour la sélectionner, double-cliquez pour ouvrir sa fiche.`}
++          subtitle={`${layer.note ?? ""} Plus les points d'une province sont nombreux et brillants, plus sa radiance moyenne est forte. Cliquez pour la sélectionner, double-cliquez pour ouvrir sa fiche.`}
+           footnote={
+             <>
+               {layer.source} {geo?.available && geo.source?.attribution ? `Limites : ${geo.source.attribution}${geo.source.licence ? `, licence ${geo.source.licence}` : ""}.` : null}
+@@ -236,7 +238,7 @@ function FocusCard({ entry, total, layer, onOpen }: { entry: NightLightsEntry; t
+         <>
+           <p className="flex items-baseline gap-2">
+             {typeof step === "number" && (
+-              <span aria-hidden="true" className="size-3 self-center rounded-full" style={{ backgroundColor: nightColor(step), boxShadow: `0 0 12px ${nightColor(step)}` }} />
++              <span aria-hidden="true" className="size-3 self-center rounded-full" style={{ ...lightStyle(step), boxShadow: "0 0 12px var(--color-citylight-glow)" }} />
+             )}
+             <span className="text-display font-semibold tracking-tight text-ink tabular-nums">{radiance(entry.value)}</span>
+             <span className="text-small text-ink-3">{UNIT}</span>
+@@ -292,7 +294,7 @@ function RadianceBar({ entry, max, layer, active, onSelect }: { entry: NightLigh
+           ) : (
+             <span
+               className="bar-grow block h-full rounded-full"
+-              style={{ width: `${width}%`, backgroundColor: typeof step === "number" ? nightColor(step) : undefined, boxShadow: typeof step === "number" && step >= 3 ? `0 0 10px ${nightColor(step)}` : undefined }}
++              style={{ width: `${width}%`, ...(typeof step === "number" ? lightStyle(step) : {}), boxShadow: typeof step === "number" && step >= 3 ? "0 0 10px var(--color-citylight-glow)" : undefined }}
+             />
+           )}
+         </span>

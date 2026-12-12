@@ -15,6 +15,7 @@ import { cn } from "../lib/cn";
 import { SEQ_STEPS, rampColor, seqColor, stepOf } from "../lib/colors";
 import { formatRank, formatScore } from "../lib/format";
 import { kmPerLonDegree, largestPolygon, niceScaleKm, rewindGeometry } from "../lib/geo";
+import { lightDots, seededRandom } from "../lib/lightDots";
 import { layerColor, layerStep, legendBounds, pulseLayer, type MapLayer } from "../lib/mapLayers";
 import { motionDuration } from "../lib/motion";
 import { byPriority } from "../lib/insights";
@@ -41,6 +42,12 @@ interface TerritoryMapProps {
   panel?: { open: boolean; onToggle: () => void };
   /** Couche de couleur (Pulse Score par défaut) : résilience, perte, gain, exposition à un canal. */
   layer?: MapLayer;
+  /**
+   * Rendu « nuit » : fond quasi noir et halo autour de chaque territoire, d'autant plus
+   * opaque que sa classe de valeur est haute. Le halo reprend la couleur et la classe de la
+   * couche : il n'ajoute aucune information, il ne fait que la rendre lisible comme une image nocturne.
+   */
+  appearance?: "default" | "night";
 }
 
 type Props = { territory_id: string; territory_name?: string };
@@ -57,7 +64,8 @@ const DOMAIN = [0, 100] as const;
  * Clic = focus (la carte se recentre sur le territoire si « Suivre la sélection » est actif) ;
  * double-clic ou Entrée = fiche du territoire.
  */
-export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds = null, height: fixedHeight, onFocus, onOpen, fullscreen, panel, layer }: TerritoryMapProps) {
+export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds = null, height: fixedHeight, onFocus, onOpen, fullscreen, panel, layer, appearance = "default" }: TerritoryMapProps) {
+  const night = appearance === "night";
   const { ref, width } = useElementWidth<HTMLDivElement>(720);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const zoomRef = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null);
@@ -102,6 +110,18 @@ export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds
     );
     return { path: geoPath(projection), projection };
   }, [territories, width, height]);
+  // Rendu nuit : points tirés une fois par jeu de données (géographiques), projetés à chaque redimensionnement.
+  const dots = useMemo(() => (night ? lightDots(territories.features, (id) => active.value(id)) : []), [night, territories, active]);
+  // Taille des points proportionnée à la largeur de la carte (mobile : points plus fins, même densité).
+  const dotScale = Math.min(1, Math.max(0.5, width / 680));
+  const projectedDots = useMemo(
+    () =>
+      dots.flatMap((dot) => {
+        const point = projection([dot.lon, dot.lat]);
+        return point ? [{ x: point[0], y: point[1], size: dot.size, u: dot.u, territoryId: dot.territoryId }] : [];
+      }),
+    [dots, projection],
+  );
 
   const regionCenter = useMemo(() => path.centroid(territories), [path, territories]);
   const graticule = useMemo(() => geoGraticule().extent([[-8, 33.5], [-2, 37]]).step([0.5, 0.5])(), []);
@@ -332,7 +352,7 @@ export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds
           width={width}
           height={height}
           role="group"
-          aria-label="Carte des territoires de Tanger-Tétouan-Al Hoceïma selon le Pulse Score"
+          aria-label={`Carte des territoires de Tanger-Tétouan-Al Hoceïma : ${active.kind === "pulse" ? "Pulse Score" : active.title}`}
           className="map-canvas block cursor-grab touch-pan-y select-none active:cursor-grabbing"
         >
           <defs>
@@ -357,21 +377,36 @@ export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds
             <pattern id="map-hypothesis" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(135)">
               <line x1="0" y1="0" x2="0" y2="7" stroke="var(--color-paper)" strokeOpacity="0.55" strokeWidth="2" />
             </pattern>
+            {/* Point lumineux du rendu nuit : cœur blanc chaud, halo doré qui s'éteint */}
+            <radialGradient id="map-city-light">
+              <stop offset="0%" stopColor="var(--color-citylight-core)" stopOpacity="1" />
+              <stop offset="18%" stopColor="var(--color-citylight)" stopOpacity="0.85" />
+              <stop offset="45%" stopColor="var(--color-citylight-glow)" stopOpacity="0.25" />
+              <stop offset="100%" stopColor="var(--color-citylight-glow)" stopOpacity="0" />
+            </radialGradient>
             <radialGradient id="map-vignette" cx="50%" cy="45%" r="70%">
               <stop offset="0%" stopColor="var(--color-pulse)" stopOpacity="0.07" />
               <stop offset="100%" stopColor="var(--color-paper)" stopOpacity="0" />
             </radialGradient>
           </defs>
 
-          <rect width={width} height={height} fill="url(#map-vignette)" />
+          {night ? <rect width={width} height={height} fill="var(--color-night-sky)" /> : <rect width={width} height={height} fill="url(#map-vignette)" />}
 
           <g transform={transform.toString()}>
-            <path d={path(graticule) ?? undefined} fill="none" stroke="var(--color-line)" strokeWidth={0.6 / k} strokeDasharray={`${2 / k} ${4 / k}`} />
+            <path d={path(graticule) ?? undefined} fill="none" stroke="var(--color-line)" strokeOpacity={night ? 0.45 : 1} strokeWidth={0.6 / k} strokeDasharray={`${2 / k} ${4 / k}`} />
 
             {/* Provinces voisines : repère géographique, sans données ni interaction */}
             <g aria-hidden="true" className="pointer-events-none">
               {context.map((feature, index) => (
-                <path key={index} d={path(feature) ?? undefined} fill="var(--color-surface-2)" fillOpacity={0.7} stroke="var(--color-line-strong)" strokeWidth={0.6 / k} />
+                <path
+                  key={index}
+                  d={path(feature) ?? undefined}
+                  fill={night ? "var(--color-night-land)" : "var(--color-surface-2)"}
+                  fillOpacity={night ? 1 : 0.7}
+                  stroke="var(--color-line-strong)"
+                  strokeOpacity={night ? 0.6 : 1}
+                  strokeWidth={0.6 / k}
+                />
               ))}
             </g>
 
@@ -389,9 +424,9 @@ export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds
                 <path
                   key={id}
                   d={path(feature) ?? undefined}
-                  fill={layerColor(active, active.value(id))}
+                  fill={night ? (active.value(id) === null ? "url(#map-missing)" : "var(--color-night-province)") : layerColor(active, active.value(id))}
                   fillOpacity={isDimmed(id) ? 0.2 : 1}
-                  stroke="var(--color-paper)"
+                  stroke={night ? "var(--color-line-strong)" : "var(--color-paper)"}
                   strokeWidth={1.1 / k}
                   strokeLinejoin="round"
                   tabIndex={0}
@@ -419,6 +454,22 @@ export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds
                 />
               );
             })}
+
+            {/* Rendu nuit : points lumineux, densité ∝ radiance mesurée, position tirée au hasard dans la province */}
+            {night && (
+              <g aria-hidden="true" className="pointer-events-none" style={{ mixBlendMode: "screen" }} data-testid="map-light-dots">
+                {projectedDots.map((dot, index) => (
+                  <circle
+                    key={index}
+                    cx={dot.x}
+                    cy={dot.y}
+                    r={(2.4 * dotScale * dot.size) / Math.sqrt(k)}
+                    fill="url(#map-city-light)"
+                    opacity={isDimmed(dot.territoryId) ? 0.07 : (0.55 + 0.45 * dot.u) * dotIntensity(stepFor(dot.territoryId))}
+                  />
+                ))}
+              </g>
+            )}
 
             {/* Couche d'hypothèses : hachures par-dessus la couleur (la valeur reste lisible) */}
             {active.hatched && (
@@ -544,6 +595,7 @@ export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds
       </div>
 
       <MapLegend
+        night={night}
         layer={active}
         counts={counts.result}
         missing={counts.missing}
@@ -561,6 +613,7 @@ const HATCH = "repeating-linear-gradient(135deg, color-mix(in oklab, var(--color
 
 /** Légende interactive : survol = met en évidence la classe, clic = la verrouille. */
 function MapLegend({
+  night,
   layer,
   counts,
   missing,
@@ -570,6 +623,7 @@ function MapLegend({
   onHover,
   onLock,
 }: {
+  night: boolean;
   layer: MapLayer;
   counts: number[];
   missing: number;
@@ -605,10 +659,14 @@ function MapLegend({
                 locked === step && "ring-1 ring-pulse-strong",
               )}
             >
-              <span
-                className="h-2.5 w-12 rounded-full transition-transform duration-200 group-hover:scale-y-125"
-                style={{ backgroundColor: rampColor(layer.ramp, step), backgroundImage: layer.hatched ? HATCH : undefined }}
-              />
+              {night ? (
+                <DotSwatch step={step} share={legendShare(layer, step)} intensity={dotIntensity(step)} />
+              ) : (
+                <span
+                  className="h-2.5 w-12 rounded-full transition-transform duration-200 group-hover:scale-y-125"
+                  style={{ backgroundColor: rampColor(layer.ramp, step), backgroundImage: layer.hatched ? HATCH : undefined }}
+                />
+              )}
               <span className="text-caption text-ink-2 tabular-nums">
                 {low}–{high}
                 <span className="ml-1 text-ink-3">({count})</span>
@@ -628,11 +686,55 @@ function MapLegend({
         </span>
       )}
       {layer.hatched && <span className="text-caption text-fictive-text">Hachures : valeurs d'hypothèse d'analyste</span>}
+      {night && (
+        <span className="max-w-[46ch] text-caption text-ink-3">
+          Densité et éclat des points suivent la radiance moyenne mesurée ; les points sont répartis au hasard dans chaque province, leur
+          position n'est pas celle des lumières réelles.
+        </span>
+      )}
       {locked !== null && (
         <button type="button" onClick={() => onLock(locked)} className="text-caption text-pulse-strong hover:underline">
           Tout afficher
         </button>
       )}
     </div>
+  );
+}
+
+/**
+ * Éclat des points selon la classe de la valeur (0–4) : la radiance est encodée par la densité
+ * ET par l'éclat, comme sur une image satellite de nuit où une zone peu éclairée est aussi plus terne.
+ */
+function dotIntensity(step: number | "zero" | null): number {
+  return typeof step === "number" ? 0.3 + 0.175 * step : 0;
+}
+
+/** Part (0–1) de la valeur centrale d'une classe par rapport au maximum du domaine. */
+function legendShare(layer: MapLayer, step: number): number {
+  const [low, high] = legendBounds(layer, step);
+  const mid = layer.scale === "log" ? Math.sqrt(low * high) : (low + high) / 2;
+  return layer.domain[1] > 0 ? Math.max(0, mid / layer.domain[1]) : 0;
+}
+
+/** Vignette de légende du rendu nuit : autant de points que la classe en mériterait sur la carte. */
+function DotSwatch({ step, share, intensity }: { step: number; share: number; intensity: number }) {
+  const random = seededRandom(step + 1);
+  const count = Math.max(1, Math.round(26 * share));
+  const dots = Array.from({ length: count }, () => ({ x: 2 + random() * 44, y: 2 + random() * 8, o: 0.55 + 0.45 * random() }));
+  return (
+    <svg width="48" height="12" viewBox="0 0 48 12" aria-hidden="true" className="overflow-hidden rounded-full" style={{ background: "var(--color-night-sky)" }}>
+      <g style={{ mixBlendMode: "screen" }}>
+        {dots.map((d, i) => (
+          <circle key={i} cx={d.x} cy={d.y} r={2.2} fill="url(#legend-city-light)" opacity={d.o * intensity} />
+        ))}
+      </g>
+      <defs>
+        <radialGradient id="legend-city-light">
+          <stop offset="0%" stopColor="var(--color-citylight-core)" stopOpacity="1" />
+          <stop offset="30%" stopColor="var(--color-citylight)" stopOpacity="0.8" />
+          <stop offset="100%" stopColor="var(--color-citylight-glow)" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+    </svg>
   );
 }

@@ -81,6 +81,14 @@ export function placeLabels(
         positions.push({ x: label.x + dx * distance, y: label.y + dy * distance, callout: true });
       }
     }
+    // Positions de secours, essayées en dernier (les placements qui réussissaient ne changent pas) :
+    // directions perpendiculaires et arrière, puis plus loin, pour les points collés à un bord.
+    for (const distance of [callout, callout * 1.6, callout * 2.4]) {
+      for (const angle of distance === callout * 2.4 ? [0, 35, -35, 70, -70, 90, -90, 110, -110, 145, -145, 180] : [90, -90, 145, -145]) {
+        const [dx, dy] = rotate(base, angle);
+        positions.push({ x: label.x + dx * distance, y: label.y + dy * distance, callout: true });
+      }
+    }
     const free = positions.find((p) => {
       const box = labelBox(p.x, p.y, label.width);
       return inside(box) && !taken.some((other) => overlaps(box, other));

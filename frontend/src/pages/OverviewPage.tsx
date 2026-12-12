@@ -16,6 +16,7 @@ import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { usePanel } from "../hooks/usePanel";
 import { formatCoverage } from "../lib/analytics";
 import { filterByProfile, profileGroups } from "../lib/engine";
+import { indicatorInIndex } from "../lib/mapLayers";
 import { formatDate, formatNumber } from "../lib/format";
 import { endpoints } from "../services/endpoints";
 import type { GeoResponse } from "../types/contracts";
@@ -43,7 +44,7 @@ export function OverviewPage() {
     () => (profile ? new Set(filterByProfile(panel, profile).map((r) => r.territory.territory_id)) : null),
     [panel, profile],
   );
-  const map = useMapLayer(engine?.stress_test, panel);
+  const map = useMapLayer(engine?.stress_test, panel, {}, indicatorInIndex(summary.data, "night_lights"));
   const openSheet = (id: string) => navigate(withGlobals(`/territoires/${encodeURIComponent(id)}`));
   const meta = ranking.data?.meta;
 
@@ -107,10 +108,20 @@ export function OverviewPage() {
           layerControls={map.controls}
           attribution={geo.data?.available ? <BoundariesNote geo={geo.data} /> : "Les limites géographiques sont produites par le pipeline de données (Personne 1)."}
           csv={
-            ranking.data && {
-              headers: ["Rang", "Territoire", "Pulse Score", "Rang possible min", "Rang possible max"],
-              rows: ranking.data.items.map((i) => [i.position, i.territory_name, i.pulse_score, i.rank_interval?.[0], i.rank_interval?.[1]]),
-            }
+            map.layer.kind === "night_lights"
+              ? {
+                  headers: ["Territoire", map.layer.valueLabel, "Année", "Source"],
+                  rows: panel.map((r) => [
+                    r.territory.territory_name,
+                    r.indicators.night_lights,
+                    r.indicator_years?.night_lights,
+                    r.sources.night_lights,
+                  ]),
+                }
+              : ranking.data && {
+                  headers: ["Rang", "Territoire", "Pulse Score", "Rang possible min", "Rang possible max"],
+                  rows: ranking.data.items.map((i) => [i.position, i.territory_name, i.pulse_score, i.rank_interval?.[0], i.rank_interval?.[1]]),
+                }
           }
         />
 

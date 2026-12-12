@@ -101,6 +101,7 @@ export function TerritoryExplorer({ geo, rows, ranking, focus, selectedId, visib
       onFocus={onFocus}
       onOpen={onOpen}
       layer={layer}
+      appearance={layer?.kind === "night_lights" ? "night" : "default"}
       fullscreen={{ active: full, onToggle: toggleFull }}
       panel={{ open: panelOpen, onToggle: () => setPanelOpen((open) => !open) }}
     />
@@ -141,7 +142,10 @@ export function TerritoryExplorer({ geo, rows, ranking, focus, selectedId, visib
         <div className={cn("grid min-h-0 flex-1 gap-3", panelOpen && "lg:grid-cols-[minmax(0,1fr)_380px]")}>
           <div className="card min-h-0 p-3">
             {map}
-            <p className="mt-2 text-caption text-ink-3">{attribution}</p>
+            <p className="mt-2 text-caption text-ink-3">
+              {layer?.source && `${layer.source} `}
+              {attribution}
+            </p>
           </div>
           {side}
         </div>
@@ -161,7 +165,15 @@ export function TerritoryExplorer({ geo, rows, ranking, focus, selectedId, visib
         }
         controls={layerControls}
         legend={!loading && !geo.available ? <RampLegend ramp="seq" domain={[0, 100]} label="Pulse Score" /> : undefined}
-        footnote={attribution}
+        footnote={
+          layer?.source ? (
+            <>
+              {layer.source} {attribution}
+            </>
+          ) : (
+            attribution
+          )
+        }
         csv={csv}
       >
         {map}

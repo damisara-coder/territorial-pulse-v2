@@ -1,0 +1,1189 @@
+diff --git a/frontend/src/App.tsx b/frontend/src/App.tsx
+index 49c1795..a7472ce 100644
+--- a/frontend/src/App.tsx
++++ b/frontend/src/App.tsx
+@@ -6,6 +6,7 @@ import { PresentationProvider } from "./context/Presentation";
+ import { AnalysesPage } from "./pages/AnalysesPage";
+ import { ComparePage } from "./pages/ComparePage";
+ import { CrashTestPage } from "./pages/CrashTestPage";
++import { NightLightsPage } from "./pages/NightLightsPage";
+ import { DecisionPage } from "./pages/DecisionPage";
+ import { MethodologyPage } from "./pages/MethodologyPage";
+ import { NotFoundPage } from "./pages/NotFoundPage";
+@@ -23,6 +24,7 @@ export function App() {
+             <Route path="analyses" element={<AnalysesPage />} />
+             <Route path="comparer" element={<ComparePage />} />
+             <Route path="crash-test" element={<CrashTestPage />} />
++            <Route path="luminosite" element={<NightLightsPage />} />
+             <Route path="decisions" element={<DecisionPage />} />
+             {/* Ancienne adresse de la liste des recommandations : même contenu, même filtre ?priorite= */}
+             <Route path="recommandations" element={<DecisionPage />} />
+diff --git a/frontend/src/components/layout/Sidebar.tsx b/frontend/src/components/layout/Sidebar.tsx
+index 653ba02..9b0ea71 100644
+--- a/frontend/src/components/layout/Sidebar.tsx
++++ b/frontend/src/components/layout/Sidebar.tsx
+@@ -10,6 +10,7 @@ const ITEMS: Array<{ to: string; label: string; icon: IconName; end?: boolean; h
+   { to: "/analyses", label: "Explorer", icon: "explore", hint: "Classement, heatmap, nuage de points" },
+   { to: "/comparer", label: "Studio de comparaison", icon: "compare", hint: "2 ou 3 territoires" },
+   { to: "/crash-test", label: "Crash Test géopolitique", icon: "stress", hint: "Scénarios de choc, vulnérabilités, résilience" },
++  { to: "/luminosite", label: "Luminosité nocturne", icon: "moon", hint: "Radiance satellite VIIRS par province" },
+   { to: "/decisions", label: "Centre de décision", icon: "decision", hint: "Forces, fiabilité, priorités" },
+   { to: "/territoires", label: "Fiches territoires", icon: "territory", hint: "Indicateurs et sources" },
+   { to: "/methodologie", label: "Méthodologie", icon: "method", hint: "Calcul et limites" },
+diff --git a/frontend/src/components/stress/MapLayerPicker.tsx b/frontend/src/components/stress/MapLayerPicker.tsx
+index fd135e6..2b07a67 100644
+--- a/frontend/src/components/stress/MapLayerPicker.tsx
++++ b/frontend/src/components/stress/MapLayerPicker.tsx
+@@ -1,6 +1,6 @@
+ import { useMemo, useState, type ReactNode } from "react";
+ 
+-import { exposureLayer, pulseLayer, resilienceLayer, scenarioLayer, type LayerKind, type MapLayer } from "../../lib/mapLayers";
++import { exposureLayer, nightLightsLayer, pulseLayer, resilienceLayer, scenarioLayer, type LayerKind, type MapLayer } from "../../lib/mapLayers";
+ import type { DashboardResponse, StressTest } from "../../types/contracts";
+ import { Select } from "../ui/Select";
+ 
+@@ -12,17 +12,22 @@ export interface LayerChoice {
+ 
+ /**
+  * Sélecteur de couche de la carte : Pulse Score, résilience, perte dans un scénario de crise,
+- * gain dans un scénario favorable, exposition à un canal. Sans crash-test disponible, seule la
+- * couche Pulse Score est proposée.
++ * gain dans un scénario favorable, exposition à un canal (si le crash-test est disponible), et
++ * luminosité nocturne (si au moins un territoire a une radiance VIIRS dans le jeu de données).
++ *
++ * `nightLightsInIndex` : ce que dit le moteur d'analyse de l'intégration de la radiance au
++ * Pulse Score (true / false), null s'il ne dit rien.
+  */
+ export function useMapLayer(
+   stress: StressTest | null | undefined,
+   rows: readonly DashboardResponse[],
+   initial: Partial<LayerChoice> = {},
++  nightLightsInIndex: boolean | null = null,
+ ): { layer: MapLayer; choice: LayerChoice; setChoice: (next: Partial<LayerChoice>) => void; controls: ReactNode } {
+   const adverse = useMemo(() => Object.entries(stress?.scenarios ?? {}).filter(([, s]) => !s.positive), [stress]);
+   const favourable = useMemo(() => Object.entries(stress?.scenarios ?? {}).filter(([, s]) => s.positive), [stress]);
+   const channels = useMemo(() => Object.entries(stress?.channels ?? {}), [stress]);
++  const night = useMemo(() => nightLightsLayer(rows, nightLightsInIndex), [rows, nightLightsInIndex]);
+   const [state, setState] = useState<LayerChoice>({
+     kind: initial.kind ?? "pulse",
+     scenario: initial.scenario ?? "",
+@@ -33,15 +38,25 @@ export function useMapLayer(
+   const lossKey = adverse.some(([k]) => k === state.scenario) ? state.scenario : (adverse[0]?.[0] ?? "");
+   const gainKey = favourable.some(([k]) => k === state.scenario) ? state.scenario : (favourable[0]?.[0] ?? "");
+   const channelKey = channels.some(([k]) => k === state.channel) ? state.channel : (channels[0]?.[0] ?? "");
+-  const kind: LayerKind = !stress ? "pulse" : state.kind === "gain" && favourable.length === 0 ? "pulse" : state.kind;
++  const kind: LayerKind =
++    state.kind === "night_lights"
++      ? night
++        ? "night_lights"
++        : "pulse"
++      : !stress
++        ? "pulse"
++        : state.kind === "gain" && favourable.length === 0
++          ? "pulse"
++          : state.kind;
+ 
+   const layer = useMemo(() => {
++    if (night && kind === "night_lights") return night;
+     if (stress && kind === "resilience") return resilienceLayer(stress);
+     if (stress && kind === "loss") return scenarioLayer(stress, lossKey) ?? pulseLayer(rows);
+     if (stress && kind === "gain") return scenarioLayer(stress, gainKey) ?? pulseLayer(rows);
+     if (stress && kind === "exposure") return exposureLayer(stress, channelKey) ?? pulseLayer(rows);
+     return pulseLayer(rows);
+-  }, [stress, kind, lossKey, gainKey, channelKey, rows]);
++  }, [stress, kind, lossKey, gainKey, channelKey, rows, night]);
+ 
+   const kinds: { value: LayerKind; label: string }[] = [{ value: "pulse", label: "Pulse Score" }];
+   if (stress) {
+@@ -49,6 +64,7 @@ export function useMapLayer(
+     if (favourable.length > 0) kinds.push({ value: "gain", label: "Gain dans un scénario favorable" });
+     kinds.push({ value: "exposure", label: "Exposition à un canal" });
+   }
++  if (night) kinds.push({ value: "night_lights", label: "Luminosité nocturne (VIIRS)" });
+ 
+   const controls =
+     kinds.length > 1 ? (
+diff --git a/frontend/src/components/territory/TerritoryExplorer.tsx b/frontend/src/components/territory/TerritoryExplorer.tsx
+index 625ffbf..d22ec8f 100644
+--- a/frontend/src/components/territory/TerritoryExplorer.tsx
++++ b/frontend/src/components/territory/TerritoryExplorer.tsx
+@@ -141,7 +141,10 @@ export function TerritoryExplorer({ geo, rows, ranking, focus, selectedId, visib
+         <div className={cn("grid min-h-0 flex-1 gap-3", panelOpen && "lg:grid-cols-[minmax(0,1fr)_380px]")}>
+           <div className="card min-h-0 p-3">
+             {map}
+-            <p className="mt-2 text-caption text-ink-3">{attribution}</p>
++            <p className="mt-2 text-caption text-ink-3">
++              {layer?.source && `${layer.source} `}
++              {attribution}
++            </p>
+           </div>
+           {side}
+         </div>
+@@ -161,7 +164,15 @@ export function TerritoryExplorer({ geo, rows, ranking, focus, selectedId, visib
+         }
+         controls={layerControls}
+         legend={!loading && !geo.available ? <RampLegend ramp="seq" domain={[0, 100]} label="Pulse Score" /> : undefined}
+-        footnote={attribution}
++        footnote={
++          layer?.source ? (
++            <>
++              {layer.source} {attribution}
++            </>
++          ) : (
++            attribution
++          )
++        }
+         csv={csv}
+       >
+         {map}
+diff --git a/frontend/src/components/ui/Icon.tsx b/frontend/src/components/ui/Icon.tsx
+index e58b7f2..0cced43 100644
+--- a/frontend/src/components/ui/Icon.tsx
++++ b/frontend/src/components/ui/Icon.tsx
+@@ -24,6 +24,7 @@ const PATHS = {
+   present: "M4 5h16v10H4V5Zm8 10v4m-4 0h8M10 8.5v3.5l3-1.75-3-1.75Z",
+   info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-5v-4.5m0-3h.01",
+   stress: "M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z",
++  moon: "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z",
+ } as const;
+ 
+ export type IconName = keyof typeof PATHS;
+diff --git a/frontend/src/index.css b/frontend/src/index.css
+index 6f68eee..98360f8 100644
+--- a/frontend/src/index.css
++++ b/frontend/src/index.css
+@@ -90,6 +90,20 @@
+   --color-loss-4: #f58a7b;
+   --color-loss-5: #fbb0a3;
+ 
++  /* Luminosité nocturne (radiance VIIRS) : bleu nuit → clair, teinte libre (le teal porte le
++     score, le violet l'exposition, le corail les pertes, l'ambre les données fictives).
++     Rampe validée (validate_palette.js --ordinal, fond #17263b) : une teinte (écart 9°),
++     luminosité monotone, extrémité la plus sombre à 2,58:1. Texte blanc sur night-1
++     (5,9:1), sombre ensuite (≥ 4,7:1). */
++  --color-night-1: #2563b8;
++  --color-night-2: #3b82d9;
++  --color-night-3: #60a5ee;
++  --color-night-4: #93c5f7;
++  --color-night-5: #cfe6fd;
++  /* Fond de la carte en rendu « nuit » : ciel et terres voisines, plus sombres que le fond. */
++  --color-night-sky: #060b14;
++  --color-night-land: #0d1626;
++
+   --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+ 
+   --text-caption: 0.75rem;
+diff --git a/frontend/src/lib/colors.test.ts b/frontend/src/lib/colors.test.ts
+index 8e80680..483f9a2 100644
+--- a/frontend/src/lib/colors.test.ts
++++ b/frontend/src/lib/colors.test.ts
+@@ -1,6 +1,6 @@
+ import { describe, expect, it } from "vitest";
+ 
+-import { divergingFill, lossColor, rampColor, seqColor, stepBounds, stepOf, textOnStep } from "./colors";
++import { divergingFill, logStepBounds, logStepOf, lossColor, nightColor, rampColor, seqColor, stepBounds, stepOf, textOnStep } from "./colors";
+ 
+ describe("échelles de couleur", () => {
+   it("bins values into 5 steps within the domain", () => {
+@@ -32,3 +32,21 @@ describe("pertes et gains du crash-test", () => {
+     expect(divergingFill(0, 25)).toEqual({ background: "var(--color-surface-3)", color: "var(--color-ink-2)", step: null });
+   });
+ });
++
++describe("rampe nuit et classes logarithmiques", () => {
++  it("maps the night ramp and its text colours", () => {
++    expect(nightColor(0)).toBe("var(--color-night-1)");
++    expect(rampColor("night", 9)).toBe("var(--color-night-5)");
++    expect(textOnStep(0, "night")).toBe("var(--color-on-strong)");
++    expect(textOnStep(1, "night")).toBe("var(--color-on-bright)");
++  });
++
++  it("splits a skewed positive range into equal factors", () => {
++    expect(logStepOf(1, [1, 100000])).toBe(0);
++    expect(logStepOf(100, [1, 100000])).toBe(2);
++    expect(logStepOf(100000, [1, 100000])).toBe(4);
++    const [low, high] = logStepBounds(1, [1, 100000]);
++    expect(low).toBeCloseTo(10);
++    expect(high).toBeCloseTo(100);
++  });
++});
+diff --git a/frontend/src/lib/colors.ts b/frontend/src/lib/colors.ts
+index 64c361b..84f7f4e 100644
+--- a/frontend/src/lib/colors.ts
++++ b/frontend/src/lib/colors.ts
+@@ -1,6 +1,7 @@
+ /**
+  * Couleurs des graphiques, toutes issues des tokens validés de index.css.
+- * Séquentielle teal = intensité d'un score ; violet = exposition aux chocs ;
++ * Séquentielle teal = intensité d'un score ; violet = exposition aux chocs ; bleu nuit = radiance
++ * nocturne (indicateur brut) ;
+  * catégorielle = au plus 3 territoires comparés (limite validée pour la lisibilité).
+  */
+ 
+@@ -8,6 +9,7 @@ export const SEQ_STEPS = 5;
+ const SEQ = ["--color-seq-1", "--color-seq-2", "--color-seq-3", "--color-seq-4", "--color-seq-5"] as const;
+ const EXP = ["--color-exp-1", "--color-exp-2", "--color-exp-3", "--color-exp-4", "--color-exp-5"] as const;
+ const LOSS = ["--color-loss-1", "--color-loss-2", "--color-loss-3", "--color-loss-4", "--color-loss-5"] as const;
++const NIGHT = ["--color-night-1", "--color-night-2", "--color-night-3", "--color-night-4", "--color-night-5"] as const;
+ export const CATEGORICAL = ["var(--color-cat-1)", "var(--color-cat-2)", "var(--color-cat-3)"] as const;
+ 
+ /** Classe (0–4) d'une valeur dans un domaine, bornée. */
+@@ -31,10 +33,18 @@ export function lossColor(step: number): string {
+   return `var(${LOSS[Math.max(0, Math.min(SEQ_STEPS - 1, step))]})`;
+ }
+ 
+-export type Ramp = "seq" | "exp" | "loss";
++/** Radiance nocturne (VIIRS) : bleu nuit, plus clair = plus lumineux. */
++export function nightColor(step: number): string {
++  return `var(${NIGHT[Math.max(0, Math.min(SEQ_STEPS - 1, step))]})`;
++}
++
++export type Ramp = "seq" | "exp" | "loss" | "night";
+ 
+ export function rampColor(ramp: Ramp, step: number): string {
+-  return ramp === "seq" ? seqColor(step) : ramp === "exp" ? expColor(step) : lossColor(step);
++  if (ramp === "seq") return seqColor(step);
++  if (ramp === "exp") return expColor(step);
++  if (ramp === "night") return nightColor(step);
++  return lossColor(step);
+ }
+ 
+ /**
+@@ -52,7 +62,7 @@ export function divergingFill(value: number, maxAbs: number): { background: stri
+ 
+ /** Couleur du texte posé sur une case colorée : claire sur les 2 teintes foncées, sombre sinon (contrastes vérifiés). */
+ export function textOnStep(step: number, ramp: Ramp = "seq"): string {
+-  if (ramp === "loss") return step <= 0 ? "var(--color-on-strong)" : "var(--color-on-bright)";
++  if (ramp === "loss" || ramp === "night") return step <= 0 ? "var(--color-on-strong)" : "var(--color-on-bright)";
+   if (ramp === "exp") return step <= 1 ? "var(--color-on-strong)" : "var(--color-on-bright)";
+   return step <= 1 ? "var(--color-on-strong)" : "var(--color-on-bright)";
+ }
+@@ -63,3 +73,20 @@ export function stepBounds(step: number, domain: readonly [number, number]): [nu
+   const size = (max - min) / SEQ_STEPS;
+   return [min + step * size, min + (step + 1) * size];
+ }
++
++/**
++ * Classe (0–4) sur une échelle logarithmique : pour une grandeur strictement positive très
++ * asymétrique (radiance nocturne : facteur 30 entre extrêmes), où des classes linéaires
++ * mettraient presque tous les territoires dans la première. Domaine et valeur doivent être > 0.
++ */
++export function logStepOf(value: number, domain: readonly [number, number]): number {
++  const [min, max] = domain;
++  if (value <= 0 || min <= 0) return 0;
++  return stepOf(Math.log(value), [Math.log(min), Math.log(max)]);
++}
++
++/** Bornes d'une classe logarithmique (inverse de logStepOf). */
++export function logStepBounds(step: number, domain: readonly [number, number]): [number, number] {
++  const [a, b] = stepBounds(step, [Math.log(domain[0]), Math.log(domain[1])]);
++  return [Math.exp(a), Math.exp(b)];
++}
+diff --git a/frontend/src/lib/mapLayers.test.ts b/frontend/src/lib/mapLayers.test.ts
+index 36ae97f..b2e995a 100644
+--- a/frontend/src/lib/mapLayers.test.ts
++++ b/frontend/src/lib/mapLayers.test.ts
+@@ -1,7 +1,8 @@
+ import { describe, expect, it } from "vitest";
+ 
+ import type { DashboardResponse, StressTest } from "../types/contracts";
+-import { exposureLayer, layerColor, layerStep, pulseLayer, resilienceLayer, scenarioLayer } from "./mapLayers";
++import type { AnalyticsSummaryResponse } from "../types/contracts";
++import { exposureLayer, indicatorInIndex, layerColor, layerStep, legendBounds, nightLightsLayer, pulseLayer, resilienceLayer, scenarioLayer } from "./mapLayers";
+ 
+ /** Données réduites au format de l'API, construites pour le test (pas des données affichées). */
+ const row = (id: string, delta: number) => ({
+@@ -71,3 +72,61 @@ describe("couches de la carte", () => {
+     expect(scenarioLayer(stress, "absent")).toBeNull();
+   });
+ });
++
++/** Lignes réduites au format de l'API (valeurs de test, pas des données affichées). */
++const lightRow = (id: string, value: number | null, year: number | null = 2023) =>
++  ({
++    territory: { territory_id: id, territory_name: id },
++    indicators: { night_lights: value },
++    sources: { night_lights: value === null ? null : "VIIRS-TEST" },
++    indicator_years: year === null ? {} : { night_lights: year },
++    analytics: null,
++  }) as unknown as DashboardResponse;
++
++describe("couche luminosité nocturne", () => {
++  it("shows the raw value, its source and year, on a log scale when the spread is large", () => {
++    const layer = nightLightsLayer([lightRow("A", 0.4), lightRow("B", 4), lightRow("C", 10)], false)!;
++    expect(layer.kind).toBe("night_lights");
++    expect(layer.ramp).toBe("night");
++    expect(layer.scale).toBe("log");
++    expect(layer.domain).toEqual([0.4, 10]);
++    expect(layer.value("B")).toBe(4);
++    expect(layer.text("A")).toBe("0,40");
++    expect(layer.text("C")).toBe("10,0");
++    expect(layer.title).toContain("2023");
++    expect(layer.source).toBe("Source : VIIRS-TEST, année 2023.");
++    expect(layer.note).toContain("Pas encore intégrée au Pulse Score");
++    // Log : 2 est au milieu en facteur (0,4 × 5 = 2, 2 × 5 = 10), donc classe centrale ; en linéaire ce serait la 1re.
++    expect(layerStep(layer, 2)).toBe(2);
++    expect(layerStep({ ...layer, scale: "linear" }, 2)).toBe(0);
++    expect(layerStep(layer, 0.4)).toBe(0);
++    expect(layerStep(layer, 10)).toBe(4);
++    const [low, high] = legendBounds(layer, 0);
++    expect(low).toBeCloseTo(0.4);
++    expect(high / low).toBeCloseTo(Math.pow(25, 1 / 5));
++  });
++
++  it("never turns a missing radiance into zero and counts the territories covered", () => {
++    const layer = nightLightsLayer([lightRow("A", 1), lightRow("B", null), lightRow("C", 2)], null)!;
++    expect(layer.value("B")).toBeNull();
++    expect(layer.text("B")).toBeNull();
++    expect(layerColor(layer, layer.value("B"))).toBe("url(#map-missing)");
++    expect(layer.scale).toBe("linear");
++    expect(layer.source).toContain("2 territoires sur 3 renseignés");
++    expect(layer.note).not.toContain("Pulse Score");
++  });
++
++  it("is not offered when no territory has a radiance", () => {
++    expect(nightLightsLayer([lightRow("A", null), lightRow("B", null)], null)).toBeNull();
++  });
++
++  it("reads from the engine whether the radiance is in the index", () => {
++    const summary = (meta: object, keys: string[]) =>
++      ({ available: true, engine_meta: { missing_indicators: [], excluded_indicators: {}, ...meta }, methodology: { indicators: keys.map((key) => ({ key })) } }) as unknown as AnalyticsSummaryResponse;
++    expect(indicatorInIndex(summary({ missing_indicators: ["night_lights"] }, ["night_lights"]), "night_lights")).toBe(false);
++    expect(indicatorInIndex(summary({ excluded_indicators: { night_lights: "1/8" } }, ["night_lights"]), "night_lights")).toBe(false);
++    expect(indicatorInIndex(summary({}, ["night_lights"]), "night_lights")).toBe(true);
++    expect(indicatorInIndex(summary({}, []), "night_lights")).toBeNull();
++    expect(indicatorInIndex(null, "night_lights")).toBeNull();
++  });
++});
+diff --git a/frontend/src/lib/mapLayers.ts b/frontend/src/lib/mapLayers.ts
+index b6d0150..5048224 100644
+--- a/frontend/src/lib/mapLayers.ts
++++ b/frontend/src/lib/mapLayers.ts
+@@ -2,16 +2,18 @@
+  * Couches de la carte territoriale : ce qui colore chaque territoire.
+  *
+  * Pulse Score (défaut), résilience, perte dans un scénario de crise, gain dans un scénario
+- * favorable, exposition à un canal. Toutes les valeurs viennent du moteur (via l'API) ; une
+- * valeur absente reste absente (hachures « non mesuré »), une variation nulle est neutre.
++ * favorable, exposition à un canal : valeurs du moteur (via l'API). Luminosité nocturne :
++ * valeur brute du jeu de données de la Personne 1, affichée telle quelle. Une valeur absente
++ * reste absente (hachures « non mesuré »), une variation nulle est neutre.
+  */
+ 
+-import { rampColor, stepBounds, stepOf, type Ramp } from "./colors";
++import { logStepBounds, logStepOf, rampColor, stepBounds, stepOf, type Ramp } from "./colors";
+ import { formatNumber } from "./format";
++import { getIndicator } from "./indicatorCatalog";
+ import { CALIBRATION_LABELS, calibrationKind, exposureOf, signedPoints } from "./stress";
+-import type { DashboardResponse, StressTest } from "../types/contracts";
++import type { AnalyticsSummaryResponse, DashboardResponse, StressTest } from "../types/contracts";
+ 
+-export type LayerKind = "pulse" | "resilience" | "loss" | "gain" | "exposure";
++export type LayerKind = "pulse" | "resilience" | "loss" | "gain" | "exposure" | "night_lights";
+ 
+ export interface MapLayer {
+   id: string;
+@@ -22,6 +24,10 @@ export interface MapLayer {
+   valueLabel: string;
+   ramp: Ramp;
+   domain: [number, number];
++  /** Classes linéaires (défaut) ou logarithmiques (grandeur positive très asymétrique). */
++  scale?: "linear" | "log";
++  /** Provenance affichée sous la carte (source et millésime), pour une valeur brute. */
++  source?: string | null;
+   /** 0 = aucune variation : case neutre, pas la première classe de couleur. */
+   zeroNeutral: boolean;
+   /** Valeurs d'hypothèse d'analyste : hachures sur la carte. */
+@@ -37,21 +43,25 @@ export interface MapLayer {
+ 
+ const one = (n: number) => formatNumber(n, 1) ?? "";
+ 
++function classOf(layer: MapLayer, value: number): number {
++  return layer.scale === "log" ? logStepOf(value, layer.domain) : stepOf(value, layer.domain);
++}
++
+ export function layerColor(layer: MapLayer, value: number | null): string {
+   if (value === null) return "url(#map-missing)";
+   if (layer.zeroNeutral && value === 0) return "var(--color-surface-3)";
+-  return rampColor(layer.ramp, stepOf(value, layer.domain));
++  return rampColor(layer.ramp, classOf(layer, value));
+ }
+ 
+ /** Classe de légende d'une valeur : null = absente, "zero" = variation nulle, sinon 0–4. */
+ export function layerStep(layer: MapLayer, value: number | null): number | "zero" | null {
+   if (value === null) return null;
+   if (layer.zeroNeutral && value === 0) return "zero";
+-  return stepOf(value, layer.domain);
++  return classOf(layer, value);
+ }
+ 
+ export function legendBounds(layer: MapLayer, step: number): [number, number] {
+-  return stepBounds(step, layer.domain);
++  return layer.scale === "log" ? logStepBounds(step, layer.domain) : stepBounds(step, layer.domain);
+ }
+ 
+ export function pulseLayer(rows: readonly DashboardResponse[]): MapLayer {
+@@ -152,3 +162,69 @@ export function exposureLayer(stress: StressTest, channel: string): MapLayer | n
+     format: (v) => formatNumber(v, 1) ?? "",
+   };
+ }
++
++/** Radiance avec 2 décimales sous 1, 1 au-delà : 0,35 / 4,7 / 10,9. */
++function radiance(value: number): string {
++  return formatNumber(value, value < 1 ? 2 : 1) ?? "";
++}
++
++/**
++ * Luminosité nocturne : radiance moyenne VIIRS par territoire, valeur brute du jeu de données
++ * de la Personne 1 (indicateur `night_lights`). Aucun calcul : ni normalisation, ni score.
++ * `inIndex` : true / false si le moteur d'analyse dit l'avoir intégrée ou non au Pulse Score,
++ * null s'il ne le dit pas. Retourne null si aucun territoire n'a de valeur.
++ */
++export function nightLightsLayer(rows: readonly DashboardResponse[], inIndex: boolean | null): MapLayer | null {
++  const key = "night_lights";
++  const values = new Map<string, number>();
++  for (const row of rows) {
++    const v = row.indicators[key];
++    if (typeof v === "number" && Number.isFinite(v)) values.set(row.territory.territory_id, v);
++  }
++  if (values.size === 0) return null;
++  const all = [...values.values()];
++  const min = Math.min(...all);
++  const max = Math.max(...all);
++  // Échelle log seulement si elle a un sens : valeurs > 0 et écart d'au moins un facteur 10.
++  const log = min > 0 && max / min >= 10;
++  const years = [...new Set(rows.filter((r) => values.has(r.territory.territory_id)).map((r) => r.indicator_years?.[key]).filter((y): y is number => typeof y === "number"))].sort();
++  const sources = [...new Set(rows.filter((r) => values.has(r.territory.territory_id)).map((r) => r.sources[key]).filter((s): s is string => typeof s === "string" && s !== ""))];
++  const definition = getIndicator(key);
++  const yearText = years.length === 0 ? "" : years.length === 1 ? ` ${years[0]}` : ` ${years[0]}–${years[years.length - 1]}`;
++  // Précautions du catalogue (signal indirect) résumées ; le texte complet est dans la fiche et la méthodologie.
++  const notes = [
++    "Signal satellite indirect, pas une mesure économique : une densité de lumière par pixel, pas un volume.",
++    log ? "Classes en échelle logarithmique." : null,
++    inIndex === false ? "Pas encore intégrée au Pulse Score par le module d'analyse." : null,
++  ];
++  return {
++    id: "night_lights",
++    kind: "night_lights",
++    title: `Luminosité nocturne : radiance moyenne VIIRS${yearText}`,
++    valueLabel: `Radiance (${definition.unit})`,
++    ramp: "night",
++    domain: [min, max],
++    scale: log ? "log" : "linear",
++    zeroNeutral: false,
++    hatched: false,
++    note: notes.filter((n): n is string => n !== null).join(" "),
++    source: `Source : ${sources.length > 0 ? sources.join(", ") : "non déclarée"}${yearText ? `, année${yearText}` : ""}${values.size < rows.length ? ` (${values.size} territoires sur ${rows.length} renseignés)` : ""}.`,
++    value: (id) => values.get(id) ?? null,
++    text: (id) => {
++      const v = values.get(id);
++      return v === undefined ? null : radiance(v);
++    },
++    format: radiance,
++  };
++}
++
++/**
++ * Ce que dit le moteur d'analyse d'un indicateur : false s'il le déclare manquant ou écarté de
++ * l'indice, true s'il figure dans sa méthode sans réserve, null si le moteur ne dit rien.
++ */
++export function indicatorInIndex(summary: AnalyticsSummaryResponse | null | undefined, key: string): boolean | null {
++  const meta = summary?.engine_meta;
++  if (!summary?.available || !meta) return null;
++  if ((meta.missing_indicators ?? []).includes(key) || key in (meta.excluded_indicators ?? {})) return false;
++  return (summary.methodology?.indicators ?? []).some((i) => i.key === key) ? true : null;
++}
+diff --git a/frontend/src/lib/nightLights.test.ts b/frontend/src/lib/nightLights.test.ts
+new file mode 100644
+index 0000000..f4a6a3a
+--- /dev/null
++++ b/frontend/src/lib/nightLights.test.ts
+@@ -0,0 +1,46 @@
++import { describe, expect, it } from "vitest";
++
++import type { DashboardResponse } from "../types/contracts";
++import { nightLightsSummary } from "./nightLights";
++
++/** Lignes réduites au format de l'API (valeurs de test, pas des données affichées). */
++const row = (id: string, value: number | null, pulse: number | null = null, position: number | null = null) =>
++  ({
++    territory: { territory_id: id, territory_name: id },
++    indicators: { night_lights: value, population: 1000 },
++    sources: { night_lights: value === null ? null : "VIIRS-TEST" },
++    indicator_years: value === null ? {} : { night_lights: 2023 },
++    analytics: pulse === null ? null : { pulse_score: pulse },
++    rank: position === null ? null : { position, total: 3 },
++  }) as unknown as DashboardResponse;
++
++describe("synthèse de la luminosité nocturne", () => {
++  it("sorts by radiance, ranks the measured territories and keeps the engine ranks as given", () => {
++    const s = nightLightsSummary([row("B", 0.5, 40, 3), row("A", 10, 60, 1), row("C", 2, 50, 2)]);
++    expect(s.entries.map((e) => e.territoryId)).toEqual(["A", "C", "B"]);
++    expect(s.entries.map((e) => e.lightRank)).toEqual([1, 2, 3]);
++    expect(s.entries[2]?.pulseRank).toBe(3);
++    expect(s.brightest?.territoryId).toBe("A");
++    expect(s.dimmest?.territoryId).toBe("B");
++    expect(s.ratio).toBe(20);
++    expect(s.years).toEqual([2023]);
++    expect(s.sources).toEqual(["VIIRS-TEST"]);
++    expect(s.measured).toBe(3);
++  });
++
++  it("puts unmeasured territories last, without a rank, never as zero", () => {
++    const s = nightLightsSummary([row("Z", null), row("A", 3), row("B", 1)]);
++    expect(s.entries.map((e) => e.territoryId)).toEqual(["A", "B", "Z"]);
++    const z = s.entries[2]!;
++    expect(z.value).toBeNull();
++    expect(z.lightRank).toBeNull();
++    expect(z.source).toBeNull();
++    expect(s.measured).toBe(2);
++    expect(s.total).toBe(3);
++  });
++
++  it("gives no ratio with fewer than two values", () => {
++    expect(nightLightsSummary([row("A", 3), row("B", null)]).ratio).toBeNull();
++    expect(nightLightsSummary([]).brightest).toBeNull();
++  });
++});
+diff --git a/frontend/src/lib/nightLights.ts b/frontend/src/lib/nightLights.ts
+new file mode 100644
+index 0000000..8982729
+--- /dev/null
++++ b/frontend/src/lib/nightLights.ts
+@@ -0,0 +1,91 @@
++/**
++ * Synthèse d'affichage de la luminosité nocturne (indicateur `night_lights` du jeu de données
++ * de la Personne 1) : tri, extrêmes et rangs, sans aucune normalisation ni score.
++ *
++ * Seules opérations faites ici : trier les valeurs reçues et diviser la plus forte par la plus
++ * faible pour dire « combien de fois plus lumineux ». Pas de moyenne régionale : la radiance
++ * est une moyenne par pixel, et une moyenne de moyennes de provinces de tailles différentes
++ * serait fausse sans le nombre de pixels, que l'API ne fournit pas.
++ */
++
++import type { DashboardResponse } from "../types/contracts";
++
++export const NIGHT_LIGHTS_KEY = "night_lights";
++
++export interface NightLightsEntry {
++  territoryId: string;
++  name: string;
++  /** Radiance moyenne (nW·cm⁻²·sr⁻¹), null si non mesurée. */
++  value: number | null;
++  year: number | null;
++  source: string | null;
++  /** Rang de luminosité (1 = plus lumineux) parmi les territoires mesurés, null si non mesuré. */
++  lightRank: number | null;
++  /** Pulse Score et rang calculés par le module d'analyse (affichés tels quels). */
++  pulseScore: number | null;
++  pulseRank: number | null;
++  population: number | null;
++}
++
++export interface NightLightsSummary {
++  /** Territoires mesurés par radiance décroissante, puis les non mesurés (ordre alphabétique). */
++  entries: NightLightsEntry[];
++  measured: number;
++  total: number;
++  brightest: NightLightsEntry | null;
++  dimmest: NightLightsEntry | null;
++  /** Plus forte radiance / plus faible ; null si moins de 2 valeurs ou plus faible ≤ 0. */
++  ratio: number | null;
++  years: number[];
++  sources: string[];
++}
++
++const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
++
++export function nightLightsSummary(rows: readonly DashboardResponse[]): NightLightsSummary {
++  const base = rows.map((row) => {
++    const value = num(row.indicators[NIGHT_LIGHTS_KEY]);
++    return {
++      territoryId: row.territory.territory_id,
++      name: row.territory.territory_name,
++      value,
++      year: value === null ? null : num(row.indicator_years?.[NIGHT_LIGHTS_KEY]),
++      source: value === null ? null : (row.sources[NIGHT_LIGHTS_KEY] ?? null),
++      lightRank: null as number | null,
++      pulseScore: num(row.analytics?.pulse_score),
++      pulseRank: row.rank?.position ?? null,
++      population: num(row.indicators.population),
++    };
++  });
++  const measured = base.filter((e) => e.value !== null).sort((a, b) => (b.value ?? 0) - (a.value ?? 0));
++  measured.forEach((entry, index) => {
++    entry.lightRank = index + 1;
++  });
++  const missing = base.filter((e) => e.value === null).sort((a, b) => a.name.localeCompare(b.name, "fr"));
++  const brightest = measured[0] ?? null;
++  const dimmest = measured[measured.length - 1] ?? null;
++  const ratio =
++    measured.length >= 2 && brightest?.value != null && dimmest?.value != null && dimmest.value > 0 ? brightest.value / dimmest.value : null;
++  return {
++    entries: [...measured, ...missing],
++    measured: measured.length,
++    total: rows.length,
++    brightest,
++    dimmest,
++    ratio,
++    years: [...new Set(measured.map((e) => e.year).filter((y): y is number => y !== null))].sort(),
++    sources: [...new Set(measured.map((e) => e.source).filter((s): s is string => s !== null && s !== ""))],
++  };
++}
++
++/**
++ * Description documentée des sources de radiance connues (docs/data_sources.md de la Personne 1).
++ * Une source absente de cette table est affichée avec son seul identifiant.
++ */
++export const NIGHT_LIGHTS_SOURCES: Record<string, { product: string; detail: string }> = {
++  "VIIRS-GEE-V22": {
++    product: "NOAA VIIRS Day/Night Band, composite annuel V2.2 (bande average_masked)",
++    detail:
++      "Moyenne des pixels d'environ 463 m de chaque province, calculée sur Google Earth Engine à partir des limites du pipeline de données.",
++  },
++};
+diff --git a/frontend/src/maps/TerritoryMap.tsx b/frontend/src/maps/TerritoryMap.tsx
+index 34a2ac5..ce77140 100644
+--- a/frontend/src/maps/TerritoryMap.tsx
++++ b/frontend/src/maps/TerritoryMap.tsx
+@@ -41,6 +41,12 @@ interface TerritoryMapProps {
+   panel?: { open: boolean; onToggle: () => void };
+   /** Couche de couleur (Pulse Score par défaut) : résilience, perte, gain, exposition à un canal. */
+   layer?: MapLayer;
++  /**
++   * Rendu « nuit » : fond quasi noir et halo autour de chaque territoire, d'autant plus
++   * opaque que sa classe de valeur est haute. Le halo reprend la couleur et la classe de la
++   * couche : il n'ajoute aucune information, il ne fait que la rendre lisible comme une image nocturne.
++   */
++  appearance?: "default" | "night";
+ }
+ 
+ type Props = { territory_id: string; territory_name?: string };
+@@ -57,7 +63,8 @@ const DOMAIN = [0, 100] as const;
+  * Clic = focus (la carte se recentre sur le territoire si « Suivre la sélection » est actif) ;
+  * double-clic ou Entrée = fiche du territoire.
+  */
+-export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds = null, height: fixedHeight, onFocus, onOpen, fullscreen, panel, layer }: TerritoryMapProps) {
++export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds = null, height: fixedHeight, onFocus, onOpen, fullscreen, panel, layer, appearance = "default" }: TerritoryMapProps) {
++  const night = appearance === "night";
+   const { ref, width } = useElementWidth<HTMLDivElement>(720);
+   const svgRef = useRef<SVGSVGElement | null>(null);
+   const zoomRef = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null);
+@@ -332,7 +339,7 @@ export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds
+           width={width}
+           height={height}
+           role="group"
+-          aria-label="Carte des territoires de Tanger-Tétouan-Al Hoceïma selon le Pulse Score"
++          aria-label={`Carte des territoires de Tanger-Tétouan-Al Hoceïma : ${active.kind === "pulse" ? "Pulse Score" : active.title}`}
+           className="map-canvas block cursor-grab touch-pan-y select-none active:cursor-grabbing"
+         >
+           <defs>
+@@ -357,24 +364,57 @@ export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds
+             <pattern id="map-hypothesis" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(135)">
+               <line x1="0" y1="0" x2="0" y2="7" stroke="var(--color-paper)" strokeOpacity="0.55" strokeWidth="2" />
+             </pattern>
++            <filter id="map-night-glow" x="-40%" y="-40%" width="180%" height="180%">
++              <feGaussianBlur in="SourceGraphic" stdDeviation={10 / k} />
++            </filter>
+             <radialGradient id="map-vignette" cx="50%" cy="45%" r="70%">
+               <stop offset="0%" stopColor="var(--color-pulse)" stopOpacity="0.07" />
+               <stop offset="100%" stopColor="var(--color-paper)" stopOpacity="0" />
+             </radialGradient>
+           </defs>
+ 
+-          <rect width={width} height={height} fill="url(#map-vignette)" />
++          {night ? <rect width={width} height={height} fill="var(--color-night-sky)" /> : <rect width={width} height={height} fill="url(#map-vignette)" />}
+ 
+           <g transform={transform.toString()}>
+-            <path d={path(graticule) ?? undefined} fill="none" stroke="var(--color-line)" strokeWidth={0.6 / k} strokeDasharray={`${2 / k} ${4 / k}`} />
++            <path d={path(graticule) ?? undefined} fill="none" stroke="var(--color-line)" strokeOpacity={night ? 0.45 : 1} strokeWidth={0.6 / k} strokeDasharray={`${2 / k} ${4 / k}`} />
+ 
+             {/* Provinces voisines : repère géographique, sans données ni interaction */}
+             <g aria-hidden="true" className="pointer-events-none">
+               {context.map((feature, index) => (
+-                <path key={index} d={path(feature) ?? undefined} fill="var(--color-surface-2)" fillOpacity={0.7} stroke="var(--color-line-strong)" strokeWidth={0.6 / k} />
++                <path
++                  key={index}
++                  d={path(feature) ?? undefined}
++                  fill={night ? "var(--color-night-land)" : "var(--color-surface-2)"}
++                  fillOpacity={night ? 1 : 0.7}
++                  stroke="var(--color-line-strong)"
++                  strokeOpacity={night ? 0.6 : 1}
++                  strokeWidth={0.6 / k}
++                />
+               ))}
+             </g>
+ 
++            {/* Rendu nuit : halo flou de la couleur de la couche, plus intense pour les classes hautes */}
++            {night && (
++              <g aria-hidden="true" className="pointer-events-none" filter="url(#map-night-glow)">
++                {territories.features.map((feature) => {
++                  const id = feature.properties.territory_id;
++                  const step = stepFor(id);
++                  if (typeof step !== "number") return null;
++                  return (
++                    <path
++                      key={id}
++                      d={path(feature) ?? undefined}
++                      fill={layerColor(active, active.value(id))}
++                      fillOpacity={isDimmed(id) ? 0.05 : 0.18 + step * 0.16}
++                      stroke={layerColor(active, active.value(id))}
++                      strokeOpacity={isDimmed(id) ? 0.05 : 0.18 + step * 0.16}
++                      strokeWidth={6 / k}
++                    />
++                  );
++                })}
++              </g>
++            )}
++
+             {territories.features.map((feature, index) => {
+               const id = feature.properties.territory_id;
+               const row = byId.get(id);
+@@ -391,7 +431,7 @@ export function TerritoryMap({ geo, rows, focusId, selectedId = null, visibleIds
+                   d={path(feature) ?? undefined}
+                   fill={layerColor(active, active.value(id))}
+                   fillOpacity={isDimmed(id) ? 0.2 : 1}
+-                  stroke="var(--color-paper)"
++                  stroke={night ? "var(--color-night-sky)" : "var(--color-paper)"}
+                   strokeWidth={1.1 / k}
+                   strokeLinejoin="round"
+                   tabIndex={0}
+diff --git a/frontend/src/pages/CrashTestPage.tsx b/frontend/src/pages/CrashTestPage.tsx
+index f7b7338..93af551 100644
+--- a/frontend/src/pages/CrashTestPage.tsx
++++ b/frontend/src/pages/CrashTestPage.tsx
+@@ -9,6 +9,7 @@ import { DivergingLegend, StressMatrix } from "../charts/StressMatrix";
+ import { PageHeader } from "../components/layout/PageHeader";
+ import { AnalyticsFictiveBadge } from "../components/data/AnalyticsFictiveBadge";
+ import { useMapLayer } from "../components/stress/MapLayerPicker";
++import { indicatorInIndex } from "../lib/mapLayers";
+ import { ChannelPanel, ConsequencePanel, ScenarioCard, StressWarning, STRESS_WARNING } from "../components/stress/StressParts";
+ import { EmptyState } from "../components/states/EmptyState";
+ import { LoadingState } from "../components/states/LoadingState";
+@@ -126,7 +127,7 @@ function CrashTestContent({ stress, summary, rows }: { stress: StressTest; summa
+   );
+ 
+   // Carte : couche « perte » ou « gain » qui suit le scénario choisi.
+-  const map = useMapLayer(stress, rows, { kind: scenario?.positive ? "gain" : "loss", scenario: scenarioKey });
++  const map = useMapLayer(stress, rows, { kind: scenario?.positive ? "gain" : "loss", scenario: scenarioKey }, indicatorInIndex(summary, "night_lights"));
+   const { setChoice } = map;
+   useEffect(() => {
+     if (scenario) setChoice({ scenario: scenario.key, kind: scenario.positive ? "gain" : "loss" });
+diff --git a/frontend/src/pages/MethodologyPage.tsx b/frontend/src/pages/MethodologyPage.tsx
+index 2e1aaf5..2d2c25b 100644
+--- a/frontend/src/pages/MethodologyPage.tsx
++++ b/frontend/src/pages/MethodologyPage.tsx
+@@ -10,13 +10,14 @@ import { Panel } from "../components/ui/Panel";
+ import { Table, Td, Th } from "../components/ui/Table";
+ import { useDataStatus } from "../context/DataStatusContext";
+ import { useApiQuery } from "../hooks/useApiQuery";
++import { usePanel } from "../hooks/usePanel";
+ import { useDocumentTitle } from "../hooks/useDocumentTitle";
+ import { formatCoverage, unavailableCapabilities } from "../lib/analytics";
+ import { describeSource } from "../lib/dataNature";
+ import { formatDate, formatNumber } from "../lib/format";
+ import { INDICATORS, getScoreDimension } from "../lib/indicatorCatalog";
+ import { endpoints } from "../services/endpoints";
+-import type { AnalyticsSummaryResponse, EngineIndicator, HealthResponse, SourceStatus, StressTest } from "../types/contracts";
++import type { AnalyticsSummaryResponse, DashboardResponse, EngineIndicator, HealthResponse, SourceStatus, StressTest } from "../types/contracts";
+ 
+ function SourceRow({ label, producer, status }: { label: string; producer: string; status: SourceStatus }) {
+   return (
+@@ -197,7 +198,22 @@ function IndicatorRow({ indicator, note }: { indicator: EngineIndicator; note?:
+   );
+ }
+ 
++/**
++ * Indicateur que le moteur déclare manquant mais que le jeu de données contient déjà (collecte
++ * postérieure aux résultats d'analyse) : on le dit, avec sa source et sa couverture réelles.
++ */
++function collectedStatus(rows: readonly DashboardResponse[], key: string): string | null {
++  const filled = rows.filter((r) => typeof r.indicators[key] === "number");
++  if (filled.length === 0) return null;
++  const sources = [...new Set(filled.map((r) => r.sources[key]).filter((v): v is string => typeof v === "string" && v !== ""))];
++  const years = [...new Set(filled.map((r) => r.indicator_years?.[key]).filter((v): v is number => typeof v === "number"))].sort();
++  const detail = [sources.join(", "), years.join(", "), `${filled.length} territoires sur ${rows.length}`].filter(Boolean).join(", ");
++  return `collecté dans le jeu de données (${detail})${key === "night_lights" ? " et visible sur la carte, couche « Luminosité nocturne »" : ""}, mais pas encore intégré à l'indice par le module d'analyse.`;
++}
++
+ function EngineIndicators({ summary }: { summary: AnalyticsSummaryResponse }) {
++  const { rows } = usePanel();
++  const panel = rows.data ?? [];
+   const indicators = summary.methodology?.indicators ?? [];
+   if (indicators.length === 0) return null;
+   const missing = summary.engine_meta?.missing_indicators ?? [];
+@@ -235,7 +251,7 @@ function EngineIndicators({ summary }: { summary: AnalyticsSummaryResponse }) {
+                     <span className="text-ink-3">Statut : </span>
+                     {indicator.key in excluded
+                       ? `mesuré pour trop peu de territoires, écarté de l'indice (${(excluded[indicator.key] ?? "").replace(/\.$/, "")})`
+-                      : (PENDING_REASON[indicator.key] ?? "non collecté pour cette version.")}
++                      : (collectedStatus(panel, indicator.key) ?? PENDING_REASON[indicator.key] ?? "non collecté pour cette version.")}
+                   </p>
+                 }
+               />
+diff --git a/frontend/src/pages/NightLightsPage.tsx b/frontend/src/pages/NightLightsPage.tsx
+new file mode 100644
+index 0000000..dbfa5fb
+--- /dev/null
++++ b/frontend/src/pages/NightLightsPage.tsx
+@@ -0,0 +1,314 @@
++import { useMemo, type ReactNode } from "react";
++import { useNavigate } from "react-router";
++
++import { ChartFrame } from "../charts/ChartFrame";
++import { PageHeader } from "../components/layout/PageHeader";
++import { EmptyState } from "../components/states/EmptyState";
++import { LoadingState } from "../components/states/LoadingState";
++import { KpiCard } from "../components/ui/KpiCard";
++import { Notice } from "../components/ui/Notice";
++import { Panel } from "../components/ui/Panel";
++import { Table, Td, Th } from "../components/ui/Table";
++import { useGlobalSelection } from "../context/GlobalSelection";
++import { useApiQuery } from "../hooks/useApiQuery";
++import { useDocumentTitle } from "../hooks/useDocumentTitle";
++import { usePanel } from "../hooks/usePanel";
++import { cn } from "../lib/cn";
++import { nightColor } from "../lib/colors";
++import { formatDate, formatNumber, formatRank, formatScore } from "../lib/format";
++import { getIndicator } from "../lib/indicatorCatalog";
++import { indicatorInIndex, layerStep, nightLightsLayer, type MapLayer } from "../lib/mapLayers";
++import { NIGHT_LIGHTS_KEY, NIGHT_LIGHTS_SOURCES, nightLightsSummary, type NightLightsEntry, type NightLightsSummary } from "../lib/nightLights";
++import { TerritoryMap } from "../maps/TerritoryMap";
++import { endpoints } from "../services/endpoints";
++import type { DashboardResponse, GeoResponse } from "../types/contracts";
++
++/** Radiance avec 2 décimales sous 1, 1 au-delà (même règle que la carte). */
++const radiance = (v: number | null): string => (v === null ? "—" : (formatNumber(v, v < 1 ? 2 : 1) ?? "—"));
++const UNIT = getIndicator(NIGHT_LIGHTS_KEY).unit;
++
++/**
++ * Luminosité nocturne : état de la radiance VIIRS des 8 provinces, carte en rendu nuit,
++ * classement, détail de la province sélectionnée et précautions de lecture. Valeurs brutes du
++ * jeu de données de la Personne 1 ; Pulse Score et rangs affichés tels que le module d'analyse
++ * les fournit.
++ */
++export function NightLightsPage() {
++  useDocumentTitle("Luminosité nocturne");
++  const { rows } = usePanel();
++  const summary = useApiQuery(endpoints.analyticsSummary());
++  const geo = useApiQuery(endpoints.geoTerritories());
++  const panel = useMemo(() => rows.data ?? [], [rows.data]);
++  const inIndex = indicatorInIndex(summary.data, NIGHT_LIGHTS_KEY);
++  // L'intégration au Pulse Score est signalée par l'encadré de la page, pas répétée dans la note de la carte.
++  const layer = useMemo(() => nightLightsLayer(panel, null), [panel]);
++  const synthesis = useMemo(() => nightLightsSummary(panel), [panel]);
++
++  return (
++    <>
++      <PageHeader
++        title="Luminosité nocturne"
++        lead="Où la lumière artificielle se concentre la nuit dans les provinces de Tanger-Tétouan-Al Hoceïma : un signal satellite de l'urbanisation et de l'activité, à lire en relatif."
++        context={[
++          { label: "Année de la mesure", value: synthesis.years.length > 0 ? synthesis.years.join(", ") : "—" },
++          { label: "Source", value: synthesis.sources.length > 0 ? synthesis.sources.join(", ") : "—" },
++          { label: "Données du", value: formatDate(rows.data?.[0]?.meta.territorial_data.generated_at) ?? "—" },
++        ]}
++      />
++      {rows.status === "loading" || rows.status === "idle" ? (
++        <LoadingState shape="tiles" />
++      ) : rows.status === "error" ? (
++        <EmptyState title="Données des territoires indisponibles" message="L'API n'a pas pu fournir les indicateurs des territoires. Réessayez plus tard." />
++      ) : !layer ? (
++        <EmptyState
++          title="Aucune radiance nocturne dans le jeu de données"
++          message="Aucun territoire n'a de valeur pour l'indicateur night_lights sur ce serveur : rien n'est affiché, aucune valeur n'est estimée. Elle apparaîtra dès que le pipeline de données l'aura intégrée."
++        />
++      ) : (
++        <NightLightsContent rows={panel} layer={layer} synthesis={synthesis} geo={geo.data ?? null} geoLoading={geo.status === "loading" || geo.status === "idle"} inIndex={inIndex} />
++      )}
++    </>
++  );
++}
++
++function NightLightsContent({
++  rows,
++  layer,
++  synthesis,
++  geo,
++  geoLoading,
++  inIndex,
++}: {
++  rows: DashboardResponse[];
++  layer: MapLayer;
++  synthesis: NightLightsSummary;
++  geo: GeoResponse | null;
++  geoLoading: boolean;
++  inIndex: boolean | null;
++}) {
++  const navigate = useNavigate();
++  const { focusId, setFocus, withGlobals } = useGlobalSelection();
++  const { brightest, dimmest, ratio } = synthesis;
++  const focus = synthesis.entries.find((e) => e.territoryId === focusId) ?? brightest;
++  const openSheet = (id: string) => navigate(withGlobals(`/territoires/${encodeURIComponent(id)}`));
++  const message =
++    brightest && dimmest && ratio !== null
++      ? `${brightest.name} est la province la plus lumineuse, environ ${formatNumber(ratio, 0)} fois plus que ${dimmest.name}`
++      : "Radiance nocturne moyenne par province";
++  const source = synthesis.sources.map((id) => NIGHT_LIGHTS_SOURCES[id]).find(Boolean);
++
++  return (
++    <div className="flex flex-col gap-5">
++      <section aria-label="Repères de luminosité" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
++        <KpiCard label="Province la plus lumineuse" value={brightest?.value ?? null} format={radiance} suffix={UNIT} hint={brightest?.name} />
++        <KpiCard label="Province la moins lumineuse" value={dimmest?.value ?? null} format={radiance} suffix={UNIT} hint={dimmest?.name} delay={1} />
++        <KpiCard
++          label="Écart entre les extrêmes"
++          value={ratio}
++          format={(n) => `× ${formatNumber(n, 0) ?? ""}`}
++          hint="Radiance la plus forte divisée par la plus faible"
++          delay={2}
++        />
++        <KpiCard
++          label="Provinces mesurées"
++          value={synthesis.measured}
++          format={(n) => formatNumber(n, 0) ?? ""}
++          suffix={`sur ${synthesis.total}`}
++          hint={synthesis.years.length > 0 ? `Mesure satellite de ${synthesis.years.join(", ")}` : undefined}
++          delay={3}
++        />
++      </section>
++
++      {inIndex === false && (
++        <Notice title="Pas encore dans le Pulse Score">
++          La radiance est dans le jeu de données, mais le module d'analyse ne l'a pas encore intégrée à l'indice : les scores et les rangs
++          affichés ici n'en tiennent pas compte. Ils le feront quand le moteur sera relancé sur ce jeu de données.
++        </Notice>
++      )}
++
++      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
++        <ChartFrame
++          title={message}
++          subtitle={`${layer.note ?? ""} Plus une province est claire et lumineuse, plus sa radiance moyenne est forte. Cliquez pour la sélectionner, double-cliquez pour ouvrir sa fiche.`}
++          footnote={
++            <>
++              {layer.source} {geo?.available && geo.source?.attribution ? `Limites : ${geo.source.attribution}${geo.source.licence ? `, licence ${geo.source.licence}` : ""}.` : null}
++            </>
++          }
++          csv={{
++            headers: ["Rang de luminosité", "Territoire", `Radiance moyenne (${UNIT})`, "Année", "Source"],
++            rows: synthesis.entries.map((e) => [e.lightRank, e.name, e.value, e.year, e.source]),
++          }}
++        >
++          {geoLoading ? (
++            <LoadingState label="Chargement des limites…" />
++          ) : !geo?.available ? (
++            <EmptyState title="Limites géographiques indisponibles" message="Le classement et le tableau ci-dessous restent disponibles." />
++          ) : (
++            <TerritoryMap geo={geo} rows={rows} focusId={focus?.territoryId ?? null} selectedId={focusId} onFocus={setFocus} onOpen={openSheet} layer={layer} appearance="night" />
++          )}
++        </ChartFrame>
++
++        <div className="flex flex-col gap-5">
++          {focus && <FocusCard entry={focus} total={synthesis.measured} layer={layer} onOpen={openSheet} />}
++          <Panel title="Classement par radiance" description="Radiance moyenne de chaque province, de la plus lumineuse à la plus sombre." delay={1}>
++            <ol className="flex flex-col gap-1 px-3 pb-4">
++              {synthesis.entries.map((entry) => (
++                <RadianceBar
++                  key={entry.territoryId}
++                  entry={entry}
++                  max={brightest?.value ?? 1}
++                  layer={layer}
++                  active={entry.territoryId === focus?.territoryId}
++                  onSelect={() => setFocus(entry.territoryId)}
++                />
++              ))}
++            </ol>
++          </Panel>
++        </div>
++      </div>
++
++      <Panel
++        title="Lumière et Pulse Score, province par province"
++        description="Rang de luminosité à côté du rang Pulse Score calculé par le module d'analyse : deux lectures différentes, à ne pas confondre."
++        delay={2}
++      >
++        <div className="px-5 pb-5">
++          <Table caption="Radiance nocturne, Pulse Score et population de chaque province">
++            <thead>
++              <tr>
++                <Th numeric>Rang lumière</Th>
++                <Th>Province</Th>
++                <Th numeric>Radiance ({UNIT})</Th>
++                <Th numeric>Pulse Score</Th>
++                <Th numeric>Rang Pulse Score</Th>
++                <Th numeric>Population</Th>
++              </tr>
++            </thead>
++            <tbody>
++              {synthesis.entries.map((e) => (
++                <tr key={e.territoryId} className={cn(e.territoryId === focus?.territoryId && "bg-surface-2")}>
++                  <Td numeric>{e.lightRank === null ? "—" : formatRank(e.lightRank)}</Td>
++                  <Td>
++                    <button type="button" onClick={() => setFocus(e.territoryId)} className="text-left font-medium text-ink hover:text-pulse-strong">
++                      {e.name}
++                    </button>
++                  </Td>
++                  <Td numeric>{e.value === null ? "non mesuré" : radiance(e.value)}</Td>
++                  <Td numeric>{formatScore(e.pulseScore) ?? "—"}</Td>
++                  <Td numeric>{e.pulseRank === null ? "—" : formatRank(e.pulseRank)}</Td>
++                  <Td numeric>{formatNumber(e.population, 0) ?? "—"}</Td>
++                </tr>
++              ))}
++            </tbody>
++          </Table>
++        </div>
++      </Panel>
++
++      <Panel title="Comment lire ce signal" delay={3}>
++        <div className="grid gap-5 px-5 pb-5 md:grid-cols-3">
++          <Reading title="Une densité, pas un volume">
++            La valeur est la radiance moyenne des pixels de la province. Une petite préfecture très urbanisée peut égaler une grande province
++            qui compte pourtant plus d'habitants et d'activité au total.
++          </Reading>
++          <Reading title="Un signal indirect">{getIndicator(NIGHT_LIGHTS_KEY).caveat}</Reading>
++          <Reading title="D'où vient la mesure">
++            {source ? `${source.product}. ${source.detail}` : "Source déclarée par le jeu de données."}{" "}
++            {synthesis.sources.length > 0 && `Identifiant : ${synthesis.sources.join(", ")}.`}
++          </Reading>
++        </div>
++      </Panel>
++    </div>
++  );
++}
++
++function FocusCard({ entry, total, layer, onOpen }: { entry: NightLightsEntry; total: number; layer: MapLayer; onOpen: (id: string) => void }) {
++  const step = layerStep(layer, entry.value);
++  return (
++    <section aria-live="polite" className="card animate-rise flex flex-col gap-3 p-5">
++      <div>
++        <p className="text-caption text-ink-3">Province sélectionnée</p>
++        <h2 className="text-title font-semibold text-ink">{entry.name}</h2>
++      </div>
++      {entry.value === null ? (
++        <p className="text-small text-ink-2">Radiance non mesurée pour cette province : aucune valeur n'est estimée.</p>
++      ) : (
++        <>
++          <p className="flex items-baseline gap-2">
++            {typeof step === "number" && (
++              <span aria-hidden="true" className="size-3 self-center rounded-full" style={{ backgroundColor: nightColor(step), boxShadow: `0 0 12px ${nightColor(step)}` }} />
++            )}
++            <span className="text-display font-semibold tracking-tight text-ink tabular-nums">{radiance(entry.value)}</span>
++            <span className="text-small text-ink-3">{UNIT}</span>
++          </p>
++          <dl className="grid grid-cols-2 gap-3 text-small">
++            <div>
++              <dt className="text-ink-3">Luminosité</dt>
++              <dd className="font-medium text-ink">
++                {entry.lightRank === null ? "—" : `${formatRank(entry.lightRank)} sur ${total}`}
++              </dd>
++            </div>
++            <div>
++              <dt className="text-ink-3">Pulse Score (module d'analyse)</dt>
++              <dd className="font-medium text-ink">
++                {formatScore(entry.pulseScore) ?? "—"}
++                {entry.pulseRank !== null && <span className="text-ink-2"> · {formatRank(entry.pulseRank)}</span>}
++              </dd>
++            </div>
++            <div>
++              <dt className="text-ink-3">Année de la mesure</dt>
++              <dd className="font-medium text-ink">{entry.year ?? "—"}</dd>
++            </div>
++            <div>
++              <dt className="text-ink-3">Source</dt>
++              <dd className="font-medium text-ink">{entry.source ?? "—"}</dd>
++            </div>
++          </dl>
++        </>
++      )}
++      <button type="button" onClick={() => onOpen(entry.territoryId)} className="self-start text-small font-medium text-pulse-strong hover:underline">
++        Ouvrir la fiche de {entry.name}
++      </button>
++    </section>
++  );
++}
++
++function RadianceBar({ entry, max, layer, active, onSelect }: { entry: NightLightsEntry; max: number; layer: MapLayer; active: boolean; onSelect: () => void }) {
++  const step = layerStep(layer, entry.value);
++  const width = entry.value === null || max <= 0 ? 0 : Math.max(2, (entry.value / max) * 100);
++  return (
++    <li>
++      <button
++        type="button"
++        onClick={onSelect}
++        aria-pressed={active}
++        aria-label={`${entry.name} : ${entry.value === null ? "radiance non mesurée" : `${radiance(entry.value)} ${UNIT}`}`}
++        className={cn("grid w-full grid-cols-[7.5rem_minmax(0,1fr)_3rem] items-center gap-3 rounded-control px-2 py-1.5 text-left transition-colors", active ? "bg-surface-3" : "hover:bg-surface-2")}
++      >
++        <span className={cn("truncate text-small", active ? "font-semibold text-ink" : "text-ink-2")}>{entry.name}</span>
++        <span className="h-2.5 overflow-hidden rounded-full bg-surface-3">
++          {entry.value === null ? (
++            <span className="bg-hatch-missing block h-full w-full" />
++          ) : (
++            <span
++              className="bar-grow block h-full rounded-full"
++              style={{ width: `${width}%`, backgroundColor: typeof step === "number" ? nightColor(step) : undefined, boxShadow: typeof step === "number" && step >= 3 ? `0 0 10px ${nightColor(step)}` : undefined }}
++            />
++          )}
++        </span>
++        <span className={cn("text-right text-small font-medium tabular-nums", entry.value === null ? "text-ink-3" : "text-ink")}>
++          {radiance(entry.value)}
++        </span>
++      </button>
++    </li>
++  );
++}
++
++function Reading({ title, children }: { title: string; children: ReactNode }) {
++  return (
++    <div className="flex flex-col gap-1">
++      <p className="font-medium text-ink">{title}</p>
++      <p className="max-w-[60ch] text-small text-ink-2">{children}</p>
++    </div>
++  );
++}
+diff --git a/frontend/src/pages/OverviewPage.tsx b/frontend/src/pages/OverviewPage.tsx
+index 202501a..d985b56 100644
+--- a/frontend/src/pages/OverviewPage.tsx
++++ b/frontend/src/pages/OverviewPage.tsx
+@@ -16,6 +16,7 @@ import { useDocumentTitle } from "../hooks/useDocumentTitle";
+ import { usePanel } from "../hooks/usePanel";
+ import { formatCoverage } from "../lib/analytics";
+ import { filterByProfile, profileGroups } from "../lib/engine";
++import { indicatorInIndex } from "../lib/mapLayers";
+ import { formatDate, formatNumber } from "../lib/format";
+ import { endpoints } from "../services/endpoints";
+ import type { GeoResponse } from "../types/contracts";
+@@ -43,7 +44,7 @@ export function OverviewPage() {
+     () => (profile ? new Set(filterByProfile(panel, profile).map((r) => r.territory.territory_id)) : null),
+     [panel, profile],
+   );
+-  const map = useMapLayer(engine?.stress_test, panel);
++  const map = useMapLayer(engine?.stress_test, panel, {}, indicatorInIndex(summary.data, "night_lights"));
+   const openSheet = (id: string) => navigate(withGlobals(`/territoires/${encodeURIComponent(id)}`));
+   const meta = ranking.data?.meta;
+ 
+@@ -107,10 +108,20 @@ export function OverviewPage() {
+           layerControls={map.controls}
+           attribution={geo.data?.available ? <BoundariesNote geo={geo.data} /> : "Les limites géographiques sont produites par le pipeline de données (Personne 1)."}
+           csv={
+-            ranking.data && {
+-              headers: ["Rang", "Territoire", "Pulse Score", "Rang possible min", "Rang possible max"],
+-              rows: ranking.data.items.map((i) => [i.position, i.territory_name, i.pulse_score, i.rank_interval?.[0], i.rank_interval?.[1]]),
+-            }
++            map.layer.kind === "night_lights"
++              ? {
++                  headers: ["Territoire", map.layer.valueLabel, "Année", "Source"],
++                  rows: panel.map((r) => [
++                    r.territory.territory_name,
++                    r.indicators.night_lights,
++                    r.indicator_years?.night_lights,
++                    r.sources.night_lights,
++                  ]),
++                }
++              : ranking.data && {
++                  headers: ["Rang", "Territoire", "Pulse Score", "Rang possible min", "Rang possible max"],
++                  rows: ranking.data.items.map((i) => [i.position, i.territory_name, i.pulse_score, i.rank_interval?.[0], i.rank_interval?.[1]]),
++                }
+           }
+         />
+ 

@@ -56,3 +56,15 @@ describe("placement des étiquettes", () => {
     expect(y).toBeCloseTo(117, 5);
   });
 });
+
+describe("placement de secours", () => {
+  it("separates two labels whose points almost coincide at the bottom edge", () => {
+    const candidate = (id: string, x: number, y: number) => ({ id, x: x + 40, y, width: 70, priority: 1, small: false, direction: [1, 0] as [number, number], required: true });
+    const obstacles = [{ left: 300, right: 420, top: 255, bottom: 270 }, { left: 0, right: 140, top: 255, bottom: 270 }];
+    const placed = placeLabels([candidate("a", 280, 262), candidate("b", 300, 266)], { width: 440, height: 280 }, { callout: 34, obstacles });
+    expect(placed).toHaveLength(2);
+    const [p, q] = placed.map((l) => labelBox(l.x, l.y, 70));
+    const overlap = p!.left < q!.right && q!.left < p!.right && p!.top < q!.bottom && q!.top < p!.bottom;
+    expect(overlap).toBe(false);
+  });
+});

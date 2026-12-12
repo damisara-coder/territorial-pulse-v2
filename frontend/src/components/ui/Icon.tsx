@@ -24,6 +24,7 @@ const PATHS = {
   present: "M4 5h16v10H4V5Zm8 10v4m-4 0h8M10 8.5v3.5l3-1.75-3-1.75Z",
   info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-5v-4.5m0-3h.01",
   stress: "M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z",
+  moon: "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z",
 } as const;
 
 export type IconName = keyof typeof PATHS;
