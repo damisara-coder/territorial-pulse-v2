@@ -6,6 +6,7 @@ import { PresentationProvider } from "./context/Presentation";
 import { AnalysesPage } from "./pages/AnalysesPage";
 import { ComparePage } from "./pages/ComparePage";
 import { CrashTestPage } from "./pages/CrashTestPage";
+import { NightLightsPage } from "./pages/NightLightsPage";
 import { DecisionPage } from "./pages/DecisionPage";
 import { MethodologyPage } from "./pages/MethodologyPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
@@ -23,6 +24,7 @@ export function App() {
             <Route path="analyses" element={<AnalysesPage />} />
             <Route path="comparer" element={<ComparePage />} />
             <Route path="crash-test" element={<CrashTestPage />} />
+            <Route path="luminosite" element={<NightLightsPage />} />
             <Route path="decisions" element={<DecisionPage />} />
             {/* Ancienne adresse de la liste des recommandations : même contenu, même filtre ?priorite= */}
             <Route path="recommandations" element={<DecisionPage />} />

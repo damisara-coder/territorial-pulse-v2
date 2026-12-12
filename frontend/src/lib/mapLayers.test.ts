@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import type { DashboardResponse, StressTest } from "../types/contracts";
-import { exposureLayer, layerColor, layerStep, pulseLayer, resilienceLayer, scenarioLayer } from "./mapLayers";
+import type { AnalyticsSummaryResponse } from "../types/contracts";
+import { exposureLayer, indicatorInIndex, layerColor, layerStep, legendBounds, nightLightsLayer, pulseLayer, resilienceLayer, scenarioLayer } from "./mapLayers";
 
 /** Données réduites au format de l'API, construites pour le test (pas des données affichées). */
 const row = (id: string, delta: number) => ({
@@ -69,5 +70,63 @@ describe("couches de la carte", () => {
     expect(exposureLayer(stress, "eu_demand")?.value("A")).toBe(0);
     expect(resilienceLayer(stress).text("A")).toBe("0,0 / 100");
     expect(scenarioLayer(stress, "absent")).toBeNull();
+  });
+});
+
+/** Lignes réduites au format de l'API (valeurs de test, pas des données affichées). */
+const lightRow = (id: string, value: number | null, year: number | null = 2023) =>
+  ({
+    territory: { territory_id: id, territory_name: id },
+    indicators: { night_lights: value },
+    sources: { night_lights: value === null ? null : "VIIRS-TEST" },
+    indicator_years: year === null ? {} : { night_lights: year },
+    analytics: null,
+  }) as unknown as DashboardResponse;
+
+describe("couche luminosité nocturne", () => {
+  it("shows the raw value, its source and year, on a log scale when the spread is large", () => {
+    const layer = nightLightsLayer([lightRow("A", 0.4), lightRow("B", 4), lightRow("C", 10)], false)!;
+    expect(layer.kind).toBe("night_lights");
+    expect(layer.ramp).toBe("night");
+    expect(layer.scale).toBe("log");
+    expect(layer.domain).toEqual([0.4, 10]);
+    expect(layer.value("B")).toBe(4);
+    expect(layer.text("A")).toBe("0,40");
+    expect(layer.text("C")).toBe("10,0");
+    expect(layer.title).toContain("2023");
+    expect(layer.source).toBe("Source : VIIRS-TEST, année 2023.");
+    expect(layer.note).toContain("Pas encore intégrée au Pulse Score");
+    // Log : 2 est au milieu en facteur (0,4 × 5 = 2, 2 × 5 = 10), donc classe centrale ; en linéaire ce serait la 1re.
+    expect(layerStep(layer, 2)).toBe(2);
+    expect(layerStep({ ...layer, scale: "linear" }, 2)).toBe(0);
+    expect(layerStep(layer, 0.4)).toBe(0);
+    expect(layerStep(layer, 10)).toBe(4);
+    const [low, high] = legendBounds(layer, 0);
+    expect(low).toBeCloseTo(0.4);
+    expect(high / low).toBeCloseTo(Math.pow(25, 1 / 5));
+  });
+
+  it("never turns a missing radiance into zero and counts the territories covered", () => {
+    const layer = nightLightsLayer([lightRow("A", 1), lightRow("B", null), lightRow("C", 2)], null)!;
+    expect(layer.value("B")).toBeNull();
+    expect(layer.text("B")).toBeNull();
+    expect(layerColor(layer, layer.value("B"))).toBe("url(#map-missing)");
+    expect(layer.scale).toBe("linear");
+    expect(layer.source).toContain("2 territoires sur 3 renseignés");
+    expect(layer.note).not.toContain("Pulse Score");
+  });
+
+  it("is not offered when no territory has a radiance", () => {
+    expect(nightLightsLayer([lightRow("A", null), lightRow("B", null)], null)).toBeNull();
+  });
+
+  it("reads from the engine whether the radiance is in the index", () => {
+    const summary = (meta: object, keys: string[]) =>
+      ({ available: true, engine_meta: { missing_indicators: [], excluded_indicators: {}, ...meta }, methodology: { indicators: keys.map((key) => ({ key })) } }) as unknown as AnalyticsSummaryResponse;
+    expect(indicatorInIndex(summary({ missing_indicators: ["night_lights"] }, ["night_lights"]), "night_lights")).toBe(false);
+    expect(indicatorInIndex(summary({ excluded_indicators: { night_lights: "1/8" } }, ["night_lights"]), "night_lights")).toBe(false);
+    expect(indicatorInIndex(summary({}, ["night_lights"]), "night_lights")).toBe(true);
+    expect(indicatorInIndex(summary({}, []), "night_lights")).toBeNull();
+    expect(indicatorInIndex(null, "night_lights")).toBeNull();
   });
 });

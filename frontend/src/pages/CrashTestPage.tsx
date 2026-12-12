@@ -9,6 +9,7 @@ import { DivergingLegend, StressMatrix } from "../charts/StressMatrix";
 import { PageHeader } from "../components/layout/PageHeader";
 import { AnalyticsFictiveBadge } from "../components/data/AnalyticsFictiveBadge";
 import { useMapLayer } from "../components/stress/MapLayerPicker";
+import { indicatorInIndex } from "../lib/mapLayers";
 import { ChannelPanel, ConsequencePanel, ScenarioCard, StressWarning, STRESS_WARNING } from "../components/stress/StressParts";
 import { EmptyState } from "../components/states/EmptyState";
 import { LoadingState } from "../components/states/LoadingState";
@@ -126,7 +127,7 @@ function CrashTestContent({ stress, summary, rows }: { stress: StressTest; summa
   );
 
   // Carte : couche « perte » ou « gain » qui suit le scénario choisi.
-  const map = useMapLayer(stress, rows, { kind: scenario?.positive ? "gain" : "loss", scenario: scenarioKey });
+  const map = useMapLayer(stress, rows, { kind: scenario?.positive ? "gain" : "loss", scenario: scenarioKey }, indicatorInIndex(summary, "night_lights"));
   const { setChoice } = map;
   useEffect(() => {
     if (scenario) setChoice({ scenario: scenario.key, kind: scenario.positive ? "gain" : "loss" });

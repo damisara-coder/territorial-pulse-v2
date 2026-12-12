@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { divergingFill, lossColor, rampColor, seqColor, stepBounds, stepOf, textOnStep } from "./colors";
+import { divergingFill, logStepBounds, logStepOf, lossColor, nightColor, rampColor, seqColor, stepBounds, stepOf, textOnStep } from "./colors";
 
 describe("échelles de couleur", () => {
   it("bins values into 5 steps within the domain", () => {
@@ -30,5 +30,23 @@ describe("pertes et gains du crash-test", () => {
 
   it("keeps an exact zero neutral (no shock felt), never coloured as a loss", () => {
     expect(divergingFill(0, 25)).toEqual({ background: "var(--color-surface-3)", color: "var(--color-ink-2)", step: null });
+  });
+});
+
+describe("rampe nuit et classes logarithmiques", () => {
+  it("maps the night ramp and its text colours", () => {
+    expect(nightColor(0)).toBe("var(--color-night-1)");
+    expect(rampColor("night", 9)).toBe("var(--color-night-5)");
+    expect(textOnStep(0, "night")).toBe("var(--color-on-strong)");
+    expect(textOnStep(1, "night")).toBe("var(--color-on-bright)");
+  });
+
+  it("splits a skewed positive range into equal factors", () => {
+    expect(logStepOf(1, [1, 100000])).toBe(0);
+    expect(logStepOf(100, [1, 100000])).toBe(2);
+    expect(logStepOf(100000, [1, 100000])).toBe(4);
+    const [low, high] = logStepBounds(1, [1, 100000]);
+    expect(low).toBeCloseTo(10);
+    expect(high).toBeCloseTo(100);
   });
 });

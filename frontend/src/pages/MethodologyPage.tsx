@@ -10,13 +10,14 @@ import { Panel } from "../components/ui/Panel";
 import { Table, Td, Th } from "../components/ui/Table";
 import { useDataStatus } from "../context/DataStatusContext";
 import { useApiQuery } from "../hooks/useApiQuery";
+import { usePanel } from "../hooks/usePanel";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { formatCoverage, unavailableCapabilities } from "../lib/analytics";
 import { describeSource } from "../lib/dataNature";
 import { formatDate, formatNumber } from "../lib/format";
 import { INDICATORS, getScoreDimension } from "../lib/indicatorCatalog";
 import { endpoints } from "../services/endpoints";
-import type { AnalyticsSummaryResponse, EngineIndicator, HealthResponse, SourceStatus, StressTest } from "../types/contracts";
+import type { AnalyticsSummaryResponse, DashboardResponse, EngineIndicator, HealthResponse, SourceStatus, StressTest } from "../types/contracts";
 
 function SourceRow({ label, producer, status }: { label: string; producer: string; status: SourceStatus }) {
   return (
@@ -197,7 +198,22 @@ function IndicatorRow({ indicator, note }: { indicator: EngineIndicator; note?: 
   );
 }
 
+/**
+ * Indicateur que le moteur déclare manquant mais que le jeu de données contient déjà (collecte
+ * postérieure aux résultats d'analyse) : on le dit, avec sa source et sa couverture réelles.
+ */
+function collectedStatus(rows: readonly DashboardResponse[], key: string): string | null {
+  const filled = rows.filter((r) => typeof r.indicators[key] === "number");
+  if (filled.length === 0) return null;
+  const sources = [...new Set(filled.map((r) => r.sources[key]).filter((v): v is string => typeof v === "string" && v !== ""))];
+  const years = [...new Set(filled.map((r) => r.indicator_years?.[key]).filter((v): v is number => typeof v === "number"))].sort();
+  const detail = [sources.join(", "), years.join(", "), `${filled.length} territoires sur ${rows.length}`].filter(Boolean).join(", ");
+  return `collecté dans le jeu de données (${detail})${key === "night_lights" ? " et visible sur la carte, couche « Luminosité nocturne »" : ""}, mais pas encore intégré à l'indice par le module d'analyse.`;
+}
+
 function EngineIndicators({ summary }: { summary: AnalyticsSummaryResponse }) {
+  const { rows } = usePanel();
+  const panel = rows.data ?? [];
   const indicators = summary.methodology?.indicators ?? [];
   if (indicators.length === 0) return null;
   const missing = summary.engine_meta?.missing_indicators ?? [];
@@ -235,7 +251,7 @@ function EngineIndicators({ summary }: { summary: AnalyticsSummaryResponse }) {
                     <span className="text-ink-3">Statut : </span>
                     {indicator.key in excluded
                       ? `mesuré pour trop peu de territoires, écarté de l'indice (${(excluded[indicator.key] ?? "").replace(/\.$/, "")})`
-                      : (PENDING_REASON[indicator.key] ?? "non collecté pour cette version.")}
+                      : (collectedStatus(panel, indicator.key) ?? PENDING_REASON[indicator.key] ?? "non collecté pour cette version.")}
                   </p>
                 }
               />
